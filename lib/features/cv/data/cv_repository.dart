@@ -36,6 +36,7 @@ class CvRepository {
       skills: (p['skills'] as List? ?? const []).cast<String>(),
       achievementCount: list('achievements').length,
       resumeUrl: p['resume'] as String?,
+      updatedAt: DateTime.tryParse(p['updated_at'] as String? ?? ''),
     );
   }
 
@@ -90,24 +91,5 @@ class CvRepository {
       'resume': await MultipartFile.fromFile(path, filename: fileName),
     });
     await _dio.patch<void>('profiles/me/', data: form);
-  }
-
-  /// One page of recommended jobs and the total count.
-  Future<({List<RecommendedJob> jobs, int count, bool hasMore})> recommended({
-    int page = 1,
-  }) async {
-    final res = await _dio.get<Map<String, dynamic>>(
-      'jobs/recommended/',
-      queryParameters: {'page': page},
-    );
-    final data = res.data!;
-    return (
-      jobs: (data['results'] as List)
-          .cast<Map<String, dynamic>>()
-          .map(RecommendedJob.fromJson)
-          .toList(),
-      count: data['count'] as int,
-      hasMore: data['next'] != null,
-    );
   }
 }

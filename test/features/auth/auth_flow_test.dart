@@ -62,7 +62,7 @@ void main() {
     await tester.enterText(_field('Password'), 'Secret123');
     await tester.tap(find.text('Нэвтрэх').last);
     await tester.pumpAndSettle();
-    expect(find.text('Сайн байна уу, Ану'), findsOneWidget);
+    expect(find.text('Сайн байна уу?'), findsOneWidget);
   });
 
   testWidgets('Google button signs in; closing the prompt stays put', (
@@ -79,7 +79,7 @@ void main() {
     when(repo.loginWithGoogle).thenAnswer((_) async => _user);
     await tester.tap(find.text('Google хаягаар үргэлжлүүлэх'));
     await tester.pumpAndSettle();
-    expect(find.text('Сайн байна уу, Ану'), findsOneWidget);
+    expect(find.text('Сайн байна уу?'), findsOneWidget);
   });
 
   testWidgets('sign up registers a seeker and opens home', (tester) async {
@@ -102,7 +102,7 @@ void main() {
     await tester.enterText(_field('Password'), 'Secret123');
     await tester.tap(find.text('Бүртгүүлэх').last);
     await tester.pumpAndSettle();
-    expect(find.text('Сайн байна уу, Ану'), findsOneWidget);
+    expect(find.text('Сайн байна уу?'), findsOneWidget);
   });
 
   testWidgets('forgot password: code, new password, success, back to sign in', (

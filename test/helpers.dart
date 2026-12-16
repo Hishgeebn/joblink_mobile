@@ -9,8 +9,20 @@ import 'package:joblink/app/router.dart';
 import 'package:joblink/core/di/injection.dart';
 import 'package:joblink/features/auth/data/auth_repository.dart';
 import 'package:joblink/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:joblink/features/cv/domain/cv_data.dart';
+import 'package:joblink/features/home/data/home_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockHomeRepository extends Mock implements HomeRepository {}
+
+const homeSummary = HomeSummary(
+  cv: CvData(firstName: 'Ану'),
+  matchingJobs: 24,
+  newInvitations: 2,
+  applications: 3,
+  unread: 1,
+);
 
 /// Fresh DI with an in-memory keychain and a mocked [AuthRepository].
 Future<MockAuthRepository> setUpApp({bool onboarded = true}) async {
@@ -22,9 +34,13 @@ Future<MockAuthRepository> setUpApp({bool onboarded = true}) async {
   await configureDependencies();
   final repo = MockAuthRepository();
   when(() => repo.hasSession).thenReturn(false);
+  final home = MockHomeRepository();
+  when(home.load).thenAnswer((_) async => homeSummary);
   getIt
     ..unregister<AuthRepository>()
-    ..registerSingleton<AuthRepository>(repo);
+    ..registerSingleton<AuthRepository>(repo)
+    ..unregister<HomeRepository>()
+    ..registerSingleton<HomeRepository>(home);
   return repo;
 }
 

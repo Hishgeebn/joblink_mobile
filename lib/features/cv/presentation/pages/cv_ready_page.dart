@@ -22,7 +22,7 @@ class CvReadyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CvReadyCubit(getIt())..load(),
+      create: (_) => CvReadyCubit(getIt(), getIt())..load(),
       child: Scaffold(
         body: SafeArea(
           child:

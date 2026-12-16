@@ -11,6 +11,10 @@ abstract final class AppColors {
   static const bgWarningPrimary = Color(0xFFFEF9C3);
   static const bgBrandBubble = Color(0xFFCCC8FF);
   static const bgContainer = Color(0xFF372F96);
+  static const bgBrandSolidHover = Color(0xFF4B43BE);
+  static const bgErrorPrimary = Color(0xFFFEE2E2);
+  static const bgSuccessSecondary = Color(0xFFBBF7D0);
+  static const bgPrimaryAlt = Color(0xFFFAFAFA);
 
   // Text
   static const textPrimary = Color(0xFF171717);
@@ -44,4 +48,5 @@ abstract final class AppColors {
   // Not in the design tokens: form errors and met requirements.
   static const error = Color(0xFFDC2626);
   static const success = Color(0xFF16A34A);
+  static const successStrong = Color(0xFF15803D);
 }

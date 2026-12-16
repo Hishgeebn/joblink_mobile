@@ -1,0 +1,229 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
+import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../../shared/widgets/snackbars.dart';
+import '../../../../shared/widgets/status_tag.dart';
+import '../../../../shared/widgets/tab_chips.dart';
+import '../../domain/job.dart';
+import '../cubit/recommended_cubit.dart';
+import '../widgets/filter_sheet.dart';
+
+/// "AI санал болгосон ажил": jobs matched to the profile, best first.
+class RecommendedJobsPage extends StatelessWidget {
+  const RecommendedJobsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => RecommendedCubit(getIt())..loadMore(),
+      child: const _View(),
+    );
+  }
+}
+
+class _View extends StatefulWidget {
+  const _View();
+
+  @override
+  State<_View> createState() => _ViewState();
+}
+
+class _ViewState extends State<_View> {
+  int _tab = 0;
+
+  bool _shown(MatchedJob m) => switch (_tab) {
+    1 => m.score >= 90,
+    2 =>
+      m.job.publishedAt != null &&
+          DateTime.now().difference(m.job.publishedAt!).inDays < 7,
+    _ => true,
+  };
+
+  Future<void> _filter() async {
+    final cubit = context.read<RecommendedCubit>();
+    final chosen = await showFilterSheet(
+      context,
+      initial: cubit.state.filters,
+      countFor: cubit.countFor,
+    );
+    if (chosen != null) cubit.applyFilters(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<RecommendedCubit>();
+    return Scaffold(
+      body: Column(
+        children: [
+          const AppBackBar(title: 'AI санал болгосон ажил'),
+          Expanded(
+            child: BlocBuilder<RecommendedCubit, RecommendedState>(
+              builder: (context, state) {
+                final shown = state.jobs.where(_shown).toList();
+                return NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.metrics.extentAfter < 300) cubit.loadMore();
+                    return false;
+                  },
+                  child: RefreshIndicator(
+                    onRefresh: () => cubit.applyFilters(state.filters),
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.md,
+                      ),
+                      children: [
+                        _MatchBanner(count: state.count),
+                        const SizedBox(height: AppSpacing.md),
+                        SectionTitle(
+                          'Танд тохирох ажлууд',
+                          trailing: InkWell(
+                            onTap: _filter,
+                            child: Row(
+                              spacing: AppSpacing.xs,
+                              children: [
+                                Text(
+                                  state.filters.isEmpty
+                                      ? 'Шүүлтүүр'
+                                      : 'Шүүлтүүр •',
+                                  style: AppTextStyles.caption1.copyWith(
+                                    color: AppColors.textBrandHover,
+                                  ),
+                                ),
+                                SvgPicture.asset(
+                                  AppAssets.filter,
+                                  width: 24,
+                                  height: 24,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TabChips(
+                          labels: const ['Бүгд', '90%+', 'Шинэ'],
+                          selected: _tab,
+                          onChanged: (i) => setState(() => _tab = i),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        if (state.error != null && state.jobs.isEmpty)
+                          EmptyState(
+                            message: state.error!,
+                            onRetry: () => cubit.applyFilters(state.filters),
+                          )
+                        else if (state.jobs.isEmpty && state.loading)
+                          const Padding(
+                            padding: EdgeInsets.all(AppSpacing.xxxl),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (shown.isEmpty)
+                          const EmptyState(
+                            message: 'Тохирох ажил олдсонгүй. Шүүлтүүрээ өөрчлөх эсвэл ур чадвараа нэмээд үзээрэй.',
+                          )
+                        else
+                          for (final m in shown) ...[
+                            JobListingCard(
+                              title: m.job.title,
+                              company: m.job.company.name,
+                              logo: m.job.company.logo,
+                              meta: [
+                                (AppAssets.pinSm, m.job.place),
+                                (
+                                  AppAssets.suitcaseCheckSm,
+                                  m.job.workloadLabel,
+                                ),
+                              ],
+                              highlight: m.job.salary,
+                              tag: StatusTag(
+                                label: 'Танд ${m.score}% тохирно',
+                                icon: AppAssets.sparkleBrandSm,
+                                color: AppColors.textBrandStrong,
+                                background: Colors.transparent,
+                              ),
+                              time: m.job.publishedAt == null
+                                  ? ''
+                                  : Fmt.ago(m.job.publishedAt!),
+                              buttonLabel: 'Дэлгэрэнгүй үзэх',
+                              outlinedButton: true,
+                              // The job page comes with the job search section.
+                              onPressed: () => context.showMessage(
+                                m.summary.isEmpty ? m.job.title : m.summary,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                        if (state.loading && state.jobs.isNotEmpty)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(AppSpacing.lg),
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Brand card: "AI Career Match" with the number of matches.
+class _MatchBanner extends StatelessWidget {
+  const _MatchBanner({required this.count});
+
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final white = AppTextStyles.body1Bold.copyWith(color: Colors.white);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.btnPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              SvgPicture.asset(AppAssets.sparkleGold, width: 24, height: 24),
+              Text('AI Career Match', style: white),
+            ],
+          ),
+          Text('Танд тохирох ажлын байрууд', style: white),
+          Text(
+            'Таны CV, боловсрол, ур чадвар болон ажлын туршлагад үндэслэн санал болгож байна.',
+            style: AppTextStyles.caption2.copyWith(color: Colors.white),
+          ),
+          StatusTag(
+            label: count == null ? '…' : '$count тохирох ажил',
+            color: AppColors.success,
+            background: AppColors.bgSuccessPrimary,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            medium: true,
+          ),
+        ],
+      ),
+    );
+  }
+}

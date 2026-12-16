@@ -87,6 +87,7 @@ class CvData extends Equatable {
     this.skills = const [],
     this.achievementCount = 0,
     this.resumeUrl,
+    this.updatedAt,
   });
 
   final String firstName;
@@ -101,6 +102,7 @@ class CvData extends Equatable {
   final List<String> skills;
   final int achievementCount;
   final String? resumeUrl;
+  final DateTime? updatedAt;
 
   String get fullName =>
       [lastName, firstName].where((s) => s.isNotEmpty).join(' ');
@@ -142,36 +144,4 @@ class CvData extends Equatable {
     achievementCount,
     resumeUrl,
   ];
-}
-
-/// One entry of `jobs/recommended/`.
-class RecommendedJob extends Equatable {
-  const RecommendedJob({
-    required this.id,
-    required this.title,
-    required this.company,
-    required this.score,
-    required this.summary,
-  });
-
-  factory RecommendedJob.fromJson(Map<String, dynamic> json) {
-    final job = json['job'] as Map<String, dynamic>;
-    final company = job['company'] as Map<String, dynamic>?;
-    return RecommendedJob(
-      id: job['id'] as int,
-      title: job['title'] as String,
-      company: company?['name'] as String? ?? '',
-      score: json['score'] as int,
-      summary: json['summary'] as String? ?? '',
-    );
-  }
-
-  final int id;
-  final String title;
-  final String company;
-  final int score;
-  final String summary;
-
-  @override
-  List<Object?> get props => [id, title, company, score, summary];
 }

@@ -9,12 +9,20 @@ import '../../core/theme/app_text_styles.dart';
 
 /// White top bar with a back arrow and a title. Paints behind the status bar.
 class AppBackBar extends StatelessWidget {
-  const AppBackBar({super.key, required this.title, this.onBack});
+  const AppBackBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.showBack = true,
+  });
 
   final String title;
 
   /// Defaults to popping the current route.
   final VoidCallback? onBack;
+
+  /// Off on tab roots, which have nowhere to go back to.
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -32,19 +40,20 @@ class AppBackBar extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: IconButton(
-                    onPressed: onBack ?? () => context.pop(),
-                    padding: EdgeInsets.zero,
-                    tooltip: 'Буцах',
-                    icon: SvgPicture.asset(
-                      AppAssets.arrowLeft,
-                      width: 24,
-                      height: 24,
+                if (showBack)
+                  SizedBox.square(
+                    dimension: 44,
+                    child: IconButton(
+                      onPressed: onBack ?? () => context.pop(),
+                      padding: EdgeInsets.zero,
+                      tooltip: 'Буцах',
+                      icon: SvgPicture.asset(
+                        AppAssets.arrowLeft,
+                        width: 24,
+                        height: 24,
+                      ),
                     ),
                   ),
-                ),
                 Expanded(
                   child: Text(
                     title,

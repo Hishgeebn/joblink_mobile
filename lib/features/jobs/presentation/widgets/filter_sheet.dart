@@ -1,0 +1,287 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../domain/job.dart';
+import '../../domain/job_filters.dart';
+
+/// "Шүүлтүүр" sheet. Completes with the chosen filters, or null if dismissed.
+/// [countFor] tells the button how many jobs the current choice shows.
+Future<JobFilters?> showFilterSheet(
+  BuildContext context, {
+  required JobFilters initial,
+  required Future<int> Function(JobFilters) countFor,
+}) {
+  return showModalBottomSheet<JobFilters>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.bgPrimary,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+    ),
+    builder: (_) => _FilterSheet(initial: initial, countFor: countFor),
+  );
+}
+
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({required this.initial, required this.countFor});
+
+  final JobFilters initial;
+  final Future<int> Function(JobFilters) countFor;
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late JobFilters _f = widget.initial;
+  int? _count;
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _recount();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _set(JobFilters f) {
+    setState(() => _f = f);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), _recount);
+  }
+
+  Future<void> _recount() async {
+    final asked = _f;
+    try {
+      final n = await widget.countFor(asked);
+      if (mounted && asked == _f) setState(() => _count = n);
+    } catch (_) {
+      if (mounted) setState(() => _count = null);
+    }
+  }
+
+  Set<String> _toggle(Set<String> set, String v) =>
+      set.contains(v) ? ({...set}..remove(v)) : {...set, v};
+
+  @override
+  Widget build(BuildContext context) {
+    final min = _f.salaryMin ?? 0;
+    final max = _f.salaryMax ?? salaryCeiling;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => Column(
+        children: [
+          Expanded(
+            child: ListView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderPrimary,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const Text('Шүүлтүүр', style: AppTextStyles.h6),
+                _Group(
+                  title: 'Ангилал',
+                  options: categoryLabels,
+                  isOn: _f.categories.contains,
+                  onTap: (v) =>
+                      _set(_f.copyWith(categories: _toggle(_f.categories, v))),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Цалин', style: AppTextStyles.body2Bold),
+                    ),
+                    Text(
+                      '${min == 0 ? '0 ₮' : Fmt.money(min)} — ${max >= salaryCeiling ? '${Fmt.money(salaryCeiling)}+' : Fmt.money(max)}',
+                      style: AppTextStyles.body2Bold.copyWith(
+                        color: AppColors.textBrandStrong,
+                      ),
+                    ),
+                  ],
+                ),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 4,
+                    activeTrackColor: AppColors.btnPrimary,
+                    inactiveTrackColor: AppColors.borderPrimary,
+                    thumbColor: Colors.white,
+                    overlayShape: SliderComponentShape.noOverlay,
+                    rangeThumbShape: const RoundRangeSliderThumbShape(
+                      enabledThumbRadius: 10,
+                      elevation: 1,
+                    ),
+                  ),
+                  child: RangeSlider(
+                    values: RangeValues(min, max),
+                    max: salaryCeiling,
+                    divisions: 20,
+                    onChanged: (v) =>
+                        _set(_f.copyWith(salaryMin: v.start, salaryMax: v.end)),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '0 ₮',
+                      style: AppTextStyles.caption1Medium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      '${Fmt.money(salaryCeiling)}+',
+                      style: AppTextStyles.caption1Medium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                _Group(
+                  title: 'Байршил',
+                  options: {
+                    for (final c in [...cityChips, remoteChip]) c: c,
+                  },
+                  isOn: (v) => _f.place == v,
+                  onTap: (v) =>
+                      _set(_f.copyWith(place: () => _f.place == v ? null : v)),
+                ),
+                _Group(
+                  title: 'Ажлын төрөл',
+                  options: workloadLabels,
+                  isOn: (v) => _f.workload == v,
+                  onTap: (v) => _set(
+                    _f.copyWith(workload: () => _f.workload == v ? null : v),
+                  ),
+                ),
+                _Group(
+                  title: 'Туршлага',
+                  options: experienceLabels,
+                  isOn: _f.experience.contains,
+                  onTap: (v) =>
+                      _set(_f.copyWith(experience: _toggle(_f.experience, v))),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              AppSpacing.lg,
+              20,
+              AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+            ),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.borderPrimary)),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.md,
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: 'Цэвэрлэх',
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () => _set(const JobFilters()),
+                    ),
+                  ),
+                  Expanded(
+                    child: AppButton(
+                      label: _count == null ? 'Харах' : '$_count ажил харах',
+                      onPressed: () => Navigator.of(context).pop(_f),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A titled group of chips ("Chip": default or active).
+class _Group extends StatelessWidget {
+  const _Group({
+    required this.title,
+    required this.options,
+    required this.isOn,
+    required this.onTap,
+  });
+
+  final String title;
+  final Map<String, String> options;
+  final bool Function(String) isOn;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Text(title, style: AppTextStyles.body2Bold),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final MapEntry(:key, :value) in options.entries)
+                Material(
+                  color: isOn(key) ? AppColors.btnPrimary : Colors.white,
+                  shape: StadiumBorder(
+                    side: isOn(key)
+                        ? BorderSide.none
+                        : const BorderSide(color: AppColors.borderPrimary),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onTap(key),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        value,
+                        style: AppTextStyles.caption1Medium.copyWith(
+                          color: isOn(key)
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,8 +16,15 @@ import '../features/cv/presentation/pages/cv_ready_page.dart';
 import '../features/cv/presentation/pages/cv_result_page.dart';
 import '../features/cv/presentation/pages/cv_start_page.dart';
 import '../features/cv/presentation/pages/cv_upload_page.dart';
-import '../features/cv/presentation/pages/recommended_jobs_page.dart';
+import '../features/applications/presentation/pages/applications_page.dart';
+import '../features/home/presentation/pages/created_cvs_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/interviews/presentation/pages/invitation_detail_page.dart';
+import '../features/interviews/presentation/pages/invitations_page.dart';
+import '../features/jobs/presentation/pages/recommended_jobs_page.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
+import '../shared/pages/coming_soon_page.dart';
+import '../shared/widgets/app_bottom_nav.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
 import '../features/onboarding/presentation/pages/onboarding_page.dart';
 import 'routes.dart';
@@ -42,7 +50,68 @@ GoRouter createRouter({
       return null;
     },
     routes: [
-      GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => Scaffold(
+          body: shell,
+          bottomNavigationBar: AppBottomNav(shell: shell),
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.jobs,
+                builder: (_, _) => const ComingSoonPage(title: 'Ажил хайх'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.saved,
+                builder: (_, _) => const ComingSoonPage(title: 'Хадгалсан'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.notifications,
+                builder: (_, _) => const NotificationsPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.profile,
+                builder: (context, _) => const _ProfileTab(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.createdCvs,
+        builder: (_, _) => const CreatedCvsPage(),
+      ),
+      GoRoute(
+        path: Routes.invitations,
+        builder: (_, _) => const InvitationsPage(),
+      ),
+      GoRoute(
+        path: '/invitations/:id',
+        builder: (_, state) =>
+            InvitationDetailPage(id: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: Routes.applications,
+        builder: (_, _) => const ApplicationsPage(),
+      ),
       GoRoute(
         path: Routes.onboarding,
         builder: (_, _) => const OnboardingPage(),
@@ -75,6 +144,22 @@ GoRouter createRouter({
       ),
     ],
   );
+}
+
+/// Until the profile section is built: sign out from here.
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab();
+
+  @override
+  Widget build(BuildContext context) {
+    return ComingSoonPage(
+      title: 'Профайл',
+      action: TextButton(
+        onPressed: () => context.read<AuthCubit>().signOut(),
+        child: const Text('Гарах'),
+      ),
+    );
+  }
 }
 
 /// Lets go_router re-run its redirect when the session changes.

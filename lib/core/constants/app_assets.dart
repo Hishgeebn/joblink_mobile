@@ -47,6 +47,38 @@ abstract final class AppAssets {
   static const cvDocument = '$_icons/cv_document.svg';
   static const arrowRightDark = '$_icons/arrow_right_dark.svg';
 
+  // Home
+  static const homeBell = '$_icons/home_bell.svg';
+  static const sparkleSm = '$_icons/sparkle_sm.svg';
+  static const documentAdd = '$_icons/document_add.svg';
+  static const suitcaseCheck = '$_icons/suitcase_check.svg';
+  static const suitcase = '$_icons/suitcase.svg';
+  static const cvDocumentWarning = '$_icons/cv_document_warning.svg';
+  static const downloadProcess = '$_icons/download_process.svg';
+  static const navHome = '$_icons/nav_home.svg';
+  static const navJobs = '$_icons/nav_jobs.svg';
+  static const navSaved = '$_icons/nav_saved.svg';
+  static const navNotifications = '$_icons/nav_notifications.svg';
+  static const navProfile = '$_icons/nav_profile.svg';
+  static const notifSuitcase = '$_icons/notif_suitcase.svg';
+  static const notifCv = '$_icons/notif_cv.svg';
+  static const notifEye = '$_icons/notif_eye.svg';
+  static const pinSm = '$_icons/pin_sm.svg';
+  static const suitcaseCheckSm = '$_icons/suitcase_check_sm.svg';
+  static const checkSuccessSm = '$_icons/check_success_sm.svg';
+  static const clockSm = '$_icons/clock_sm.svg';
+  static const chatWarningSm = '$_icons/chat_warning_sm.svg';
+  static const radioChecked = '$_icons/radio_checked.svg';
+  static const calendar = '$_icons/calendar.svg';
+  static const clock = '$_icons/clock.svg';
+  static const pin = '$_icons/pin.svg';
+  static const sparkleBrandSm = '$_icons/sparkle_brand_sm.svg';
+  static const sparkleGold = '$_icons/sparkle_gold.svg';
+  static const filter = '$_icons/filter.svg';
+  static const workJob = '$_icons/work_job.svg';
+  static const arrowRightBrand = '$_icons/arrow_right_brand.svg';
+  static const office = '$_icons/office.svg';
+
   // Images
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';

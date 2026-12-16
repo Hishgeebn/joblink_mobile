@@ -1,0 +1,247 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../app/routes.dart';
+import '../../../../core/bloc/submit_cubit.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
+import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../cv/domain/cv_data.dart';
+import '../../../cv/presentation/cubit/cv_cubits.dart';
+
+/// "Үүсгэсэн CV": the CV built from the profile, and the uploaded file.
+class CreatedCvsPage extends StatelessWidget {
+  const CreatedCvsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => CvDataCubit(getIt())..load(),
+      child: Scaffold(
+        body: Column(
+          children: [
+            const AppBackBar(title: 'Үүсгэсэн CV'),
+            Expanded(
+              child: BlocBuilder<CvDataCubit, SubmitState<CvData>>(
+                builder: (context, state) {
+                  final data = state.data;
+                  if (state.status == SubmitStatus.failure) {
+                    return EmptyState(
+                      message: state.error!,
+                      onRetry: context.read<CvDataCubit>().load,
+                    );
+                  }
+                  if (data == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final file = data.resumeUrl;
+                  final fileName = file == null
+                      ? ''
+                      : Uri.decodeComponent(Uri.parse(file).pathSegments.last);
+                  return ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    children: [
+                      SectionTitle(
+                        'Нийт ${file == null ? 1 : 2} CV',
+                        trailing: GestureDetector(
+                          onTap: () => context.push(Routes.cv),
+                          child: Text(
+                            '+ Шинэ CV үүсгэх',
+                            style: AppTextStyles.caption1.copyWith(
+                              color: AppColors.textBrandHover,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _CvCard(
+                        title: 'Миний CV',
+                        facts: [
+                          (
+                            'Шинэчилсэн',
+                            data.updatedAt == null
+                                ? '–'
+                                : Fmt.date(data.updatedAt!),
+                          ),
+                          ('Бөглөлт', '${data.score}%'),
+                        ],
+                        complete: data.score == 100,
+                        onView: () => context.push(Routes.cvResult),
+                      ),
+                      if (file != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        _CvCard(
+                          title: fileName,
+                          facts: [
+                            ('Төрөл', 'Оруулсан файл'),
+                            ('Формат', fileName.split('.').last.toUpperCase()),
+                          ],
+                          complete: true,
+                          onView: () => launchUrl(
+                            Uri.parse(file),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CvCard extends StatelessWidget {
+  const _CvCard({
+    required this.title,
+    required this.facts,
+    required this.complete,
+    required this.onView,
+  });
+
+  final String title;
+  final List<(String, String)> facts;
+  final bool complete;
+  final VoidCallback onView;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.bgPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        spacing: AppSpacing.md,
+        children: [
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.bgBrandSecondary,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: SvgPicture.asset(
+                  AppAssets.office,
+                  width: 24,
+                  height: 24,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.body2Bold,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Text('CV PREVIEW', style: AppTextStyles.caption2),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < facts.length; i++)
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.bgBrandPrimary,
+                          border: i == 0
+                              ? null
+                              : const Border(
+                                  left: BorderSide(
+                                    color: AppColors.borderPrimary,
+                                  ),
+                                ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(facts[i].$1, style: AppTextStyles.caption2),
+                            Text(
+                              facts[i].$2,
+                              style: AppTextStyles.caption2.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Container(
+                width: 84,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: complete
+                      ? AppColors.bgSuccessSecondary
+                      : AppColors.bgWarningPrimary,
+                  borderRadius: BorderRadius.circular(AppRadius.xxxl),
+                ),
+                child: Text(
+                  complete ? 'Идэвхтэй' : 'Дутуу',
+                  style: AppTextStyles.caption2.copyWith(
+                    color: complete ? AppColors.success : AppColors.fgWarning,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: onView,
+                iconAlignment: IconAlignment.end,
+                icon: SvgPicture.asset(
+                  AppAssets.arrowRightBrand,
+                  width: 24,
+                  height: 24,
+                ),
+                label: Text(
+                  'Харах',
+                  style: AppTextStyles.caption1.copyWith(
+                    color: AppColors.textBrandStrong,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

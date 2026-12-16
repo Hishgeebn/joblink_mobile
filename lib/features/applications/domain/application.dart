@@ -1,0 +1,94 @@
+import 'package:equatable/equatable.dart';
+
+import '../../jobs/domain/job.dart';
+
+/// Where an application is, in the order HR moves it.
+const _order = ['new', 'reviewing', 'shortlisted', 'interview'];
+
+enum ProgressState { done, current, waiting }
+
+class ApplicationStep {
+  const ApplicationStep(this.title, this.state, this.caption);
+
+  final String title;
+  final ProgressState state;
+  final String caption;
+}
+
+class Application extends Equatable {
+  const Application({
+    required this.id,
+    required this.jobTitle,
+    required this.company,
+    required this.status,
+    required this.createdAt,
+    this.score,
+  });
+
+  factory Application.fromJson(Map<String, dynamic> json) {
+    final job = json['job'] as Map<String, dynamic>? ?? const {};
+    final match = json['match'] as Map<String, dynamic>?;
+    return Application(
+      id: json['id'] as int,
+      jobTitle: job['title'] as String? ?? '',
+      company: Company.fromJson(job['company'] as Map<String, dynamic>?),
+      status: json['status'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      score: match?['score'] as int?,
+    );
+  }
+
+  final int id;
+  final String jobTitle;
+  final Company company;
+  final String status;
+  final DateTime createdAt;
+  final int? score;
+
+  bool get isClosed =>
+      const {'hired', 'rejected', 'withdrawn'}.contains(status);
+
+  /// HR has moved it on from "new" (the API keeps no separate "viewed" flag).
+  bool get seen => status != 'new';
+
+  String get statusLabel => switch (status) {
+    'hired' => 'Ажилд авсан',
+    'rejected' => 'Татгалзсан',
+    'withdrawn' => 'Буцаасан',
+    _ => 'Идэвхтэй',
+  };
+
+  /// The five steps of the timeline.
+  List<ApplicationStep> get steps {
+    final pos = isClosed
+        ? (status == 'withdrawn' ? -1 : 4)
+        : _order.indexOf(status);
+    const titles = [
+      'Анкет илгээсэн',
+      'Хянаж эхэлсэн',
+      'Шалгарсан',
+      'Ярилцлага',
+      'Эцсийн шийдвэр',
+    ];
+    return [
+      for (var i = 0; i < titles.length; i++)
+        if (status == 'withdrawn')
+          ApplicationStep(
+            titles[i],
+            i == 0 ? ProgressState.done : ProgressState.waiting,
+            i == 0 ? 'Дууссан' : '—',
+          )
+        else if (i == 4 && pos == 4)
+          ApplicationStep(titles[i], ProgressState.done, statusLabel)
+        else if (i < pos || i == 0)
+          ApplicationStep(titles[i], ProgressState.done, 'Дууссан')
+        else if (i == pos)
+          ApplicationStep(titles[i], ProgressState.current, 'Явагдаж байна')
+        else
+          ApplicationStep(titles[i], ProgressState.waiting, 'Хүлээгдэж байна'),
+    ];
+  }
+
+  @override
+  List<Object?> get props => [id, jobTitle, company, status, createdAt, score];
+}

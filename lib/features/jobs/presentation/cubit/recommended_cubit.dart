@@ -1,0 +1,94 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/network/api_exception.dart';
+import '../../data/jobs_repository.dart';
+import '../../domain/job.dart';
+import '../../domain/job_filters.dart';
+
+class RecommendedState extends Equatable {
+  const RecommendedState({
+    this.filters = const JobFilters(),
+    this.jobs = const [],
+    this.count,
+    this.page = 0,
+    this.hasMore = true,
+    this.loading = false,
+    this.error,
+  });
+
+  final JobFilters filters;
+  final List<MatchedJob> jobs;
+  final int? count;
+  final int page;
+  final bool hasMore;
+  final bool loading;
+  final String? error;
+
+  RecommendedState copyWith({
+    List<MatchedJob>? jobs,
+    int? count,
+    int? page,
+    bool? hasMore,
+    bool? loading,
+    String? error,
+  }) => RecommendedState(
+    filters: filters,
+    jobs: jobs ?? this.jobs,
+    count: count ?? this.count,
+    page: page ?? this.page,
+    hasMore: hasMore ?? this.hasMore,
+    loading: loading ?? this.loading,
+    error: error,
+  );
+
+  @override
+  List<Object?> get props => [
+    filters,
+    jobs,
+    count,
+    page,
+    hasMore,
+    loading,
+    error,
+  ];
+}
+
+class RecommendedCubit extends Cubit<RecommendedState> {
+  RecommendedCubit(this._repository) : super(const RecommendedState());
+
+  final JobsRepository _repository;
+
+  Future<void> applyFilters(JobFilters filters) async {
+    emit(RecommendedState(filters: filters));
+    await loadMore();
+  }
+
+  Future<void> loadMore() async {
+    if (state.loading || !state.hasMore) return;
+    final filters = state.filters;
+    emit(state.copyWith(loading: true));
+    try {
+      final page = await _repository.recommended(
+        filters: filters,
+        page: state.page + 1,
+      );
+      if (state.filters != filters) return; // the filters changed meanwhile
+      emit(
+        state.copyWith(
+          jobs: [...state.jobs, ...page.items],
+          count: page.count,
+          page: state.page + 1,
+          hasMore: page.hasMore,
+          loading: false,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(loading: false, error: ApiException.from(e).message));
+    }
+  }
+
+  /// How many jobs [filters] would show, for the sheet's button.
+  Future<int> countFor(JobFilters filters) async =>
+      (await _repository.recommended(filters: filters)).count;
+}

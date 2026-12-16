@@ -4,7 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/data/google_auth_service.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/applications/data/application_repository.dart';
 import '../../features/cv/data/cv_repository.dart';
+import '../../features/home/data/home_repository.dart';
+import '../../features/interviews/data/interview_repository.dart';
+import '../../features/jobs/data/jobs_repository.dart';
+import '../../features/notifications/data/notification_repository.dart';
 import '../../features/onboarding/data/onboarding_repository.dart';
 import '../network/api_client.dart';
 import '../network/token_storage.dart';
@@ -30,5 +35,12 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
     ..registerLazySingleton(GoogleAuthService.new)
     ..registerLazySingleton(() => AuthRepository(getIt(), getIt(), getIt()))
     ..registerLazySingleton(() => AuthCubit(getIt()))
-    ..registerLazySingleton(() => CvRepository(getIt()));
+    ..registerLazySingleton(() => CvRepository(getIt()))
+    ..registerLazySingleton(() => JobsRepository(getIt()))
+    ..registerLazySingleton(() => InterviewRepository(getIt()))
+    ..registerLazySingleton(() => ApplicationRepository(getIt()))
+    ..registerLazySingleton(() => NotificationRepository(getIt()))
+    ..registerLazySingleton(
+      () => HomeRepository(getIt(), getIt(), getIt(), getIt(), getIt()),
+    );
 }

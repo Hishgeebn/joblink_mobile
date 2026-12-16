@@ -69,19 +69,24 @@ class AppButton extends StatelessWidget {
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.md,
             ),
-            child: SizedBox(
-              width: double.infinity,
-              height: lineHeight,
-              child: Center(
-                child: loading
-                    ? SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: style.color,
-                        ),
-                      )
-                    : Text(label, style: style),
+            // Centered, so a row can stretch buttons of different text sizes
+            // to one height.
+            child: Center(
+              heightFactor: 1,
+              child: SizedBox(
+                width: double.infinity,
+                height: lineHeight,
+                child: Center(
+                  child: loading
+                      ? SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: style.color,
+                          ),
+                        )
+                      : Text(label, style: style),
+                ),
               ),
             ),
           ),
