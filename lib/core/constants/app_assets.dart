@@ -122,6 +122,9 @@ abstract final class AppAssets {
   static const location = '$_icons/location.svg';
   static const bookmarkButton = '$_icons/bookmark_button.svg';
 
+  static const searchSm = '$_icons/search_sm.svg';
+  static const bookmarkFilled = '$_icons/bookmark_filled.svg';
+
   // Images
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';

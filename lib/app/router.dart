@@ -27,6 +27,7 @@ import '../features/jobs/presentation/pages/job_search_page.dart';
 import '../features/jobs/presentation/pages/recommended_jobs_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/profile/presentation/pages/appearance_page.dart';
+import '../features/saved/presentation/pages/saved_jobs_page.dart';
 import '../features/profile/presentation/pages/change_password_page.dart';
 import '../features/profile/presentation/pages/contact_pages.dart';
 import '../features/profile/presentation/pages/delete_account_pages.dart';
@@ -35,7 +36,6 @@ import '../features/profile/presentation/pages/language_page.dart';
 import '../features/profile/presentation/pages/personal_info_page.dart';
 import '../features/profile/presentation/pages/settings_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
-import '../shared/pages/coming_soon_page.dart';
 import '../shared/widgets/app_bottom_nav.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
 import '../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -85,7 +85,7 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: Routes.saved,
-                builder: (_, _) => const ComingSoonPage(title: 'Хадгалсан'),
+                builder: (_, _) => const SavedJobsPage(),
               ),
             ],
           ),

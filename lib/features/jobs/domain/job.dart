@@ -132,6 +132,7 @@ class Job extends Equatable {
     this.requirements = '',
     this.benefits = '',
     this.pastDeadline = false,
+    this.deadline,
   });
 
   factory Job.fromJson(Map<String, dynamic> json) {
@@ -155,6 +156,7 @@ class Job extends Equatable {
       requirements: json['requirements'] as String? ?? '',
       benefits: json['benefits'] as String? ?? '',
       pastDeadline: json['past_deadline'] as bool? ?? false,
+      deadline: DateTime.tryParse(json['deadline'] as String? ?? ''),
     );
   }
 
@@ -195,6 +197,19 @@ class Job extends Equatable {
   final String requirements;
   final String benefits;
   final bool pastDeadline;
+
+  /// Last day to apply, if the employer set one.
+  final DateTime? deadline;
+
+  /// Posted in the last week.
+  bool get isNew =>
+      publishedAt != null && DateTime.now().difference(publishedAt!).inDays < 7;
+
+  /// Closes within a week.
+  bool get closingSoon =>
+      deadline != null &&
+      !pastDeadline &&
+      deadline!.difference(DateTime.now()).inDays < 7;
 
   /// The city, or "Зайнаас" and the like when no city is given.
   String get place =>

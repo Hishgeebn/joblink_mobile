@@ -144,7 +144,11 @@ class _View extends StatelessWidget {
                           ),
                         ),
                         child: job.isSaved
-                            ? Icon(Icons.bookmark, color: AppColors.btnPrimary)
+                            ? appSvg(
+                                AppAssets.bookmarkFilled,
+                                width: 24,
+                                height: 24,
+                              )
                             : appSvg(
                                 AppAssets.bookmarkButton,
                                 width: 24,
