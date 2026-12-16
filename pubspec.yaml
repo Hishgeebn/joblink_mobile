@@ -51,6 +51,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^10.0.2
   mocktail: ^1.0.5
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
@@ -66,3 +67,17 @@ flutter:
           weight: 500
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+
+# Launch screen: the sign-in orb on the light brand background (dark variant
+# for dark mode). Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F9F9FF"
+  image: assets/splash/splash_orb.png
+  color_dark: "#1C1B2B"
+  image_dark: assets/splash/splash_orb.png
+  android_12:
+    color: "#F9F9FF"
+    image: assets/splash/splash_orb_android12.png
+    color_dark: "#1C1B2B"
+    image_dark: assets/splash/splash_orb_android12.png
+  web: false
