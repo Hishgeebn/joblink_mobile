@@ -57,6 +57,14 @@ class ApiException implements Exception {
     ('too similar', 'Нууц үг таны мэдээлэлтэй хэт төстэй байна.'),
     ('already exists', 'Энэ имэйлтэй хэрэглэгч бүртгэлтэй байна.'),
     ('valid email', 'Имэйл хаяг буруу байна.'),
+    ('At most 15 skills', 'Хамгийн ихдээ 15 ур чадвар.'),
+    (
+      'Required unless this is your current position',
+      'Дууссан огноо оруулна уу (эсвэл «Одоо ажиллаж байна» сонгоно уу).',
+    ),
+    ('Must be after start', 'Эхэлсэн огнооноос хойш байх ёстой.'),
+    ('File too large', 'Файл хэт том байна (хамгийн ихдээ 5 MB).'),
+    ('Allowed extensions', 'Зөвхөн PDF, DOC, DOCX файл оруулна уу.'),
     ('Old password is incorrect', 'Одоогийн нууц үг буруу байна.'),
     (
       'Google sign-in is not set up',

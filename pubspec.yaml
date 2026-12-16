@@ -32,6 +32,9 @@ dependencies:
   flutter_svg: ^2.6.0
   shimmer: ^4.0.0
 
+  # Files
+  file_picker: ^13.6.3
+
   # Auth
   google_sign_in: ^7.2.0
 

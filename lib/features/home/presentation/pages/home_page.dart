@@ -1,5 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/routes.dart';
 
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -22,6 +25,10 @@ class HomePage extends StatelessWidget {
                 children: [
                   Text(
                     user == null ? 'Home' : 'Сайн байна уу, ${user.firstName}',
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(Routes.cv),
+                    child: const Text('CV үүсгэх'),
                   ),
                   TextButton(
                     onPressed: () => context.read<AuthCubit>().signOut(),

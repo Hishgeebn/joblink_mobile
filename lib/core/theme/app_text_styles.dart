@@ -7,6 +7,26 @@ import 'app_colors.dart';
 abstract final class AppTextStyles {
   static const _inter = 'Inter';
 
+  /// Display 2/Display M — Medium 56/64.
+  static const display2 = TextStyle(
+    fontFamily: _inter,
+    fontSize: 56,
+    fontWeight: FontWeight.w500,
+    height: 64 / 56,
+    letterSpacing: -1.12,
+    color: AppColors.textBrandHover,
+  );
+
+  /// Heading/H4 — Bold 28/36.
+  static const h4 = TextStyle(
+    fontFamily: _inter,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 36 / 28,
+    letterSpacing: -0.28,
+    color: AppColors.textPrimary,
+  );
+
   /// Heading/H5 — Bold 24/32.
   static const h5 = TextStyle(
     fontFamily: _inter,
@@ -30,6 +50,15 @@ abstract final class AppTextStyles {
     fontFamily: _inter,
     fontSize: 16,
     fontWeight: FontWeight.w400,
+    height: 24 / 16,
+    color: AppColors.textPrimary,
+  );
+
+  /// Body 1/Body M — Medium 16/24.
+  static const body1Medium = TextStyle(
+    fontFamily: _inter,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
     height: 24 / 16,
     color: AppColors.textPrimary,
   );
@@ -87,6 +116,36 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w500,
     height: 16 / 12,
     letterSpacing: 0.12,
+    color: AppColors.textPrimary,
+  );
+
+  /// Caption 1/Caption B — Bold 12/16.
+  static const caption1Bold = TextStyle(
+    fontFamily: _inter,
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    height: 16 / 12,
+    letterSpacing: 0.12,
+    color: AppColors.textPrimary,
+  );
+
+  /// Caption 2/Caption M — Medium 10/14.
+  static const caption2Medium = TextStyle(
+    fontFamily: _inter,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    height: 14 / 10,
+    letterSpacing: 0.1,
+    color: AppColors.textPrimary,
+  );
+
+  /// Caption 2/Caption B — Bold 10/14.
+  static const caption2Bold = TextStyle(
+    fontFamily: _inter,
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    height: 14 / 10,
+    letterSpacing: 0.1,
     color: AppColors.textPrimary,
   );
 

@@ -1,0 +1,85 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+
+const careerFields = [
+  'Бизнес, удирдлага',
+  'Борлуулалт, маркетинг, үйлчилгээ',
+  'Санхүү, эдийн засаг, хууль',
+  'Мэдээллийн технологи, инженерчлэл',
+  'Үйлдвэрлэл, барилга, уул уурхай, логистик',
+  'Боловсрол, эрүүл мэнд, нийгмийн үйлчилгээ',
+];
+
+/// Bottom sheet listing the broader career fields ("Бусад").
+Future<String?> showCareerSheet(BuildContext context) {
+  return showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: AppColors.bgPrimary,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+    ),
+    builder: (context) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.xs,
+          children: [
+            Container(
+              width: 51,
+              height: 6,
+              decoration: BoxDecoration(
+                color: AppColors.sheetHandle,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+            for (final field in careerFields)
+              InkWell(
+                onTap: () => Navigator.of(context).pop(field),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.borderPrimary),
+                    ),
+                  ),
+                  child: Row(
+                    spacing: AppSpacing.md,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          field,
+                          style: AppTextStyles.caption1Medium.copyWith(
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.borderPrimary,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
