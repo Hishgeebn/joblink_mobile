@@ -22,6 +22,7 @@ class JobListingCard extends StatelessWidget {
     required this.buttonLabel,
     required this.onPressed,
     this.outlinedButton = false,
+    this.trailing,
   });
 
   final String title;
@@ -36,6 +37,9 @@ class JobListingCard extends StatelessWidget {
   final String buttonLabel;
   final VoidCallback onPressed;
   final bool outlinedButton;
+
+  /// Beside the title, e.g. the bookmark.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,7 @@ class JobListingCard extends StatelessWidget {
                   ],
                 ),
               ),
+              ?trailing,
             ],
           ),
           Column(

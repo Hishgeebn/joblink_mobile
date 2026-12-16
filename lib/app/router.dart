@@ -20,6 +20,10 @@ import '../features/home/presentation/pages/created_cvs_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/interviews/presentation/pages/invitation_detail_page.dart';
 import '../features/interviews/presentation/pages/invitations_page.dart';
+import '../features/jobs/domain/job.dart';
+import '../features/jobs/presentation/pages/apply_page.dart';
+import '../features/jobs/presentation/pages/job_detail_page.dart';
+import '../features/jobs/presentation/pages/job_search_page.dart';
 import '../features/jobs/presentation/pages/recommended_jobs_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/profile/presentation/pages/appearance_page.dart';
@@ -73,7 +77,7 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: Routes.jobs,
-                builder: (_, _) => const ComingSoonPage(title: 'Ажил хайх'),
+                builder: (_, _) => const JobSearchPage(),
               ),
             ],
           ),
@@ -119,6 +123,20 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.applications,
         builder: (_, _) => const ApplicationsPage(),
+      ),
+      GoRoute(
+        path: '/job/:id',
+        builder: (_, state) =>
+            JobDetailPage(id: int.parse(state.pathParameters['id']!)),
+        routes: [
+          GoRoute(
+            path: 'apply',
+            redirect: (_, state) => state.extra is Job
+                ? null
+                : '/job/${state.pathParameters['id']}',
+            builder: (_, state) => ApplyPage(job: state.extra! as Job),
+          ),
+        ],
       ),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsPage()),
       GoRoute(path: Routes.language, builder: (_, _) => const LanguagePage()),

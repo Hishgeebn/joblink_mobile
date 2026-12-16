@@ -23,6 +23,9 @@ abstract final class Routes {
   static String invitation(int id) => '/invitations/$id';
   static const applications = '/applications';
 
+  static String job(int id) => '/job/$id';
+  static String apply(int id) => '/job/$id/apply';
+
   static const settings = '/settings';
   static const language = '/settings/language';
   static const appearance = '/settings/appearance';

@@ -113,6 +113,15 @@ abstract final class AppAssets {
   static String swatch(String name, {bool selected = false}) =>
       '$_icons/swatch_$name${selected ? '_selected' : ''}.svg';
 
+  // Job search
+  static const search = '$_icons/search.svg';
+  static const chevronDown = '$_icons/chevron_down.svg';
+  static const web = '$_icons/web.svg';
+  static const phoneLine = '$_icons/phone_line.svg';
+  static const mailLine = '$_icons/mail_line.svg';
+  static const location = '$_icons/location.svg';
+  static const bookmarkButton = '$_icons/bookmark_button.svg';
+
   // Images
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';

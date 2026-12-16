@@ -3,20 +3,106 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/formatters.dart';
 
 class Company extends Equatable {
-  const Company({required this.id, required this.name, this.logo});
+  const Company({
+    required this.id,
+    required this.name,
+    this.logo,
+    this.slug = '',
+  });
 
   factory Company.fromJson(Map<String, dynamic>? json) => Company(
     id: json?['id'] as int? ?? 0,
     name: json?['name'] as String? ?? '',
     logo: json?['logo'] as String?,
+    slug: json?['slug'] as String? ?? '',
   );
 
   final int id;
   final String name;
   final String? logo;
+  final String slug;
 
   @override
-  List<Object?> get props => [id, name, logo];
+  List<Object?> get props => [id, name, logo, slug];
+}
+
+const companySizeLabels = {
+  '1': '1 хүн',
+  '2_10': '2–10 ажилтан',
+  '11_50': '11–50 ажилтан',
+  '51_200': '51–200 ажилтан',
+  '201_500': '201–500 ажилтан',
+  '501_1000': '501–1000 ажилтан',
+  '1000_plus': '1000+ ажилтан',
+};
+
+/// `companies/{slug}/`: what the company tab shows.
+class CompanyProfile extends Equatable {
+  const CompanyProfile({
+    required this.name,
+    this.logo,
+    this.cover,
+    this.tagline = '',
+    this.description = '',
+    this.industry = '',
+    this.size = '',
+    this.foundedYear,
+    this.openJobs = 0,
+    this.address = '',
+    this.email = '',
+    this.phone = '',
+    this.website = '',
+  });
+
+  factory CompanyProfile.fromJson(Map<String, dynamic> j) {
+    final address = j['address'] as String? ?? '';
+    return CompanyProfile(
+      name: j['name'] as String? ?? '',
+      logo: j['logo'] as String?,
+      cover: j['cover'] as String?,
+      tagline: j['tagline'] as String? ?? '',
+      description: j['description'] as String? ?? '',
+      industry: j['industry'] as String? ?? '',
+      size: j['size'] as String? ?? '',
+      foundedYear: j['founded_year'] as int?,
+      openJobs: j['open_jobs_count'] as int? ?? 0,
+      address: address.isNotEmpty ? address : j['location'] as String? ?? '',
+      email: j['email'] as String? ?? '',
+      phone: j['phone'] as String? ?? '',
+      website: j['website'] as String? ?? '',
+    );
+  }
+
+  final String name;
+  final String? logo;
+  final String? cover;
+  final String tagline;
+  final String description;
+  final String industry;
+  final String size;
+  final int? foundedYear;
+  final int openJobs;
+  final String address;
+  final String email;
+  final String phone;
+  final String website;
+
+  @override
+  List<Object?> get props => [
+    name,
+    logo,
+    cover,
+    tagline,
+    description,
+    industry,
+    size,
+    foundedYear,
+    openJobs,
+    address,
+    email,
+    phone,
+    website,
+  ];
 }
 
 const workloadLabels = {'gt_30': 'Бүтэн цаг', 'lt_30': 'Хагас цаг'};
@@ -40,6 +126,12 @@ class Job extends Equatable {
     this.locationType = '',
     this.workload = '',
     this.publishedAt,
+    this.isSaved = false,
+    this.description = '',
+    this.duties = '',
+    this.requirements = '',
+    this.benefits = '',
+    this.pastDeadline = false,
   });
 
   factory Job.fromJson(Map<String, dynamic> json) {
@@ -57,8 +149,34 @@ class Job extends Equatable {
       locationType: json['location_type'] as String? ?? '',
       workload: json['workload'] as String? ?? '',
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      isSaved: json['is_saved'] as bool? ?? false,
+      description: json['description'] as String? ?? '',
+      duties: json['duties'] as String? ?? '',
+      requirements: json['requirements'] as String? ?? '',
+      benefits: json['benefits'] as String? ?? '',
+      pastDeadline: json['past_deadline'] as bool? ?? false,
     );
   }
+
+  Job withSaved(bool saved) => Job(
+    id: id,
+    title: title,
+    company: company,
+    jobType: jobType,
+    budget: budget,
+    rateMin: rateMin,
+    rateMax: rateMax,
+    location: location,
+    locationType: locationType,
+    workload: workload,
+    publishedAt: publishedAt,
+    isSaved: saved,
+    description: description,
+    duties: duties,
+    requirements: requirements,
+    benefits: benefits,
+    pastDeadline: pastDeadline,
+  );
 
   final int id;
   final String title;
@@ -71,6 +189,12 @@ class Job extends Equatable {
   final String locationType;
   final String workload;
   final DateTime? publishedAt;
+  final bool isSaved;
+  final String description;
+  final String duties;
+  final String requirements;
+  final String benefits;
+  final bool pastDeadline;
 
   /// The city, or "Зайнаас" and the like when no city is given.
   String get place =>
