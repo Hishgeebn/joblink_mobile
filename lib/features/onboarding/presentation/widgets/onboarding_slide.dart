@@ -56,10 +56,7 @@ class _Illustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = this.image;
     if (image == null) {
-      return const ColoredBox(
-        color: AppColors.bgPrimary,
-        child: SizedBox.expand(),
-      );
+      return ColoredBox(color: AppColors.bgPrimary, child: SizedBox.expand());
     }
     return ColoredBox(
       color: AppColors.bgSecondary,

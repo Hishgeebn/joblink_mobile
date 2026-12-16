@@ -1,0 +1,113 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../core/network/api_client.dart';
+import '../../../core/network/token_storage.dart';
+import '../../auth/domain/auth_user.dart';
+
+/// The signed-in user's own account: details, email, password, data, deletion.
+class ProfileRepository {
+  ProfileRepository(this._api, this._tokens);
+
+  final ApiClient _api;
+  final TokenStorage _tokens;
+
+  Dio get _dio => _api.dio;
+
+  Future<AuthUser> _me(Response<Map<String, dynamic>> res) async =>
+      AuthUser.fromJson(res.data!);
+
+  Future<AuthUser> savePersonal({
+    required String firstName,
+    required String lastName,
+    required String location,
+  }) async {
+    await _dio.patch<void>('profiles/me/', data: {'location': location});
+    return _me(
+      await _dio.patch<Map<String, dynamic>>(
+        'auth/me/',
+        data: {'first_name': firstName, 'last_name': lastName},
+      ),
+    );
+  }
+
+  Future<String> location() async {
+    final res = await _dio.get<Map<String, dynamic>>('profiles/me/');
+    return res.data!['location'] as String? ?? '';
+  }
+
+  Future<AuthUser> savePhone(String phone) async => _me(
+    await _dio.patch<Map<String, dynamic>>('auth/me/', data: {'phone': phone}),
+  );
+
+  /// The job seeker's photo lives on the profile; returns the refreshed user.
+  Future<AuthUser> uploadPhoto(String path) async {
+    final form = FormData.fromMap({
+      'avatar': await MultipartFile.fromFile(path),
+    });
+    await _dio.patch<void>('profiles/me/', data: form);
+    return _me(await _dio.get<Map<String, dynamic>>('auth/me/'));
+  }
+
+  /// Sends a 6-digit code to [newEmail].
+  Future<void> requestEmailChange({
+    required String newEmail,
+    required String password,
+  }) => _dio.post<void>(
+    'auth/email/change/',
+    data: {'new_email': newEmail.trim(), 'password': password},
+  );
+
+  Future<AuthUser> confirmEmailChange(String code) async => _me(
+    await _dio.post<Map<String, dynamic>>(
+      'auth/email/change/confirm/',
+      data: {'code': code},
+    ),
+  );
+
+  /// The API logs out other sessions and returns fresh tokens for this one.
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      'auth/password/change/',
+      data: {'old_password': current, 'new_password': next},
+    );
+    await _tokens.save(
+      access: res.data!['access'] as String,
+      refresh: res.data!['refresh'] as String?,
+    );
+  }
+
+  /// Downloads the data export and returns the saved PDF.
+  Future<File> exportPdf() async {
+    final res = await _dio.get<List<int>>(
+      'auth/me/export/',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/joblink-data.pdf');
+    return file.writeAsBytes(res.data!, flush: true);
+  }
+
+  /// Deletes the account. [password] for accounts with one, else [confirm]
+  /// (the email).
+  Future<void> deleteAccount({
+    String password = '',
+    String confirm = '',
+    String reason = '',
+  }) async {
+    await _dio.delete<void>(
+      'auth/me/',
+      data: {
+        'password': password,
+        'confirm': confirm,
+        if (reason.isNotEmpty) 'reason': reason,
+      },
+    );
+    await _tokens.clear();
+  }
+}

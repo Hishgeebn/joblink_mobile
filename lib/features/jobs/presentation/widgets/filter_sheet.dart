@@ -100,7 +100,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const Text('Шүүлтүүр', style: AppTextStyles.h6),
+                Text('Шүүлтүүр', style: AppTextStyles.h6),
                 _Group(
                   title: 'Ангилал',
                   options: categoryLabels,
@@ -111,7 +111,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text('Цалин', style: AppTextStyles.body2Bold),
                     ),
                     Text(
@@ -193,7 +193,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               20,
               AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.borderPrimary)),
             ),
             child: IntrinsicHeight(
@@ -253,11 +253,11 @@ class _Group extends StatelessWidget {
             children: [
               for (final MapEntry(:key, :value) in options.entries)
                 Material(
-                  color: isOn(key) ? AppColors.btnPrimary : Colors.white,
+                  color: isOn(key) ? AppColors.btnPrimary : AppColors.bgPrimary,
                   shape: StadiumBorder(
                     side: isOn(key)
                         ? BorderSide.none
-                        : const BorderSide(color: AppColors.borderPrimary),
+                        : BorderSide(color: AppColors.borderPrimary),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(

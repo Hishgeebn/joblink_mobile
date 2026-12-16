@@ -96,7 +96,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                       validator: Validators.email,
                       onSubmitted: (_) => _submit(),
                     ),
-                    const Text(
+                    Text(
                       'Бүртгэлтэй и-мэйл хаягаа оруулна уу. Бид танд баталгаажуулах код илгээнэ.',
                       style: AppTextStyles.caption2,
                       textAlign: TextAlign.center,

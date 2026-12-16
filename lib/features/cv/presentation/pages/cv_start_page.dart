@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../widgets/cv_cards.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Таны дараагийн боломж эндээс.": build a CV in the chat or upload one.
 class CvStartPage extends StatelessWidget {
@@ -30,7 +30,7 @@ class CvStartPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.md,
                     children: [
-                      const Text(
+                      Text(
                         'Таны дараагийн боломж эндээс.',
                         style: AppTextStyles.h5,
                       ),
@@ -67,12 +67,8 @@ class CvStartPage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: AppSpacing.sm,
                     children: [
-                      SvgPicture.asset(
-                        AppAssets.shieldFile,
-                        width: 24,
-                        height: 24,
-                      ),
-                      const Text(
+                      appSvg(AppAssets.shieldFile, width: 24, height: 24),
+                      Text(
                         'Таны мэдээлэл найдвартай хамгаалагдана',
                         style: AppTextStyles.caption2,
                       ),

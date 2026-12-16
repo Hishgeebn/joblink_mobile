@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_svg.dart';
 
 /// White top bar: menu, app name, notifications and profile buttons
 /// ("top bar" / "nav bar" in Figma). Paints behind the status bar too.
@@ -43,11 +43,7 @@ class AppTopBar extends StatelessWidget {
                   child: IconButton(
                     onPressed: onMenu,
                     padding: EdgeInsets.zero,
-                    icon: SvgPicture.asset(
-                      AppAssets.menu,
-                      width: 24,
-                      height: 24,
-                    ),
+                    icon: appSvg(AppAssets.menu, width: 24, height: 24),
                   ),
                 ),
                 Expanded(child: Text(title, style: AppTextStyles.h6)),
@@ -57,7 +53,7 @@ class AppTopBar extends StatelessWidget {
                     _SquareIconButton(
                       asset: AppAssets.bell,
                       onTap: onNotifications,
-                      side: const BorderSide(color: AppColors.borderPrimary),
+                      side: BorderSide(color: AppColors.borderPrimary),
                     ),
                     _SquareIconButton(
                       asset: AppAssets.profile,
@@ -101,7 +97,7 @@ class _SquareIconButton extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.square(
           dimension: 40,
-          child: Center(child: SvgPicture.asset(asset, width: 24, height: 24)),
+          child: Center(child: appSvg(asset, width: 24, height: 24)),
         ),
       ),
     );

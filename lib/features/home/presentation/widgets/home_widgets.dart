@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Сайн байна уу? / Нэр" with the bell, on white behind the status bar.
 class GreetingBar extends StatelessWidget {
@@ -41,13 +41,13 @@ class GreetingBar extends StatelessWidget {
                       Text(
                         'Сайн байна уу?',
                         style: AppTextStyles.caption2Medium.copyWith(
-                          color: Colors.black,
+                          color: AppColors.onSurface,
                         ),
                       ),
                       Text(
                         name,
                         style: AppTextStyles.body1Bold.copyWith(
-                          color: Colors.black,
+                          color: AppColors.onSurface,
                         ),
                       ),
                     ],
@@ -66,7 +66,7 @@ class GreetingBar extends StatelessWidget {
                       child: SizedBox.square(
                         dimension: 44,
                         child: Center(
-                          child: SvgPicture.asset(
+                          child: appSvg(
                             AppAssets.homeBell,
                             width: 24,
                             height: 24,
@@ -116,7 +116,7 @@ class AssistantCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.xs,
               children: [
-                SvgPicture.asset(AppAssets.sparkleSm, width: 12, height: 12),
+                appSvg(AppAssets.sparkleSm, width: 12, height: 12),
                 Text(
                   'AI CAREER ASSISTANT',
                   style: AppTextStyles.caption2Medium.copyWith(
@@ -133,7 +133,7 @@ class AssistantCard extends StatelessWidget {
                 'Ирээдүйн карьераа өнөөдөр бүтээ.',
                 style: AppTextStyles.caption1Bold.copyWith(color: Colors.white),
               ),
-              const Text(
+              Text(
                 'AI туслахтай CV-гээ хэдхэн минутад бэлдээрэй.',
                 style: AppTextStyles.caption2,
               ),
@@ -175,7 +175,7 @@ class StatTile extends StatelessWidget {
     required this.iconBackground,
     this.value,
     this.note,
-    this.background = AppColors.bgPrimary,
+    this.background,
     required this.onTap,
   });
 
@@ -184,13 +184,15 @@ class StatTile extends StatelessWidget {
   final Color iconBackground;
   final String? value;
   final String? note;
-  final Color background;
+
+  /// Defaults to the theme's card colour.
+  final Color? background;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: background,
+      color: background ?? AppColors.bgPrimary,
       borderRadius: BorderRadius.circular(AppRadius.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -221,7 +223,7 @@ class StatTile extends StatelessWidget {
                       color: iconBackground,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    child: SvgPicture.asset(icon, width: 24, height: 24),
+                    child: appSvg(icon, width: 24, height: 24),
                   ),
                 ],
               ),
@@ -258,7 +260,7 @@ class HomeHeading extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Text(
         text,
-        style: AppTextStyles.body1Bold.copyWith(color: Colors.black),
+        style: AppTextStyles.body1Bold.copyWith(color: AppColors.onSurface),
       ),
     ),
   );

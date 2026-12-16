@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// White card holding a few fields and a "Үргэлжлүүлэх →" button, shown under
 /// a chat question.
@@ -90,7 +90,7 @@ class _ChatFormCardState extends State<ChatFormCard> {
                                 ),
                               ),
                             )
-                          : SvgPicture.asset(
+                          : appSvg(
                               AppAssets.arrowRightWhite,
                               width: 24,
                               height: 24,

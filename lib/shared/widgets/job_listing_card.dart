@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
@@ -6,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'company_logo.dart';
+import '../../core/theme/app_svg.dart';
 
 /// White card: logo, title and company; two meta items and a bold line; a
 /// divider; a tag with a time; and a full-width button ("Job Listing Card").
@@ -83,7 +83,7 @@ class JobListingCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           spacing: AppSpacing.xs,
                           children: [
-                            SvgPicture.asset(icon, width: 12, height: 12),
+                            appSvg(icon, width: 12, height: 12),
                             Text(
                               text,
                               style: AppTextStyles.caption2.copyWith(
@@ -96,7 +96,7 @@ class JobListingCard extends StatelessWidget {
                 ),
               if (highlight.isNotEmpty)
                 Text(highlight, style: AppTextStyles.caption1Bold),
-              const Divider(height: 1, color: AppColors.borderPrimary),
+              Divider(height: 1, color: AppColors.borderPrimary),
             ],
           ),
           Row(
@@ -115,7 +115,7 @@ class JobListingCard extends StatelessWidget {
                   outlinedButton ? AppRadius.md : AppRadius.sm,
                 ),
                 side: outlinedButton
-                    ? const BorderSide(color: AppColors.strokePrimary)
+                    ? BorderSide(color: AppColors.strokePrimary)
                     : BorderSide.none,
               ),
               clipBehavior: Clip.antiAlias,
@@ -225,5 +225,4 @@ class EmptyState extends StatelessWidget {
 }
 
 /// The arrow every list card ends with.
-Widget cardArrow() =>
-    SvgPicture.asset(AppAssets.arrowRight, width: 24, height: 24);
+Widget cardArrow() => appSvg(AppAssets.arrowRight, width: 24, height: 24);

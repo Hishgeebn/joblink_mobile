@@ -8,7 +8,7 @@ abstract final class AppTextStyles {
   static const _inter = 'Inter';
 
   /// Display 2/Display M — Medium 56/64.
-  static const display2 = TextStyle(
+  static TextStyle get display2 => TextStyle(
     fontFamily: _inter,
     fontSize: 56,
     fontWeight: FontWeight.w500,
@@ -18,7 +18,7 @@ abstract final class AppTextStyles {
   );
 
   /// Heading/H4 — Bold 28/36.
-  static const h4 = TextStyle(
+  static TextStyle get h4 => TextStyle(
     fontFamily: _inter,
     fontSize: 28,
     fontWeight: FontWeight.w700,
@@ -28,7 +28,7 @@ abstract final class AppTextStyles {
   );
 
   /// Heading/H5 — Bold 24/32.
-  static const h5 = TextStyle(
+  static TextStyle get h5 => TextStyle(
     fontFamily: _inter,
     fontSize: 24,
     fontWeight: FontWeight.w700,
@@ -37,7 +37,7 @@ abstract final class AppTextStyles {
   );
 
   /// Heading/H6 — Bold 20/28.
-  static const h6 = TextStyle(
+  static TextStyle get h6 => TextStyle(
     fontFamily: _inter,
     fontSize: 20,
     fontWeight: FontWeight.w700,
@@ -46,7 +46,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 1/Body R — Regular 16/24.
-  static const body1 = TextStyle(
+  static TextStyle get body1 => TextStyle(
     fontFamily: _inter,
     fontSize: 16,
     fontWeight: FontWeight.w400,
@@ -55,7 +55,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 1/Body M — Medium 16/24.
-  static const body1Medium = TextStyle(
+  static TextStyle get body1Medium => TextStyle(
     fontFamily: _inter,
     fontSize: 16,
     fontWeight: FontWeight.w500,
@@ -64,7 +64,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 1/Body B — Bold 16/24.
-  static const body1Bold = TextStyle(
+  static TextStyle get body1Bold => TextStyle(
     fontFamily: _inter,
     fontSize: 16,
     fontWeight: FontWeight.w700,
@@ -73,7 +73,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 2/Body R — Regular 14/20.
-  static const body2 = TextStyle(
+  static TextStyle get body2 => TextStyle(
     fontFamily: _inter,
     fontSize: 14,
     fontWeight: FontWeight.w400,
@@ -82,7 +82,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 2/Body M — Medium 14/20.
-  static const body2Medium = TextStyle(
+  static TextStyle get body2Medium => TextStyle(
     fontFamily: _inter,
     fontSize: 14,
     fontWeight: FontWeight.w500,
@@ -91,7 +91,7 @@ abstract final class AppTextStyles {
   );
 
   /// Body 2/Body B — Bold 14/20.
-  static const body2Bold = TextStyle(
+  static TextStyle get body2Bold => TextStyle(
     fontFamily: _inter,
     fontSize: 14,
     fontWeight: FontWeight.w700,
@@ -100,7 +100,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 1/Caption R — Regular 12/16.
-  static const caption1 = TextStyle(
+  static TextStyle get caption1 => TextStyle(
     fontFamily: _inter,
     fontSize: 12,
     fontWeight: FontWeight.w400,
@@ -110,7 +110,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 1/Caption M — Medium 12/16.
-  static const caption1Medium = TextStyle(
+  static TextStyle get caption1Medium => TextStyle(
     fontFamily: _inter,
     fontSize: 12,
     fontWeight: FontWeight.w500,
@@ -120,7 +120,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 1/Caption B — Bold 12/16.
-  static const caption1Bold = TextStyle(
+  static TextStyle get caption1Bold => TextStyle(
     fontFamily: _inter,
     fontSize: 12,
     fontWeight: FontWeight.w700,
@@ -130,7 +130,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 2/Caption M — Medium 10/14.
-  static const caption2Medium = TextStyle(
+  static TextStyle get caption2Medium => TextStyle(
     fontFamily: _inter,
     fontSize: 10,
     fontWeight: FontWeight.w500,
@@ -140,7 +140,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 2/Caption B — Bold 10/14.
-  static const caption2Bold = TextStyle(
+  static TextStyle get caption2Bold => TextStyle(
     fontFamily: _inter,
     fontSize: 10,
     fontWeight: FontWeight.w700,
@@ -150,7 +150,7 @@ abstract final class AppTextStyles {
   );
 
   /// Caption 2/Caption R — Regular 10/14.
-  static const caption2 = TextStyle(
+  static TextStyle get caption2 => TextStyle(
     fontFamily: _inter,
     fontSize: 10,
     fontWeight: FontWeight.w400,
@@ -161,7 +161,7 @@ abstract final class AppTextStyles {
 
   /// Subheading/3 — 16/32. Figma names Poppins, but Poppins has no Cyrillic
   /// glyphs, so the Mongolian labels use Inter.
-  static const subheading3 = TextStyle(
+  static TextStyle get subheading3 => TextStyle(
     fontFamily: _inter,
     fontSize: 16,
     fontWeight: FontWeight.w400,

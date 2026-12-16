@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +15,7 @@ import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/app_notification.dart';
 import '../cubit/notifications_cubit.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Мэдэгдэл": today's and earlier notifications, filterable.
 class NotificationsPage extends StatelessWidget {
@@ -184,7 +184,7 @@ class _NotificationCard extends StatelessWidget {
                   border: Border.all(color: Colors.white),
                   borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
-                child: SvgPicture.asset(icon, width: 24, height: 24),
+                child: appSvg(icon, width: 24, height: 24),
               ),
               Expanded(
                 child: Column(

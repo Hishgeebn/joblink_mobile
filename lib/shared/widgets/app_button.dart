@@ -47,7 +47,7 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.outlined => (
         Colors.transparent,
-        const BorderSide(color: AppColors.strokePrimary),
+        BorderSide(color: AppColors.strokePrimary),
         AppTextStyles.subheading3.copyWith(color: AppColors.textBrand),
       ),
     };

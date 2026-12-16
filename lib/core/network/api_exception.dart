@@ -65,6 +65,13 @@ class ApiException implements Exception {
     ('Must be after start', 'Эхэлсэн огнооноос хойш байх ёстой.'),
     ('File too large', 'Файл хэт том байна (хамгийн ихдээ 5 MB).'),
     ('Allowed extensions', 'Зөвхөн PDF, DOC, DOCX файл оруулна уу.'),
+    ('Password is incorrect', 'Нууц үг буруу байна.'),
+    (
+      'Type your email to confirm',
+      'Баталгаажуулахын тулд и-мэйлээ зөв бичнэ үү.',
+    ),
+    ('Set a password first', 'Эхлээд нууц үг тохируулна уу.'),
+    ('already your email', 'Энэ таны одоогийн и-мэйл байна.'),
     ('Old password is incorrect', 'Одоогийн нууц үг буруу байна.'),
     (
       'Google sign-in is not set up',

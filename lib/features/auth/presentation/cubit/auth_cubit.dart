@@ -55,5 +55,10 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthState(AuthStatus.unauthenticated));
   }
 
+  /// After the user edits their account.
+  void updated(AuthUser user) {
+    if (state.isAuthenticated) emit(AuthState(AuthStatus.authenticated, user));
+  }
+
   void sessionExpired() => emit(const AuthState(AuthStatus.unauthenticated));
 }

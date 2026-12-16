@@ -25,7 +25,7 @@ class ComingSoonPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.md,
                   children: [
-                    const Text('Тун удахгүй', style: AppTextStyles.h6),
+                    Text('Тун удахгүй', style: AppTextStyles.h6),
                     Text(
                       'Энэ хэсэг удахгүй нэмэгдэнэ.',
                       style: AppTextStyles.body2,

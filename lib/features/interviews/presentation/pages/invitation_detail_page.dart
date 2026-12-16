@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +17,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/interview.dart';
 import '../cubit/interview_cubits.dart';
 import '../widgets/interview_tag.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Урилгын дэлгэрэнгүй": when and where, and the applicant's answer.
 class InvitationDetailPage extends StatelessWidget {
@@ -168,7 +168,7 @@ class _DetailsState extends State<_Details> {
                 color: AppColors.textPrimary,
               ),
             ),
-            const Divider(height: 1, color: AppColors.borderPrimary),
+            Divider(height: 1, color: AppColors.borderPrimary),
             _Fact(
               icon: AppAssets.calendar,
               title: 'Ярилцлагын огноо',
@@ -185,9 +185,9 @@ class _DetailsState extends State<_Details> {
               title: modeLabels[i.mode] == 'Онлайн' ? 'Холбоос' : 'Байршил',
               value: place,
             ),
-            const Divider(height: 1, color: AppColors.borderPrimary),
+            Divider(height: 1, color: AppColors.borderPrimary),
             if (i.canAnswer) ...[
-              const Text('Таны хариу', style: AppTextStyles.caption1Bold),
+              Text('Таны хариу', style: AppTextStyles.caption1Bold),
               for (final (answer, title, caption) in _options)
                 _Option(
                   title: title,
@@ -252,7 +252,7 @@ class _Fact extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.all(10),
-          child: SvgPicture.asset(icon, width: 24, height: 24),
+          child: appSvg(icon, width: 24, height: 24),
         ),
         Expanded(
           child: Column(
@@ -316,7 +316,7 @@ class _Option extends StatelessWidget {
                     Text(
                       title,
                       style: AppTextStyles.body2Bold.copyWith(
-                        color: Colors.black,
+                        color: AppColors.onSurface,
                       ),
                     ),
                     Text(
@@ -331,16 +331,12 @@ class _Option extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(10),
                 child: selected
-                    ? SvgPicture.asset(
-                        AppAssets.radioChecked,
-                        width: 20,
-                        height: 20,
-                      )
+                    ? appSvg(AppAssets.radioChecked, width: 20, height: 20)
                     : Container(
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.bgPrimary,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: AppColors.borderPrimary,

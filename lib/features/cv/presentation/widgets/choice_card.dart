@@ -1,9 +1,9 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Icon above a label in a light card ("Stat Card / Mobile"); one answer.
 class ChoiceCard extends StatelessWidget {
@@ -24,7 +24,7 @@ class ChoiceCard extends StatelessWidget {
       color: AppColors.bgBrandPrimary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        side: const BorderSide(color: AppColors.borderPrimary),
+        side: BorderSide(color: AppColors.borderPrimary),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -39,7 +39,7 @@ class ChoiceCard extends StatelessWidget {
                 height: 40,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: SvgPicture.asset(icon, width: 24, height: 24),
+                  child: appSvg(icon, width: 24, height: 24),
                 ),
               ),
               Text(label, style: AppTextStyles.body1Medium),

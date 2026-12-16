@@ -10,9 +10,11 @@ import '../../features/home/data/home_repository.dart';
 import '../../features/interviews/data/interview_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
+import '../../features/profile/data/profile_repository.dart';
 import '../../features/onboarding/data/onboarding_repository.dart';
 import '../network/api_client.dart';
 import '../network/token_storage.dart';
+import '../theme/theme_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -25,6 +27,7 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
   getIt
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<TokenStorage>(tokenStorage)
+    ..registerSingleton(ThemeCubit(prefs))
     ..registerLazySingleton(
       () => ApiClient(
         getIt(),
@@ -40,6 +43,7 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
     ..registerLazySingleton(() => InterviewRepository(getIt()))
     ..registerLazySingleton(() => ApplicationRepository(getIt()))
     ..registerLazySingleton(() => NotificationRepository(getIt()))
+    ..registerLazySingleton(() => ProfileRepository(getIt(), getIt()))
     ..registerLazySingleton(
       () => HomeRepository(getIt(), getIt(), getIt(), getIt(), getIt()),
     );

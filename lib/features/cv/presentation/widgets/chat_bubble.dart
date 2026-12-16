@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -6,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/cv_chat.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// One chat message: the assistant on the left with its sparkle avatar, the
 /// user on the right with a grey avatar.
@@ -27,9 +27,7 @@ class ChatBubble extends StatelessWidget {
         color: _mine ? AppColors.fgSecondary : AppColors.bgBrandSecondary,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: _mine
-          ? null
-          : SvgPicture.asset(AppAssets.sparkle, width: 24, height: 24),
+      child: _mine ? null : appSvg(AppAssets.sparkle, width: 24, height: 24),
     );
     final body = Flexible(
       child: Column(
@@ -56,7 +54,7 @@ class ChatBubble extends StatelessWidget {
                   (_mine
                           ? AppTextStyles.caption2
                           : AppTextStyles.caption2Medium)
-                      .copyWith(color: Colors.black),
+                      .copyWith(color: AppColors.onSurface),
             ),
           ),
         ],

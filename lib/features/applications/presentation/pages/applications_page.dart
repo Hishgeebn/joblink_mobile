@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/bloc/submit_cubit.dart';
@@ -14,6 +13,7 @@ import '../../../../shared/widgets/status_tag.dart';
 import '../../../../shared/widgets/tab_chips.dart';
 import '../../data/application_repository.dart';
 import '../../domain/application.dart';
+import '../../../../core/theme/app_svg.dart';
 
 class ApplicationsCubit
     extends SubmitCubit<({List<Application> items, int count})> {
@@ -160,7 +160,9 @@ class _ApplicationCardState extends State<_ApplicationCard> {
             children: [
               Text(
                 'Анкетын төлөв',
-                style: AppTextStyles.body2Medium.copyWith(color: Colors.black),
+                style: AppTextStyles.body2Medium.copyWith(
+                  color: AppColors.onSurface,
+                ),
               ),
               const Spacer(),
               StatusTag(
@@ -186,7 +188,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
               Text(a.company.name, style: AppTextStyles.caption2),
             ],
           ),
-          const Divider(height: 1, color: AppColors.borderPrimary),
+          Divider(height: 1, color: AppColors.borderPrimary),
           InkWell(
             onTap: () => setState(() => _open = !_open),
             child: Row(
@@ -198,11 +200,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                     color: AppColors.actionBorderBrand,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: SvgPicture.asset(
-                    AppAssets.workJob,
-                    width: 24,
-                    height: 24,
-                  ),
+                  child: appSvg(AppAssets.workJob, width: 24, height: 24),
                 ),
                 Expanded(
                   child: Text(

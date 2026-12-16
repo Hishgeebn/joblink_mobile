@@ -1,9 +1,9 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Icon, three lines of text and an arrow, in a bordered card
 /// ("Interactive Card" on the CV start screen).
@@ -31,7 +31,7 @@ class CvOptionCard extends StatelessWidget {
       color: AppColors.bgPrimary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: const BorderSide(color: AppColors.strokePrimary, width: 1.5),
+        side: BorderSide(color: AppColors.strokePrimary, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -47,7 +47,7 @@ class CvOptionCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                   ),
-                  child: SvgPicture.asset(icon, width: 24, height: 24),
+                  child: appSvg(icon, width: 24, height: 24),
                 ),
                 Expanded(
                   child: Column(
@@ -73,7 +73,7 @@ class CvOptionCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: SvgPicture.asset(arrow, width: 24, height: 24),
+                  child: appSvg(arrow, width: 24, height: 24),
                 ),
               ],
             ),
@@ -93,7 +93,7 @@ class CvTipCard extends StatelessWidget {
     required this.iconBackground,
     required this.title,
     required this.caption,
-    this.background = AppColors.bgSecondary,
+    this.background,
     this.titleStyle,
     this.captionStyle,
     this.trailing,
@@ -104,7 +104,9 @@ class CvTipCard extends StatelessWidget {
   final Color iconBackground;
   final String title;
   final String caption;
-  final Color background;
+
+  /// Defaults to the theme's card colour.
+  final Color? background;
   final TextStyle? titleStyle;
   final TextStyle? captionStyle;
   final Widget? trailing;
@@ -113,7 +115,7 @@ class CvTipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: background,
+      color: background ?? AppColors.bgSecondary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
         side: BorderSide(
@@ -134,7 +136,7 @@ class CvTipCard extends StatelessWidget {
                   color: iconBackground,
                   borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
-                child: SvgPicture.asset(icon, width: 24, height: 24),
+                child: appSvg(icon, width: 24, height: 24),
               ),
               Expanded(
                 child: Column(
@@ -232,7 +234,7 @@ class CvIconButton extends StatelessWidget {
       color: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        side: const BorderSide(color: AppColors.strokePrimary),
+        side: BorderSide(color: AppColors.strokePrimary),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -246,7 +248,7 @@ class CvIconButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.xs,
             children: [
-              SvgPicture.asset(icon, width: 24, height: 24),
+              appSvg(icon, width: 24, height: 24),
               Text(
                 label,
                 style: AppTextStyles.body2.copyWith(

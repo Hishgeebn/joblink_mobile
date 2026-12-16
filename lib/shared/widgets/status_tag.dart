@@ -1,8 +1,8 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_svg.dart';
 
 /// Small rounded tag with an optional 12px icon ("ai" / "featured").
 class StatusTag extends StatelessWidget {
@@ -35,7 +35,7 @@ class StatusTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
-          if (icon != null) SvgPicture.asset(icon!, width: 12, height: 12),
+          if (icon != null) appSvg(icon!, width: 12, height: 12),
           Text(
             label,
             style:

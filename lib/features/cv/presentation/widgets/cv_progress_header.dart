@@ -21,7 +21,9 @@ class CvProgressHeader extends StatelessWidget {
           children: [
             Text(
               'CV ҮҮСГЭХ',
-              style: AppTextStyles.caption2Medium.copyWith(color: Colors.black),
+              style: AppTextStyles.caption2Medium.copyWith(
+                color: AppColors.onSurface,
+              ),
             ),
             Text(
               '$step/$total',

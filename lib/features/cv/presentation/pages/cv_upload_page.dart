@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +21,7 @@ import '../cubit/cv_cubits.dart';
 import '../widgets/cv_cards.dart';
 import '../widgets/cv_checklist.dart';
 import '../widgets/cv_progress_header.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Upload a CV file to the profile, then see which profile sections are
 /// still missing. The file isn't read by AI yet.
@@ -153,7 +153,7 @@ class _DropZoneContent extends StatelessWidget {
           width: 48,
           height: 48,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.btnPrimary,
             shape: BoxShape.circle,
           ),
@@ -165,7 +165,7 @@ class _DropZoneContent extends StatelessWidget {
                     color: Colors.white,
                   ),
                 )
-              : SvgPicture.asset(
+              : appSvg(
                   done ? AppAssets.checkWhite : AppAssets.cloudUpload,
                   width: 24,
                   height: 24,
@@ -218,7 +218,7 @@ class _MissingCard extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: SvgPicture.asset(
+                child: appSvg(
                   AppAssets.messageChatBrand,
                   width: 24,
                   height: 24,

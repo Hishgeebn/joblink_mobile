@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_svg.dart';
 
 enum AppTextFieldVariant {
   /// Bottom border only, 48 high (sign in / sign up).
@@ -154,7 +154,7 @@ class _AppTextFieldState extends State<AppTextField> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: _obscured
-              ? SvgPicture.asset(asset, width: size, height: size)
+              ? appSvg(asset, width: size, height: size)
               : Icon(
                   Icons.visibility_outlined,
                   size: size,

@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_svg.dart';
 
 /// The five-tab bar under the main screens ("Navigation Bar").
 class AppBottomNav extends StatelessWidget {
@@ -46,7 +46,7 @@ class AppBottomNav extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         spacing: AppSpacing.sm,
                         children: [
-                          SvgPicture.asset(
+                          appSvg(
                             _items[i].$1,
                             width: 24,
                             height: 24,

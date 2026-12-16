@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +17,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/auth_user.dart';
 import '../cubit/auth_form_cubits.dart';
 import '../widgets/otp_code_input.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Enter the 6-digit code emailed for a password reset ("OTP(E-mail)").
 class VerifyCodePage extends StatelessWidget {
@@ -89,13 +89,13 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                           color: AppColors.bgBrandSecondary,
                           borderRadius: BorderRadius.circular(AppRadius.xxl),
                         ),
-                        child: SvgPicture.asset(
+                        child: appSvg(
                           AppAssets.messageChat,
                           width: 32,
                           height: 32,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'Баталгаажуулах код',
                         style: AppTextStyles.h5,
                         textAlign: TextAlign.center,

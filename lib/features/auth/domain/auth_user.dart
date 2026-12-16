@@ -7,6 +7,9 @@ class AuthUser extends Equatable {
     required this.role,
     this.firstName = '',
     this.lastName = '',
+    this.phone = '',
+    this.photo,
+    this.hasPassword = true,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
@@ -15,6 +18,26 @@ class AuthUser extends Equatable {
     role: json['role'] as String,
     firstName: json['first_name'] as String? ?? '',
     lastName: json['last_name'] as String? ?? '',
+    phone: json['phone'] as String? ?? '',
+    photo: json['photo'] as String?,
+    hasPassword: json['has_password'] as bool? ?? true,
+  );
+
+  AuthUser copyWith({
+    String? email,
+    String? firstName,
+    String? lastName,
+    String? phone,
+    String? photo,
+  }) => AuthUser(
+    id: id,
+    email: email ?? this.email,
+    role: role,
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    phone: phone ?? this.phone,
+    photo: photo ?? this.photo,
+    hasPassword: hasPassword,
   );
 
   final int id;
@@ -22,9 +45,27 @@ class AuthUser extends Equatable {
   final String role;
   final String firstName;
   final String lastName;
+  final String phone;
+  final String? photo;
+
+  /// False for accounts made with Google until they set a password.
+  final bool hasPassword;
+
+  /// "А.Анужин": the surname's first letter and the given name.
+  String get displayName =>
+      [if (lastName.isNotEmpty) '${lastName[0]}.', firstName].join();
 
   @override
-  List<Object?> get props => [id, email, role, firstName, lastName];
+  List<Object?> get props => [
+    id,
+    email,
+    role,
+    firstName,
+    lastName,
+    phone,
+    photo,
+    hasPassword,
+  ];
 }
 
 /// What password/reset/verify/ returns and password/reset/confirm/ takes.

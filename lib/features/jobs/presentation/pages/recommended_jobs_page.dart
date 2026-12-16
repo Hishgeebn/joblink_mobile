@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -16,6 +15,7 @@ import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/job.dart';
 import '../cubit/recommended_cubit.dart';
 import '../widgets/filter_sheet.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "AI санал болгосон ажил": jobs matched to the profile, best first.
 class RecommendedJobsPage extends StatelessWidget {
@@ -99,11 +99,7 @@ class _ViewState extends State<_View> {
                                     color: AppColors.textBrandHover,
                                   ),
                                 ),
-                                SvgPicture.asset(
-                                  AppAssets.filter,
-                                  width: 24,
-                                  height: 24,
-                                ),
+                                appSvg(AppAssets.filter, width: 24, height: 24),
                               ],
                             ),
                           ),
@@ -203,7 +199,7 @@ class _MatchBanner extends StatelessWidget {
           Row(
             spacing: AppSpacing.sm,
             children: [
-              SvgPicture.asset(AppAssets.sparkleGold, width: 24, height: 24),
+              appSvg(AppAssets.sparkleGold, width: 24, height: 24),
               Text('AI Career Match', style: white),
             ],
           ),

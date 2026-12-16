@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -7,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Sign in / sign up layout: the orb on a light brand background above a
 /// white rounded sheet holding the form.
@@ -45,7 +45,7 @@ class AuthSheetScaffold extends StatelessWidget {
                     // A 1px top border that thins out along the corners: a grey
                     // rounded box behind the white one, shifted down by 1px.
                     DecoratedBox(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.fgDisabled,
                         borderRadius: BorderRadius.vertical(top: _sheetRadius),
                       ),
@@ -57,7 +57,7 @@ class AuthSheetScaffold extends StatelessWidget {
                           AppSpacing.lg,
                           AppSpacing.sm + bottomInset,
                         ),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.bgPrimary,
                           borderRadius: BorderRadius.vertical(
                             top: _sheetRadius,
@@ -68,7 +68,7 @@ class AuthSheetScaffold extends StatelessWidget {
                           spacing: AppSpacing.md,
                           children: [
                             Center(
-                              child: SvgPicture.asset(
+                              child: appSvg(
                                 AppAssets.sheetHandle,
                                 width: 24,
                                 height: 8,

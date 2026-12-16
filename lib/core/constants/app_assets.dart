@@ -79,7 +79,44 @@ abstract final class AppAssets {
   static const arrowRightBrand = '$_icons/arrow_right_brand.svg';
   static const office = '$_icons/office.svg';
 
+  // Profile
+  static const profileUser = '$_icons/profile_user.svg';
+  static const penEdit = '$_icons/pen_edit.svg';
+  static const settingsRound = '$_icons/settings_round.svg';
+  static const chevronRight = '$_icons/chevron_right.svg';
+  static const shieldPlus = '$_icons/shield_plus.svg';
+  static const infoHexagon = '$_icons/info_hexagon.svg';
+  static const logout = '$_icons/logout.svg';
+  static const arrowRightWhiteMd = '$_icons/arrow_right_white_md.svg';
+  static const language = '$_icons/language.svg';
+  static const moon = '$_icons/moon.svg';
+  static const bellOutline = '$_icons/bell_outline.svg';
+  static const userRow = '$_icons/user_row.svg';
+  static const phone = '$_icons/phone.svg';
+  static const mail = '$_icons/mail.svg';
+  static const lock = '$_icons/lock.svg';
+  static const downloadArrow = '$_icons/download_arrow.svg';
+  static const trash = '$_icons/trash.svg';
+  static const lightbulb = '$_icons/lightbulb.svg';
+  static const moonAdd = '$_icons/moon_add.svg';
+  static const userMinus = '$_icons/user_minus.svg';
+  static const userError = '$_icons/user_error.svg';
+  static const checkError = '$_icons/check_error.svg';
+  static const cvDocumentError = '$_icons/cv_document_error.svg';
+  static const settingsError = '$_icons/settings_error.svg';
+  static const warningError = '$_icons/warning_error.svg';
+  static const downloadBox = '$_icons/download_box.svg';
+  static const userBrand = '$_icons/user_brand.svg';
+  static const checkBrandSm = '$_icons/check_brand_sm.svg';
+  static const downloadWhite = '$_icons/download_white.svg';
+  static const lockError = '$_icons/lock_error.svg';
+  static String swatch(String name, {bool selected = false}) =>
+      '$_icons/swatch_$name${selected ? '_selected' : ''}.svg';
+
   // Images
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';
+  static const flagMn = '$_images/flag_mn.png';
+  static const flagEn = '$_images/flag_en.png';
+  static const flagCn = '$_images/flag_cn.png';
 }

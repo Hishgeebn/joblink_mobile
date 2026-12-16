@@ -16,10 +16,12 @@ class ChangePasswordCard extends StatefulWidget {
     required this.onSubmit,
     this.askCurrent = false,
     this.loading = false,
+    this.buttonLabel = 'Нууц Үг Шинэчлэх',
   });
 
   final bool askCurrent;
   final bool loading;
+  final String buttonLabel;
 
   /// Called with (current password or null, new password).
   final void Function(String? current, String newPassword) onSubmit;
@@ -64,7 +66,7 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lgWide,
           children: [
-            const Text('Нууц үгээ шинэчлэх', style: AppTextStyles.body1Bold),
+            Text('Нууц үгээ шинэчлэх', style: AppTextStyles.body1Bold),
             Column(
               spacing: AppSpacing.lg,
               children: [
@@ -108,7 +110,7 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
             ),
             PasswordRequirements(password: _new.text),
             AppButton(
-              label: 'Нууц Үг Шинэчлэх',
+              label: widget.buttonLabel,
               loading: widget.loading,
               onPressed: _submit,
             ),

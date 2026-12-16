@@ -235,7 +235,7 @@ class _Analysis extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text('${data.score}', style: AppTextStyles.display2),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text('/100', style: AppTextStyles.body1Medium),
                   ),

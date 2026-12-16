@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -6,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/cv_data.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Which CV sections the profile has filled ("Бүрэн") and which it lacks
 /// ("Сайжруулах").
@@ -16,7 +16,7 @@ class CvChecklist extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const divider = BorderSide(color: AppColors.fgDisabled);
+    final divider = BorderSide(color: AppColors.fgDisabled);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -35,7 +35,7 @@ class CvChecklist extends StatelessWidget {
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.xs,
             ),
-            decoration: const BoxDecoration(border: Border(bottom: divider)),
+            decoration: BoxDecoration(border: Border(bottom: divider)),
             child: Row(
               spacing: AppSpacing.sm,
               children: [
@@ -43,15 +43,11 @@ class CvChecklist extends StatelessWidget {
                   width: 36,
                   height: 36,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.btnPrimary,
                     shape: BoxShape.circle,
                   ),
-                  child: SvgPicture.asset(
-                    AppAssets.checkWhite,
-                    width: 24,
-                    height: 24,
-                  ),
+                  child: appSvg(AppAssets.checkWhite, width: 24, height: 24),
                 ),
                 Expanded(
                   child: Text(
@@ -76,7 +72,7 @@ class CvChecklist extends StatelessWidget {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.xs,
               ),
-              decoration: const BoxDecoration(border: Border(bottom: divider)),
+              decoration: BoxDecoration(border: Border(bottom: divider)),
               child: Row(
                 spacing: AppSpacing.sm,
                 children: [
@@ -84,7 +80,7 @@ class CvChecklist extends StatelessWidget {
                     width: 36,
                     height: 36,
                     child: Center(
-                      child: SvgPicture.asset(
+                      child: appSvg(
                         data.isComplete(section)
                             ? AppAssets.checkBrand
                             : AppAssets.warningCircle,

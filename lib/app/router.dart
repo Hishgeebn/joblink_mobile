@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +22,15 @@ import '../features/interviews/presentation/pages/invitation_detail_page.dart';
 import '../features/interviews/presentation/pages/invitations_page.dart';
 import '../features/jobs/presentation/pages/recommended_jobs_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
+import '../features/profile/presentation/pages/appearance_page.dart';
+import '../features/profile/presentation/pages/change_password_page.dart';
+import '../features/profile/presentation/pages/contact_pages.dart';
+import '../features/profile/presentation/pages/delete_account_pages.dart';
+import '../features/profile/presentation/pages/export_page.dart';
+import '../features/profile/presentation/pages/language_page.dart';
+import '../features/profile/presentation/pages/personal_info_page.dart';
+import '../features/profile/presentation/pages/settings_page.dart';
+import '../features/profile/presentation/pages/profile_page.dart';
 import '../shared/pages/coming_soon_page.dart';
 import '../shared/widgets/app_bottom_nav.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
@@ -89,7 +97,7 @@ GoRouter createRouter({
             routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (context, _) => const _ProfileTab(),
+                builder: (_, _) => const ProfilePage(),
               ),
             ],
           ),
@@ -111,6 +119,37 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.applications,
         builder: (_, _) => const ApplicationsPage(),
+      ),
+      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsPage()),
+      GoRoute(path: Routes.language, builder: (_, _) => const LanguagePage()),
+      GoRoute(
+        path: Routes.appearance,
+        builder: (_, _) => const AppearancePage(),
+      ),
+      GoRoute(
+        path: Routes.personalInfo,
+        builder: (_, _) => const PersonalInfoPage(),
+      ),
+      GoRoute(path: Routes.phone, builder: (_, _) => const PhonePage()),
+      GoRoute(path: Routes.email, builder: (_, _) => const EmailPage()),
+      GoRoute(
+        path: Routes.emailCode,
+        redirect: (_, state) => state.extra is String ? null : Routes.email,
+        builder: (_, state) => EmailCodePage(email: state.extra! as String),
+      ),
+      GoRoute(
+        path: Routes.changePassword,
+        builder: (_, _) => const ChangePasswordPage(),
+      ),
+      GoRoute(path: Routes.exportData, builder: (_, _) => const ExportPage()),
+      GoRoute(
+        path: Routes.deleteAccount,
+        builder: (_, _) => const DeleteAccountPage(),
+      ),
+      GoRoute(
+        path: Routes.deleteAccountConfirm,
+        builder: (_, state) =>
+            DeleteAccountConfirmPage(reason: state.extra as String? ?? ''),
       ),
       GoRoute(
         path: Routes.onboarding,
@@ -144,22 +183,6 @@ GoRouter createRouter({
       ),
     ],
   );
-}
-
-/// Until the profile section is built: sign out from here.
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return ComingSoonPage(
-      title: 'Профайл',
-      action: TextButton(
-        onPressed: () => context.read<AuthCubit>().signOut(),
-        child: const Text('Гарах'),
-      ),
-    );
-  }
 }
 
 /// Lets go_router re-run its redirect when the session changes.

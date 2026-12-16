@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_assets.dart';
@@ -6,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'app_button.dart';
+import '../../core/theme/app_svg.dart';
 
 /// Success card with a check, title, caption and one button
 /// ("Feedback Cards" in Figma).
@@ -52,7 +52,7 @@ class FeedbackCard extends StatelessWidget {
               color: AppColors.bgSuccessPrimary,
               borderRadius: BorderRadius.circular(AppRadius.xxxl),
             ),
-            child: SvgPicture.asset(AppAssets.check, width: 36, height: 36),
+            child: appSvg(AppAssets.check, width: 36, height: 36),
           ),
           Column(
             spacing: AppSpacing.xs,

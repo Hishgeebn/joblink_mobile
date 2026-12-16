@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,6 +15,7 @@ import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../cv/domain/cv_data.dart';
 import '../../../cv/presentation/cubit/cv_cubits.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Үүсгэсэн CV": the CV built from the profile, and the uploaded file.
 class CreatedCvsPage extends StatelessWidget {
@@ -141,11 +141,7 @@ class _CvCard extends StatelessWidget {
                   color: AppColors.bgBrandSecondary,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: SvgPicture.asset(
-                  AppAssets.office,
-                  width: 24,
-                  height: 24,
-                ),
+                child: appSvg(AppAssets.office, width: 24, height: 24),
               ),
               Expanded(
                 child: Column(
@@ -156,7 +152,7 @@ class _CvCard extends StatelessWidget {
                       style: AppTextStyles.body2Bold,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const Text('CV PREVIEW', style: AppTextStyles.caption2),
+                    Text('CV PREVIEW', style: AppTextStyles.caption2),
                   ],
                 ),
               ),
@@ -179,7 +175,7 @@ class _CvCard extends StatelessWidget {
                           color: AppColors.bgBrandPrimary,
                           border: i == 0
                               ? null
-                              : const Border(
+                              : Border(
                                   left: BorderSide(
                                     color: AppColors.borderPrimary,
                                   ),
@@ -226,11 +222,7 @@ class _CvCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: onView,
                 iconAlignment: IconAlignment.end,
-                icon: SvgPicture.asset(
-                  AppAssets.arrowRightBrand,
-                  width: 24,
-                  height: 24,
-                ),
+                icon: appSvg(AppAssets.arrowRightBrand, width: 24, height: 24),
                 label: Text(
                   'Харах',
                   style: AppTextStyles.caption1.copyWith(

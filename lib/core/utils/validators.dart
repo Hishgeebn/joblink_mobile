@@ -24,5 +24,7 @@ abstract final class PasswordRules {
       RegExp(r'\p{Lu}', unicode: true).hasMatch(v) &&
       RegExp(r'\p{Ll}', unicode: true).hasMatch(v);
 
-  static bool all(String v) => longEnough(v) && mixedCase(v);
+  static bool hasDigit(String v) => RegExp(r'\d').hasMatch(v);
+
+  static bool all(String v) => longEnough(v) && mixedCase(v) && hasDigit(v);
 }

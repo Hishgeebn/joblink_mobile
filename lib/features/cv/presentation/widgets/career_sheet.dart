@@ -45,7 +45,7 @@ Future<String?> showCareerSheet(BuildContext context) {
                     horizontal: AppSpacing.md,
                     vertical: AppSpacing.xs,
                   ),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(color: AppColors.borderPrimary),
                     ),
@@ -57,7 +57,7 @@ Future<String?> showCareerSheet(BuildContext context) {
                         child: Text(
                           field,
                           style: AppTextStyles.caption1Medium.copyWith(
-                            color: Colors.black,
+                            color: AppColors.onSurface,
                           ),
                         ),
                       ),
@@ -65,7 +65,7 @@ Future<String?> showCareerSheet(BuildContext context) {
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.bgPrimary,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: AppColors.borderPrimary,

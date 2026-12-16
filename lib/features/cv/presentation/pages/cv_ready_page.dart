@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +13,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/cv_data.dart';
 import '../cubit/cv_cubits.dart';
 import '../widgets/cv_cards.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// "Таны CV бэлэн боллоо": profile score, matching jobs, and the way to them.
 class CvReadyPage extends StatelessWidget {
@@ -94,7 +94,7 @@ class CvReadyPage extends StatelessWidget {
                           ),
                           trailing: Padding(
                             padding: const EdgeInsets.all(AppSpacing.md),
-                            child: SvgPicture.asset(
+                            child: appSvg(
                               AppAssets.arrowRightDark,
                               width: 24,
                               height: 24,
@@ -140,18 +140,14 @@ class _SuccessBadge extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 128),
             child: Align(
               alignment: Alignment.centerRight,
-              child: SvgPicture.asset(
-                AppAssets.starsSmall,
-                width: 12,
-                height: 12,
-              ),
+              child: appSvg(AppAssets.starsSmall, width: 12, height: 12),
             ),
           ),
           Container(
             width: 48,
             height: 48,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.btnPrimary,
               shape: BoxShape.circle,
               boxShadow: [
@@ -162,21 +158,13 @@ class _SuccessBadge extends StatelessWidget {
                 ),
               ],
             ),
-            child: SvgPicture.asset(
-              AppAssets.checkWhite,
-              width: 24,
-              height: 24,
-            ),
+            child: appSvg(AppAssets.checkWhite, width: 24, height: 24),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 128),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: SvgPicture.asset(
-                AppAssets.plusSmall,
-                width: 12,
-                height: 12,
-              ),
+              child: appSvg(AppAssets.plusSmall, width: 12, height: 12),
             ),
           ),
         ],
@@ -214,7 +202,7 @@ class _Stats extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xl,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border.symmetric(
           horizontal: BorderSide(color: AppColors.borderPrimary),
         ),
@@ -223,7 +211,7 @@ class _Stats extends StatelessWidget {
         child: Row(
           children: [
             stat(score == null ? '–' : '$score%', 'Профайлын оноо'),
-            const VerticalDivider(width: 1, color: AppColors.borderPrimary),
+            VerticalDivider(width: 1, color: AppColors.borderPrimary),
             stat(jobs == null ? '–' : '$jobs', 'Тохирох ажил'),
           ],
         ),

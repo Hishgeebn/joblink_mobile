@@ -23,6 +23,18 @@ abstract final class Routes {
   static String invitation(int id) => '/invitations/$id';
   static const applications = '/applications';
 
+  static const settings = '/settings';
+  static const language = '/settings/language';
+  static const appearance = '/settings/appearance';
+  static const personalInfo = '/settings/personal';
+  static const phone = '/settings/phone';
+  static const email = '/settings/email';
+  static const emailCode = '/settings/email/code';
+  static const changePassword = '/settings/password';
+  static const exportData = '/settings/export';
+  static const deleteAccount = '/settings/delete';
+  static const deleteAccountConfirm = '/settings/delete/confirm';
+
   /// Reachable without a session.
   static const public = {signIn, signUp, verifyCode, resetPassword};
 }

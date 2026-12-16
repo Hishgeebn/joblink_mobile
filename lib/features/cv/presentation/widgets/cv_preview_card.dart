@@ -16,7 +16,7 @@ class CvPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const body = AppTextStyles.caption2;
+    final body = AppTextStyles.caption2;
     final text = body.copyWith(color: AppColors.textPrimary);
     final contact = [
       data.location,
@@ -48,7 +48,7 @@ class CvPreviewCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.btnPrimary,
                   shape: BoxShape.circle,
                 ),
@@ -73,11 +73,11 @@ class CvPreviewCard extends StatelessWidget {
           if (contact.isNotEmpty)
             Text(contact, style: AppTextStyles.caption2Medium),
           if (data.bio.isNotEmpty) ...[
-            const Text('Танилцуулга', style: AppTextStyles.caption1Bold),
+            Text('Танилцуулга', style: AppTextStyles.caption1Bold),
             Text(data.bio, style: text),
           ],
           if (data.experience.isNotEmpty) ...[
-            const Text('АЖЛЫН ТУРШЛАГА', style: AppTextStyles.caption1Bold),
+            Text('АЖЛЫН ТУРШЛАГА', style: AppTextStyles.caption1Bold),
             for (final e in data.experience)
               Text(
                 '${e.title}\n${e.company} · ${_month.format(e.start)} – '
@@ -87,7 +87,7 @@ class CvPreviewCard extends StatelessWidget {
               ),
           ],
           if (data.education.isNotEmpty) ...[
-            const Text('БОЛОВСРОЛ', style: AppTextStyles.caption1Bold),
+            Text('БОЛОВСРОЛ', style: AppTextStyles.caption1Bold),
             for (final e in data.education)
               Text(
                 [
@@ -99,7 +99,7 @@ class CvPreviewCard extends StatelessWidget {
               ),
           ],
           if (data.skills.isNotEmpty) ...[
-            const Text('УР ЧАДВАР', style: AppTextStyles.caption1Bold),
+            Text('УР ЧАДВАР', style: AppTextStyles.caption1Bold),
             Wrap(
               spacing: 6,
               runSpacing: 6,

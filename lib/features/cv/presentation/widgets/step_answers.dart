@@ -101,7 +101,7 @@ class CareerAnswer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.xs,
           children: [
-            const Text('Ажлын чиглэл', style: AppTextStyles.body1Bold),
+            Text('Ажлын чиглэл', style: AppTextStyles.body1Bold),
             Text(
               'Өөрт тохирохыг сонгоно уу.',
               style: AppTextStyles.caption2.copyWith(
@@ -272,10 +272,7 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: AppColors.btnPrimary,
-              title: const Text(
-                'Одоо ажиллаж байна',
-                style: AppTextStyles.caption1,
-              ),
+              title: Text('Одоо ажиллаж байна', style: AppTextStyles.caption1),
               onChanged: (v) => setState(() {
                 _current = v ?? false;
                 _showPeriod();

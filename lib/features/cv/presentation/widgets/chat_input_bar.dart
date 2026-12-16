@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_svg.dart';
 
 /// Rounded bar with "+", a text field and the send button ("Input Bar").
 class ChatInputBar extends StatefulWidget {
@@ -60,7 +60,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
           IconButton(
             onPressed: widget.onPlus,
             tooltip: 'CV файл оруулах',
-            icon: SvgPicture.asset(AppAssets.plus, width: 24, height: 24),
+            icon: appSvg(AppAssets.plus, width: 24, height: 24),
           ),
           Expanded(
             child: TextField(
@@ -93,11 +93,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 child: SizedBox.square(
                   dimension: 44,
                   child: Center(
-                    child: SvgPicture.asset(
-                      AppAssets.sendArrow,
-                      width: 24,
-                      height: 24,
-                    ),
+                    child: appSvg(AppAssets.sendArrow, width: 24, height: 24),
                   ),
                 ),
               ),
