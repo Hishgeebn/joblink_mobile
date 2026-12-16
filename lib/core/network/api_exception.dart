@@ -58,6 +58,23 @@ class ApiException implements Exception {
     ('already exists', 'Энэ имэйлтэй хэрэглэгч бүртгэлтэй байна.'),
     ('valid email', 'Имэйл хаяг буруу байна.'),
     ('Old password is incorrect', 'Одоогийн нууц үг буруу байна.'),
+    (
+      'Google sign-in is not set up',
+      'Google-ээр нэвтрэх тохиргоо хийгдээгүй байна.',
+    ),
+    (
+      'Invalid Google token',
+      'Google-ээр нэвтэрч чадсангүй. Дахин оролдоно уу.',
+    ),
+    (
+      "Google hasn't verified",
+      'Google бүртгэлийн и-мэйл баталгаажаагүй байна.',
+    ),
+    (
+      'Admins sign in with their password',
+      'Админ эрхтэй бүртгэл нууц үгээрээ нэвтэрнэ.',
+    ),
+    ('account is disabled', 'Энэ бүртгэл идэвхгүй болсон байна.'),
   ];
 
   static String _translate(String raw) {

@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/auth/data/google_auth_service.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/onboarding/data/onboarding_repository.dart';
 import '../network/api_client.dart';
@@ -25,6 +26,7 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
       ),
     )
     ..registerLazySingleton(() => OnboardingRepository(getIt()))
-    ..registerLazySingleton(() => AuthRepository(getIt(), getIt()))
+    ..registerLazySingleton(GoogleAuthService.new)
+    ..registerLazySingleton(() => AuthRepository(getIt(), getIt(), getIt()))
     ..registerLazySingleton(() => AuthCubit(getIt()));
 }

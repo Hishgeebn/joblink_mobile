@@ -3,13 +3,15 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/token_storage.dart';
 import '../domain/auth_user.dart';
+import 'google_auth_service.dart';
 
 /// Talks to `/api/auth/` and keeps the tokens.
 class AuthRepository {
-  AuthRepository(this._api, this._tokens);
+  AuthRepository(this._api, this._tokens, this._google);
 
   final ApiClient _api;
   final TokenStorage _tokens;
+  final GoogleAuthService _google;
 
   Dio get _dio => _api.dio;
 
@@ -48,6 +50,19 @@ class AuthRepository {
     return _startSession(res.data!);
   }
 
+  /// Signs in, or signs up as a job seeker, with a Google account.
+  /// Null if the user closed the Google prompt.
+  Future<AuthUser?> loginWithGoogle() async {
+    final idToken = await _google.idToken();
+    if (idToken == null) return null;
+    final res = await _dio.post<Map<String, dynamic>>(
+      'auth/google/',
+      data: {'id_token': idToken},
+      options: noAuth,
+    );
+    return _startSession(res.data!);
+  }
+
   Future<AuthUser> me() async {
     final res = await _dio.get<Map<String, dynamic>>('auth/me/');
     return AuthUser.fromJson(res.data!);
@@ -56,6 +71,7 @@ class AuthRepository {
   Future<void> logout() async {
     final refresh = _tokens.refresh;
     await _tokens.clear();
+    await _google.signOut();
     if (refresh == null) return;
     try {
       await _dio.post<void>(

@@ -85,7 +85,7 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                     AppTextField(
                       label: 'Нууц үгээ мартсан уу?',
                       labelStyle: AppTextStyles.body2Bold,
-                      hint: 'Утасны дугаар эсвэл и-мэйл оруулна уу',
+                      hint: 'И-мэйл хаягаа оруулна уу',
                       hintStyle: AppTextStyles.caption2,
                       variant: AppTextFieldVariant.outlined,
                       fillColor: AppColors.bgSecondary,
@@ -93,12 +93,11 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.send,
-                      // The API resets by email only.
                       validator: Validators.email,
                       onSubmitted: (_) => _submit(),
                     ),
                     const Text(
-                      'Бүртгэлтэй утасны дугаар эсвэл и-мэйл  оруулна уу. Бид танд баталгаажуулах код илгээнэ.',
+                      'Бүртгэлтэй и-мэйл хаягаа оруулна уу. Бид танд баталгаажуулах код илгээнэ.',
                       style: AppTextStyles.caption2,
                       textAlign: TextAlign.center,
                     ),

@@ -11,6 +11,15 @@ class SignInCubit extends SubmitCubit<AuthUser> {
       run(() => _repository.login(email: email, password: password));
 }
 
+/// The data is null when the user closed the Google prompt.
+class GoogleSignInCubit extends SubmitCubit<AuthUser?> {
+  GoogleSignInCubit(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<void> submit() => run(_repository.loginWithGoogle);
+}
+
 class SignUpCubit extends SubmitCubit<AuthUser> {
   SignUpCubit(this._repository);
 

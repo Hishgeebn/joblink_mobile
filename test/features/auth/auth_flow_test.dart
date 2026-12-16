@@ -65,6 +65,23 @@ void main() {
     expect(find.text('Сайн байна уу, Ану'), findsOneWidget);
   });
 
+  testWidgets('Google button signs in; closing the prompt stays put', (
+    tester,
+  ) async {
+    final repo = await setUpApp();
+    await pumpApp(tester);
+
+    when(repo.loginWithGoogle).thenAnswer((_) async => null);
+    await tester.tap(find.text('Google хаягаар үргэлжлүүлэх'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot Your Password?'), findsOneWidget);
+
+    when(repo.loginWithGoogle).thenAnswer((_) async => _user);
+    await tester.tap(find.text('Google хаягаар үргэлжлүүлэх'));
+    await tester.pumpAndSettle();
+    expect(find.text('Сайн байна уу, Ану'), findsOneWidget);
+  });
+
   testWidgets('sign up registers a seeker and opens home', (tester) async {
     final repo = await setUpApp();
     await pumpApp(tester);

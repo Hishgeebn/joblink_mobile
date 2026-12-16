@@ -1,10 +1,16 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/bloc/submit_cubit.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/snackbars.dart';
+import '../../domain/auth_user.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_form_cubits.dart';
 import 'or_divider.dart';
 
 /// Bottom of the sign in / sign up sheet: divider, Google button and the link
@@ -32,12 +38,24 @@ class AuthAlternatives extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            AppButton(
-              label: 'Google хаягаар үргэлжлүүлэх',
-              variant: AppButtonVariant.outlined,
-              // The API has no Google sign-in yet.
-              onPressed: () => context.showMessage(
-                'Google-ээр нэвтрэх боломж удахгүй нэмэгдэнэ.',
+            BlocProvider(
+              create: (_) => GoogleSignInCubit(getIt()),
+              child: BlocConsumer<GoogleSignInCubit, SubmitState<AuthUser?>>(
+                listener: (context, state) {
+                  final user = state.data;
+                  if (state.status == SubmitStatus.success && user != null) {
+                    context.read<AuthCubit>().signedIn(user);
+                  }
+                  if (state.status == SubmitStatus.failure) {
+                    context.showMessage(state.error!);
+                  }
+                },
+                builder: (context, state) => AppButton(
+                  label: 'Google хаягаар үргэлжлүүлэх',
+                  variant: AppButtonVariant.outlined,
+                  loading: state.isLoading,
+                  onPressed: context.read<GoogleSignInCubit>().submit,
+                ),
               ),
             ),
             Wrap(
