@@ -9,7 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/page_indicator.dart';
-import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../domain/onboarding_item.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../widgets/onboarding_slide.dart';
@@ -53,7 +53,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
       return;
     }
     await cubit.complete();
-    if (mounted) context.go(Routes.home);
+    if (mounted) context.go(Routes.signIn);
   }
 
   @override
@@ -91,7 +91,12 @@ class _OnboardingViewState extends State<_OnboardingView> {
                       ),
                       // Space between the indicator and the button in the design.
                       const SizedBox(height: 60),
-                      PrimaryButton(label: 'Дараах', onPressed: _next),
+                      AppButton(
+                        label: 'Дараах',
+                        variant: AppButtonVariant.tonal,
+                        radius: AppRadius.button,
+                        onPressed: _next,
+                      ),
                     ],
                   ),
                 ),

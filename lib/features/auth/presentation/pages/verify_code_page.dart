@@ -1,0 +1,149 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/routes.dart';
+import '../../../../core/bloc/submit_cubit.dart';
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/snackbars.dart';
+import '../../domain/auth_user.dart';
+import '../cubit/auth_form_cubits.dart';
+import '../widgets/otp_code_input.dart';
+
+/// Enter the 6-digit code emailed for a password reset ("OTP(E-mail)").
+class VerifyCodePage extends StatelessWidget {
+  const VerifyCodePage({super.key, required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => VerifyCodeCubit(getIt(), email: email),
+      child: const _VerifyCodeView(),
+    );
+  }
+}
+
+class _VerifyCodeView extends StatefulWidget {
+  const _VerifyCodeView();
+
+  @override
+  State<_VerifyCodeView> createState() => _VerifyCodeViewState();
+}
+
+class _VerifyCodeViewState extends State<_VerifyCodeView> {
+  static const _length = 6;
+  String _code = '';
+
+  void _submit() {
+    if (_code.length < _length) {
+      context.showMessage('6 оронтой кодоо бүрэн оруулна уу.');
+      return;
+    }
+    context.read<VerifyCodeCubit>().submit(_code);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<VerifyCodeCubit>();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemOverlay,
+      child: Scaffold(
+        body: Column(
+          children: [
+            const AppBackBar(title: 'И-мэйл баталгаажуулах'),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xxxl,
+                ),
+                child: BlocConsumer<VerifyCodeCubit, SubmitState<ResetToken>>(
+                  listener: (context, state) {
+                    if (state.status == SubmitStatus.success) {
+                      context.pushReplacement(
+                        Routes.resetPassword,
+                        extra: state.data,
+                      );
+                    }
+                    if (state.status == SubmitStatus.failure) {
+                      context.showMessage(state.error!);
+                    }
+                  },
+                  builder: (context, state) => Column(
+                    spacing: AppSpacing.md,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        decoration: BoxDecoration(
+                          color: AppColors.bgBrandSecondary,
+                          borderRadius: BorderRadius.circular(AppRadius.xxl),
+                        ),
+                        child: SvgPicture.asset(
+                          AppAssets.messageChat,
+                          width: 32,
+                          height: 32,
+                        ),
+                      ),
+                      const Text(
+                        'Баталгаажуулах код',
+                        style: AppTextStyles.h5,
+                        textAlign: TextAlign.center,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 48),
+                        child: Text(
+                          '${cubit.email} хаягт илгээсэн 6 оронтой кодыг оруулна уу.',
+                          style: AppTextStyles.caption1.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      Column(
+                        spacing: AppSpacing.md,
+                        children: [
+                          OtpCodeInput(
+                            length: _length,
+                            onChanged: (v) => _code = v,
+                            onCompleted: (_) => _submit(),
+                          ),
+                          ResendCodeRow(
+                            onResend: () {
+                              cubit.resend();
+                              context.showMessage('Код дахин илгээлээ.');
+                            },
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
+                        child: AppButton(
+                          label: 'Баталгаажуулах',
+                          loading: state.isLoading,
+                          onPressed: _submit,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

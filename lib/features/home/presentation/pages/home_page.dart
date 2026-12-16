@@ -1,6 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 
 /// Placeholder until the home screen is built.
 class HomePage extends StatelessWidget {
@@ -8,11 +10,27 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final user = context.select((AuthCubit c) => c.state.user);
+    return Scaffold(
       body: Column(
         children: [
-          AppTopBar(),
-          Expanded(child: Center(child: Text('Home'))),
+          const AppTopBar(),
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    user == null ? 'Home' : 'Сайн байна уу, ${user.firstName}',
+                  ),
+                  TextButton(
+                    onPressed: () => context.read<AuthCubit>().signOut(),
+                    child: const Text('Гарах'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

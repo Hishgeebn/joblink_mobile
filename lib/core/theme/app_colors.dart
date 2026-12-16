@@ -5,16 +5,22 @@ abstract final class AppColors {
   // Background
   static const bgPrimary = Color(0xFFFFFFFF);
   static const bgSecondary = Color(0xFFF5F5F5);
+  static const bgBrandPrimary = Color(0xFFF9F9FF);
   static const bgBrandSecondary = Color(0xFFE5E3FF);
+  static const bgSuccessPrimary = Color(0xFFDCFCE7);
 
   // Text
   static const textPrimary = Color(0xFF171717);
+  static const textSecondary = Color(0xFF525252);
   static const textSecondaryHover = Color(0xFF404040);
+  static const textTertiary = Color(0xFFA3A3A3);
+  static const textBrand = Color(0xFF6C63FF);
 
   // Foreground
   static const fgTextPrimary = Color(0xFF000000);
   static const fgSecondary = Color(0xFFD4D4D4);
   static const fgQuaternary = Color(0xFF737373);
+  static const fgDisabled = Color(0xFFD4D4D4);
 
   // Border
   static const borderPrimary = Color(0xFFD4D4D4);
@@ -22,4 +28,10 @@ abstract final class AppColors {
   // Action
   static const actionPrimary = Color(0xFF6C63FF);
   static const actionBorderBrand = Color(0xFFE5E3FF);
+  static const btnPrimary = Color(0xFF5D54E0);
+  static const strokePrimary = Color(0xFF5D54E0);
+
+  // Not in the design tokens: form errors and met requirements.
+  static const error = Color(0xFFDC2626);
+  static const success = Color(0xFF16A34A);
 }
