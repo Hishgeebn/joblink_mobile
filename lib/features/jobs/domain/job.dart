@@ -144,6 +144,7 @@ class Job extends Equatable {
     this.pastDeadline = false,
     this.deadline,
     this.skills = const [],
+    this.featured = false,
   });
 
   factory Job.fromJson(Map<String, dynamic> json) {
@@ -172,6 +173,7 @@ class Job extends Equatable {
         for (final s in json['skills'] as List? ?? const [])
           if (s is String) s else if (s is Map) '${s['name']}',
       ],
+      featured: json['featured'] as bool? ?? false,
     );
   }
 
@@ -195,6 +197,7 @@ class Job extends Equatable {
     pastDeadline: pastDeadline,
     deadline: deadline,
     skills: skills,
+    featured: featured,
   );
 
   final int id;
@@ -220,6 +223,9 @@ class Job extends Equatable {
 
   /// Skill names the job asks for ("Шаардлагатай Ур Чадварууд").
   final List<String> skills;
+
+  /// "Онцлох ажлын байр": a platform admin featured it.
+  final bool featured;
 
   /// Posted in the last week.
   bool get isNew =>
@@ -265,6 +271,7 @@ class Job extends Equatable {
     pastDeadline,
     deadline,
     skills,
+    featured,
   ];
 }
 

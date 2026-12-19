@@ -192,6 +192,7 @@ class _JobCard extends StatelessWidget {
       title: m.job.title,
       company: m.job.company.name,
       logo: m.job.company.logo,
+      featured: m.job.featured,
       trailing: SaveIcon(
         saved: m.job.isSaved,
         onTap: () => context.read<RecommendedCubit>().toggleSaved(m.job.id),

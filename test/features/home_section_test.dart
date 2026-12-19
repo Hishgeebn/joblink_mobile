@@ -127,4 +127,52 @@ void main() {
       expect(find.text('Урилгын дэлгэрэнгүй'), findsNothing);
     },
   );
+
+  testWidgets('invitation cards show the job place, work type, pay and date', (
+    tester,
+  ) async {
+    final auth = await setUpApp();
+    when(() => auth.hasSession).thenReturn(true);
+    final repo = MockInterviewRepository();
+    getIt
+      ..unregister<InterviewRepository>()
+      ..registerSingleton<InterviewRepository>(repo);
+    final at = DateTime.now().add(const Duration(days: 2));
+    final interview = Interview.fromJson({
+      'id': 7,
+      'job': {
+        'id': 3,
+        'title': 'Бүтээгдэхүүний дизайнер',
+        'status': 'open',
+        'company': {'id': 1, 'name': 'Мобиком'},
+        'location': 'Улаанбаатар',
+        'location_type': 'onsite',
+        'workload': 'gt_30',
+        'job_type': 'fixed',
+        'budget': '3500000.00',
+      },
+      'scheduled_at': at.toUtc().toIso8601String(),
+      'mode': 'onsite',
+      'status': 'scheduled',
+      'location': 'Төв оффис',
+    });
+    when(repo.mine).thenAnswer((_) async => [interview]);
+    when(() => repo.get(7)).thenAnswer((_) async => interview);
+
+    await pumpApp(tester);
+    tester.view.physicalSize = const Size(390, 1400) * 3;
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .push(Routes.invitations);
+    await tester.pumpAndSettle();
+    expect(find.text('Улаанбаатар'), findsOneWidget);
+    expect(find.text('Бүтэн цаг'), findsOneWidget);
+    expect(find.text('3.5 сая ₮'), findsOneWidget);
+    expect(find.text('${Fmt.date(at)} · ${Fmt.time(at)}'), findsOneWidget);
+
+    await tester.tap(find.text('Урилга харах'));
+    await tester.pumpAndSettle();
+    expect(find.text('Улаанбаатар'), findsOneWidget);
+    expect(find.text('3.5 сая ₮'), findsOneWidget);
+    expect(find.text('Төв оффис'), findsOneWidget);
+  });
 }

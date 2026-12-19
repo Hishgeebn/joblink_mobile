@@ -163,7 +163,8 @@ void main() {
     tester,
   ) async {
     final repo = await _signedIn(tester);
-    when(repo.location).thenAnswer((_) async => 'Улаанбаатар');
+    when(repo.personal)
+        .thenAnswer((_) async => (location: 'Улаанбаатар', gender: ''));
     when(
       () => repo.savePersonal(
         firstName: 'Ану',
@@ -183,6 +184,45 @@ void main() {
     await tester.tap(find.text('Мэдээлэл Хадгалах'));
     await tester.pumpAndSettle();
     expect(getIt<AuthCubit>().state.user?.firstName, 'Ану');
+  });
+
+  testWidgets('personal info: optional gender is loaded, changed and saved', (
+    tester,
+  ) async {
+    final repo = await _signedIn(tester);
+    when(repo.personal)
+        .thenAnswer((_) async => (location: 'Улаанбаатар', gender: 'female'));
+    when(
+      () => repo.savePersonal(
+        firstName: any(named: 'firstName'),
+        lastName: any(named: 'lastName'),
+        location: any(named: 'location'),
+        gender: any(named: 'gender'),
+      ),
+    ).thenAnswer((_) async => _user);
+
+    _go(tester, Routes.personalInfo);
+    await tester.pumpAndSettle();
+    expect(find.text('Эмэгтэй'), findsOneWidget);
+    expect(find.text('Заавал биш'), findsOneWidget);
+    expect(saveButton(tester, 'Мэдээлэл Хадгалах').onPressed, isNull);
+
+    await tester.tap(find.text('Эмэгтэй'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Хариулахгүй').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Сонгох'), findsOneWidget);
+    await tester.ensureVisible(find.text('Мэдээлэл Хадгалах'));
+    await tester.tap(find.text('Мэдээлэл Хадгалах'));
+    await tester.pumpAndSettle();
+    verify(
+      () => repo.savePersonal(
+        firstName: any(named: 'firstName'),
+        lastName: any(named: 'lastName'),
+        location: 'Улаанбаатар',
+        gender: '',
+      ),
+    ).called(1);
   });
 
   testWidgets('phone: checked, saved only when changed, then celebrated', (

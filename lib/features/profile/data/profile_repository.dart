@@ -19,12 +19,17 @@ class ProfileRepository {
   Future<AuthUser> _me(Response<Map<String, dynamic>> res) async =>
       AuthUser.fromJson(res.data!);
 
+  /// [gender] is optional ('' = not given); the API keeps it from employers.
   Future<AuthUser> savePersonal({
     required String firstName,
     required String lastName,
     required String location,
+    String gender = '',
   }) async {
-    await _dio.patch<void>('profiles/me/', data: {'location': location});
+    await _dio.patch<void>(
+      'profiles/me/',
+      data: {'location': location, 'gender': gender},
+    );
     return _me(
       await _dio.patch<Map<String, dynamic>>(
         'auth/me/',
@@ -33,9 +38,13 @@ class ProfileRepository {
     );
   }
 
-  Future<String> location() async {
+  /// The personal details kept on the job seeker's profile.
+  Future<({String location, String gender})> personal() async {
     final res = await _dio.get<Map<String, dynamic>>('profiles/me/');
-    return res.data!['location'] as String? ?? '';
+    return (
+      location: res.data!['location'] as String? ?? '',
+      gender: res.data!['gender'] as String? ?? '',
+    );
   }
 
   Future<AuthUser> savePhone(String phone) async => _me(
