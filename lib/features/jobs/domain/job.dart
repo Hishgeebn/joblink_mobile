@@ -112,6 +112,16 @@ const locationTypeLabels = {
   'hybrid': 'Хосолсон',
 };
 
+/// Why a job seeker reports a job ad (`JobReport.Reason` on the API).
+const reportReasonLabels = {
+  'scam': 'Залилан, луйвар',
+  'misleading': 'Төөрөгдүүлэх мэдээлэл',
+  'discriminatory': 'Ялгаварлан гадуурхсан',
+  'wrong_salary': 'Цалингийн мэдээлэл буруу',
+  'spam': 'Давхардсан, спам',
+  'other': 'Бусад',
+};
+
 /// A job as the job lists show it (from `JobSerializer`).
 class Job extends Equatable {
   const Job({
@@ -133,6 +143,7 @@ class Job extends Equatable {
     this.benefits = '',
     this.pastDeadline = false,
     this.deadline,
+    this.skills = const [],
   });
 
   factory Job.fromJson(Map<String, dynamic> json) {
@@ -157,6 +168,10 @@ class Job extends Equatable {
       benefits: json['benefits'] as String? ?? '',
       pastDeadline: json['past_deadline'] as bool? ?? false,
       deadline: DateTime.tryParse(json['deadline'] as String? ?? ''),
+      skills: [
+        for (final s in json['skills'] as List? ?? const [])
+          if (s is String) s else if (s is Map) '${s['name']}',
+      ],
     );
   }
 
@@ -178,6 +193,8 @@ class Job extends Equatable {
     requirements: requirements,
     benefits: benefits,
     pastDeadline: pastDeadline,
+    deadline: deadline,
+    skills: skills,
   );
 
   final int id;
@@ -200,6 +217,9 @@ class Job extends Equatable {
 
   /// Last day to apply, if the employer set one.
   final DateTime? deadline;
+
+  /// Skill names the job asks for ("Шаардлагатай Ур Чадварууд").
+  final List<String> skills;
 
   /// Posted in the last week.
   bool get isNew =>
@@ -240,6 +260,11 @@ class Job extends Equatable {
     locationType,
     workload,
     publishedAt,
+    // Part of equality so a bookmark toggle is a new state the UI repaints.
+    isSaved,
+    pastDeadline,
+    deadline,
+    skills,
   ];
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,14 +31,32 @@ class JobDetailCubit extends Cubit<JobDetailState> {
   final int jobId;
 
   Future<void> load() async {
+    if (state.error != null) {
+      // Retrying: show the spinner again rather than the old failure.
+      emit(
+        JobDetailState(
+          job: state.job,
+          company: state.company,
+          applied: state.applied,
+        ),
+      );
+    }
     try {
       final (job, applied) = await (
         _repository.job(jobId),
         _repository.appliedJobIds(),
       ).wait;
-      emit(JobDetailState(job: job, applied: applied.contains(jobId)));
-      if (job.company.slug.isNotEmpty) {
+      if (isClosed) return;
+      emit(
+        JobDetailState(
+          job: job,
+          company: state.company,
+          applied: applied.contains(jobId),
+        ),
+      );
+      if (job.company.slug.isNotEmpty && state.company == null) {
         final company = await _repository.company(job.company.slug);
+        if (isClosed) return;
         emit(
           JobDetailState(
             job: state.job,
@@ -46,20 +66,25 @@ class JobDetailCubit extends Cubit<JobDetailState> {
         );
       }
     } catch (e) {
+      if (isClosed) return;
       emit(
         JobDetailState(
           job: state.job,
           company: state.company,
           applied: state.applied,
-          error: ApiException.from(e).message,
+          error: ApiException.from(_cause(e)).message,
         ),
       );
     }
   }
 
+  /// A bookmark request is out; taps wait for it so the two can't race.
+  bool _saving = false;
+
   Future<void> toggleSaved() async {
     final job = state.job;
-    if (job == null) return;
+    if (job == null || _saving) return;
+    _saving = true;
     final saved = !job.isSaved;
     emit(
       JobDetailState(
@@ -71,17 +96,30 @@ class JobDetailCubit extends Cubit<JobDetailState> {
     try {
       await _repository.setSaved(job.id, saved);
     } catch (_) {
-      emit(
-        JobDetailState(
-          job: job,
-          company: state.company,
-          applied: state.applied,
-        ),
-      );
+      if (!isClosed) {
+        emit(
+          JobDetailState(
+            job: job,
+            company: state.company,
+            applied: state.applied,
+          ),
+        );
+      }
+    } finally {
+      _saving = false;
     }
   }
 
   void markApplied() => emit(
     JobDetailState(job: state.job, company: state.company, applied: true),
   );
+}
+
+/// The request failure behind [e]: `.wait` on a record wraps it, which would
+/// otherwise read as an unknown error instead of "no network" or a 404.
+Object _cause(Object e) {
+  if (e case ParallelWaitError(errors: (AsyncError? a, AsyncError? b))) {
+    return (a ?? b)?.error ?? e;
+  }
+  return e;
 }

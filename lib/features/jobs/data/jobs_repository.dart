@@ -123,6 +123,19 @@ class JobsRepository {
     );
   }
 
+  /// Tells the platform admins something is wrong with the job ad.
+  Future<void> report(
+    int jobId, {
+    required String reason,
+    String comment = '',
+  }) => _dio.post<void>(
+    'jobs/$jobId/report/',
+    data: {
+      'reason': reason,
+      if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+    },
+  );
+
   /// Applies with the profile (CV and any uploaded file go along).
   Future<void> apply(int jobId) =>
       _dio.post<void>('applications/', data: {'job_id': jobId});

@@ -92,7 +92,11 @@ class ApiException implements Exception {
     ('account is disabled', 'Энэ бүртгэл идэвхгүй болсон байна.'),
   ];
 
+  static final _cyrillic = RegExp('[\u0400-\u04FF]');
+
   static String _translate(String raw) {
+    // The API already words some errors in Mongolian (job reports).
+    if (_cyrillic.hasMatch(raw)) return raw;
     final lower = raw.toLowerCase();
     for (final (pattern, message) in _messages) {
       if (lower.contains(pattern.toString().toLowerCase())) return message;

@@ -26,10 +26,13 @@ abstract class SubmitCubit<T> extends Cubit<SubmitState<T>> {
   Future<void> run(Future<T> Function() action) async {
     if (state.isLoading) return;
     emit(SubmitState<T>(status: SubmitStatus.loading));
+    // The screen may close while the request runs; emitting then throws.
     try {
       final data = await action();
+      if (isClosed) return;
       emit(SubmitState<T>(status: SubmitStatus.success, data: data));
     } catch (e) {
+      if (isClosed) return;
       emit(
         SubmitState<T>(
           status: SubmitStatus.failure,

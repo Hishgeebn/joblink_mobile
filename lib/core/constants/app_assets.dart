@@ -78,6 +78,9 @@ abstract final class AppAssets {
   static const workJob = '$_icons/work_job.svg';
   static const arrowRightBrand = '$_icons/arrow_right_brand.svg';
   static const office = '$_icons/office.svg';
+  static const moreActions = '$_icons/more_actions.svg';
+  static const fileText = '$_icons/file_text.svg';
+  static const checkSuccessMd = '$_icons/check_success_md.svg';
 
   // Profile
   static const profileUser = '$_icons/profile_user.svg';
@@ -110,6 +113,7 @@ abstract final class AppAssets {
   static const checkBrandSm = '$_icons/check_brand_sm.svg';
   static const downloadWhite = '$_icons/download_white.svg';
   static const lockError = '$_icons/lock_error.svg';
+  static const folder = '$_icons/folder.svg';
   static String swatch(String name, {bool selected = false}) =>
       '$_icons/swatch_$name${selected ? '_selected' : ''}.svg';
 

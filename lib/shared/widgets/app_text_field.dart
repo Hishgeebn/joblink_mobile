@@ -33,6 +33,10 @@ class AppTextField extends StatefulWidget {
     this.labelStyle,
     this.hintStyle,
     this.fillColor,
+    this.bordered = true,
+    this.minLines,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final String label;
@@ -49,6 +53,16 @@ class AppTextField extends StatefulWidget {
   final TextStyle? labelStyle;
   final TextStyle? hintStyle;
   final Color? fillColor;
+
+  /// Outlined only: false draws no border at rest (a plain filled box, as on
+  /// the personal-info form); focus and error borders still show.
+  final bool bordered;
+
+  /// More than one line for longer text (a comment); [maxLength] adds a
+  /// counter under the field.
+  final int? minLines;
+  final int? maxLines;
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -72,6 +86,9 @@ class _AppTextFieldState extends State<AppTextField> {
         TextFormField(
           controller: widget.controller,
           obscureText: _obscured,
+          minLines: widget.minLines,
+          maxLines: widget.password ? 1 : widget.maxLines,
+          maxLength: widget.maxLength,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
@@ -117,6 +134,7 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 
   InputDecoration _outlinedDecoration() {
+    final rest = widget.bordered ? AppColors.borderPrimary : Colors.transparent;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.sm),
       borderSide: BorderSide(color: color),
@@ -133,8 +151,8 @@ class _AppTextFieldState extends State<AppTextField> {
         horizontal: AppSpacing.md,
         vertical: 10,
       ),
-      border: border(AppColors.borderPrimary),
-      enabledBorder: border(AppColors.borderPrimary),
+      border: border(rest),
+      enabledBorder: border(rest),
       focusedBorder: border(AppColors.actionPrimary),
       errorBorder: border(AppColors.error),
       focusedErrorBorder: border(AppColors.error),

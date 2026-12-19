@@ -36,6 +36,15 @@ void main() {
     );
   });
 
+  test('a message the API already wrote in Mongolian is shown as is', () {
+    const detail = 'Та энэ зарын талаар мэдээлсэн байна. Админ шалгаж байна.';
+    expect(ApiException.from(_error({'detail': detail})).message, detail);
+    expect(
+      ApiException.from(_error({'detail': detail}, status: 429)).statusCode,
+      429,
+    );
+  });
+
   test('no response means a network problem; unknown text a generic error', () {
     final offline = DioException(
       requestOptions: RequestOptions(),
