@@ -53,7 +53,7 @@ class AppBackBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: AppTextStyles.body1Bold,
+                    style: AppTextStyles.h6,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

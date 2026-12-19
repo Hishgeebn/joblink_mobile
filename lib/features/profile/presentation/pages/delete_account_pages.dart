@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/snackbars.dart';
@@ -17,6 +18,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
+import '../../../../shared/widgets/radio_dot.dart';
 
 const _reasons = [
   ('not_using', 'Апп ашиглахаа больсон'),
@@ -48,7 +50,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.xxxl,
               ),
-              children: [
+              children: staggered([
                 const ScreenHeading(
                   icon: AppAssets.userMinus,
                   title: 'Та бүртгэлээ устгах гэж байна',
@@ -125,7 +127,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                   gap: AppSpacing.lgWide,
                   children: [
                     for (final (value, label) in _reasons)
-                      InkWell(
+                      Pressable(
+                        scale: 0.98,
+                        haptic: true,
                         onTap: () => setState(() => _reason = value),
                         child: Row(
                           spacing: AppSpacing.sm,
@@ -167,23 +171,27 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        height: 48,
-                        child: OutlinedButton(
-                          onPressed: () => context.push(
-                            Routes.deleteAccountConfirm,
-                            extra: _reason,
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.error),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                      Pressable(
+                        child: SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () => context.push(
+                              Routes.deleteAccountConfirm,
+                              extra: _reason,
                             ),
-                          ),
-                          child: Text(
-                            'Бүртгэл устгах',
-                            style: AppTextStyles.body1Bold.copyWith(
-                              color: AppColors.error,
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.error),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              'Бүртгэл устгах',
+                              style: AppTextStyles.body1Bold.copyWith(
+                                color: AppColors.error,
+                              ),
                             ),
                           ),
                         ),
@@ -200,7 +208,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     ],
                   ),
                 ),
-              ],
+              ]),
             ),
           ),
         ],
@@ -259,7 +267,7 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.xxxl,
                     ),
-                    children: [
+                    children: staggered([
                       ScreenHeading(
                         icon: AppAssets.lockError,
                         title: 'Та итгэлтэй байна уу?',
@@ -326,20 +334,23 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                                     ),
                                   ),
                                 ),
-                                child: state.isLoading
-                                    ? const SizedBox.square(
-                                        dimension: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
+                                child: FadeSwitcher(
+                                  alignment: Alignment.center,
+                                  child: state.isLoading
+                                      ? const SizedBox.square(
+                                          key: ValueKey('loading'),
+                                          dimension: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Text(
+                                          'Бүртгэл устгах',
+                                          style: AppTextStyles.body1Bold
+                                              .copyWith(color: Colors.white),
                                         ),
-                                      )
-                                    : Text(
-                                        'Бүртгэл устгах',
-                                        style: AppTextStyles.body1Bold.copyWith(
-                                          color: Colors.white,
-                                        ),
-                                      ),
+                                ),
                               ),
                             ),
                             Center(
@@ -351,7 +362,7 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                           ],
                         ),
                       ),
-                    ],
+                    ]),
                   ),
                 ),
               ),

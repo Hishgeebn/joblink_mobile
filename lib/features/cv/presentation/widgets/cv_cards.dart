@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/motion/motion.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -27,55 +29,57 @@ class CvOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.bgPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: AppColors.strokePrimary, width: 1.5),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 110,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              spacing: AppSpacing.lg,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+    return Pressable(
+      child: Material(
+        color: AppColors.bgPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(color: AppColors.strokePrimary, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 110,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                spacing: AppSpacing.lg,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
+                    child: appSvg(icon, width: 24, height: 24),
                   ),
-                  child: appSvg(icon, width: 24, height: 24),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        eyebrow,
-                        style: AppTextStyles.caption2Bold.copyWith(
-                          color: AppColors.textBrand,
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          eyebrow,
+                          style: AppTextStyles.caption2Bold.copyWith(
+                            color: AppColors.textBrand,
+                          ),
                         ),
-                      ),
-                      Text(
-                        title,
-                        style: AppTextStyles.caption1.copyWith(
-                          color: AppColors.textBrandHover,
+                        Text(
+                          title,
+                          style: AppTextStyles.caption1.copyWith(
+                            color: AppColors.textBrandHover,
+                          ),
                         ),
-                      ),
-                      Text(caption, style: AppTextStyles.caption2),
-                    ],
+                        Text(caption, style: AppTextStyles.caption2),
+                      ],
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: appSvg(arrow, width: 24, height: 24),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: appSvg(arrow, width: 24, height: 24),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -114,45 +118,50 @@ class CvTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background ?? AppColors.bgSecondary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(
-          color: onTap == null ? AppColors.fgDisabled : AppColors.textTertiary,
+    return Pressable(
+      enabled: onTap != null,
+      child: Material(
+        color: background ?? AppColors.bgSecondary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(
+            color: onTap == null
+                ? AppColors.fgDisabled
+                : AppColors.textTertiary,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            spacing: AppSpacing.lg,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  borderRadius: BorderRadius.circular(AppRadius.button),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              spacing: AppSpacing.lg,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: iconBackground,
+                    borderRadius: BorderRadius.circular(AppRadius.button),
+                  ),
+                  child: appSvg(icon, width: 24, height: 24),
                 ),
-                child: appSvg(icon, width: 24, height: 24),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(title, style: titleStyle ?? AppTextStyles.caption1),
-                    Text(
-                      caption,
-                      style: captionStyle ?? AppTextStyles.caption2,
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(title, style: titleStyle ?? AppTextStyles.caption1),
+                      Text(
+                        caption,
+                        style: captionStyle ?? AppTextStyles.caption2,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              ?trailing,
-            ],
+                ?trailing,
+              ],
+            ),
           ),
         ),
       ),

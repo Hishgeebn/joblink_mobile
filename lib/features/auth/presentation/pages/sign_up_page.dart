@@ -50,6 +50,15 @@ class _SignUpFormState extends State<_SignUpForm> {
     super.dispose();
   }
 
+  /// The API turns down passwords under 8 characters; say so before asking.
+  static String? _newPassword(String? value) {
+    final empty = Validators.password(value);
+    if (empty != null) return empty;
+    return PasswordRules.longEnough(value!)
+        ? null
+        : 'Нууц үг хэт богино байна (хамгийн багадаа 8 тэмдэгт).';
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
@@ -120,7 +129,7 @@ class _SignUpFormState extends State<_SignUpForm> {
                 controller: _password,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.done,
-                validator: Validators.password,
+                validator: _newPassword,
                 onSubmitted: (_) => _submit(),
               ),
               AppButton(

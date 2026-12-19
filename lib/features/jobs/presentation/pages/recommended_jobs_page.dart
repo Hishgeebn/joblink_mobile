@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../../shared/widgets/status_tag.dart';
@@ -73,7 +74,11 @@ class _ViewState extends State<_View> {
                 final shown = state.jobs.where(_shown).toList();
                 return NotificationListener<ScrollNotification>(
                   onNotification: (n) {
-                    if (n.metrics.extentAfter < 300) cubit.loadMore();
+                    // After a failed page, wait for the retry button rather
+                    // than hammering the API on every scroll tick.
+                    if (n.metrics.extentAfter < 300 && state.error == null) {
+                      cubit.loadMore();
+                    }
                     return false;
                   },
                   child: RefreshIndicator(
@@ -108,60 +113,57 @@ class _ViewState extends State<_View> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TabChips(
-                          labels: const ['Бүгд', '90%+', 'Шинэ'],
+                          labels: const ['Бүгд', '90%', 'Шинэ'],
                           selected: _tab,
                           onChanged: (i) => setState(() => _tab = i),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        if (state.error != null && state.jobs.isEmpty)
-                          EmptyState(
-                            message: state.error!,
-                            onRetry: () => cubit.applyFilters(state.filters),
-                          )
-                        else if (state.jobs.isEmpty && state.loading)
-                          const Padding(
-                            padding: EdgeInsets.all(AppSpacing.xxxl),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        else if (shown.isEmpty)
-                          const EmptyState(
-                            message: 'Тохирох ажил олдсонгүй. Шүүлтүүрээ өөрчлөх эсвэл ур чадвараа нэмээд үзээрэй.',
-                          )
-                        else
-                          for (final m in shown) ...[
-                            JobListingCard(
-                              title: m.job.title,
-                              company: m.job.company.name,
-                              logo: m.job.company.logo,
-                              meta: [
-                                (AppAssets.pinSm, m.job.place),
-                                (
-                                  AppAssets.suitcaseCheckSm,
-                                  m.job.workloadLabel,
+                        FadeSwitcher(
+                          child: state.error != null && state.jobs.isEmpty
+                              ? EmptyState(
+                                  key: const ValueKey('error'),
+                                  message: state.error!,
+                                  onRetry: () =>
+                                      cubit.applyFilters(state.filters),
+                                )
+                              : state.jobs.isEmpty && state.loading
+                              ? const Padding(
+                                  key: ValueKey('loading'),
+                                  padding: EdgeInsets.all(AppSpacing.xxxl),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                )
+                              : shown.isEmpty
+                              ? EmptyState(
+                                  key: ValueKey('empty$_tab'),
+                                  message: 'Тохирох ажил олдсонгүй. Шүүлтүүрээ өөрчлөх эсвэл ур чадвараа нэмээд үзээрэй.',
+                                )
+                              : Column(
+                                  key: ValueKey('list$_tab'),
+                                  spacing: AppSpacing.md,
+                                  children: [
+                                    for (final (i, m) in shown.indexed)
+                                      FadeSlideIn.staggered(
+                                        key: ValueKey(m.job.id),
+                                        index: i % 20,
+                                        child: _JobCard(match: m),
+                                      ),
+                                  ],
                                 ),
-                              ],
-                              highlight: m.job.salary,
-                              tag: StatusTag(
-                                label: 'Танд ${m.score}% тохирно',
-                                icon: AppAssets.sparkleBrandSm,
-                                color: AppColors.textBrandStrong,
-                                background: Colors.transparent,
-                              ),
-                              time: m.job.publishedAt == null
-                                  ? ''
-                                  : Fmt.ago(m.job.publishedAt!),
-                              buttonLabel: 'Дэлгэрэнгүй үзэх',
-                              outlinedButton: true,
-                              onPressed: () =>
-                                  context.push(Routes.job(m.job.id)),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                          ],
+                        ),
                         if (state.loading && state.jobs.isNotEmpty)
                           const Center(
                             child: Padding(
                               padding: EdgeInsets.all(AppSpacing.lg),
                               child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (state.error != null && state.jobs.isNotEmpty)
+                          Center(
+                            child: TextButton(
+                              onPressed: cubit.loadMore,
+                              child: const Text('Дахин оролдох'),
                             ),
                           ),
                       ],
@@ -173,6 +175,37 @@ class _ViewState extends State<_View> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _JobCard extends StatelessWidget {
+  const _JobCard({required this.match});
+
+  final MatchedJob match;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = match;
+    return JobListingCard(
+      title: m.job.title,
+      company: m.job.company.name,
+      logo: m.job.company.logo,
+      meta: [
+        (AppAssets.pinSm, m.job.place),
+        (AppAssets.suitcaseCheckSm, m.job.workloadLabel),
+      ],
+      highlight: m.job.salary,
+      tag: StatusTag(
+        label: 'Танд ${m.score}% тохирно',
+        icon: AppAssets.sparkleBrandSm,
+        color: AppColors.textBrandStrong,
+        background: Colors.transparent,
+      ),
+      time: m.job.publishedAt == null ? '' : Fmt.ago(m.job.publishedAt!),
+      buttonLabel: 'Дэлгэрэнгүй үзэх',
+      outlinedButton: true,
+      onPressed: () => context.push(Routes.job(m.job.id)),
     );
   }
 }
@@ -189,7 +222,7 @@ class _MatchBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.btnPrimary,
+        color: AppColors.bgContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
@@ -208,15 +241,19 @@ class _MatchBanner extends StatelessWidget {
             'Таны CV, боловсрол, ур чадвар болон ажлын туршлагад үндэслэн санал болгож байна.',
             style: AppTextStyles.caption2.copyWith(color: Colors.white),
           ),
-          StatusTag(
-            label: count == null ? '…' : '$count тохирох ажил',
-            color: AppColors.success,
-            background: AppColors.bgSuccessPrimary,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.xs,
+          PopOnChange(
+            trigger: count,
+            child: StatusTag(
+              label: count == null ? '…' : '$count тохирох ажил',
+              color: AppColors.success,
+              background: AppColors.bgSuccessPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              medium: true,
+              radius: AppSpacing.xs,
             ),
-            medium: true,
           ),
         ],
       ),

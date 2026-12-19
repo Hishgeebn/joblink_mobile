@@ -8,35 +8,34 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../../shared/widgets/snackbars.dart';
 import '../../../../shared/widgets/tab_chips.dart';
+import '../../../../shared/widgets/refresh_on_tab_return.dart';
 import '../../domain/app_notification.dart';
 import '../cubit/notifications_cubit.dart';
-import '../../../../core/theme/app_svg.dart';
 
-/// "Мэдэгдэл": today's and earlier notifications, filterable.
+/// "Мэдэгдэл": today's and earlier notifications, filterable. A tab of the
+/// main shell; its back arrow, as in the design, leads home.
 class NotificationsPage extends StatelessWidget {
-  const NotificationsPage({super.key, this.showBack = false});
-
-  /// A tab of the main shell has no back arrow.
-  final bool showBack;
+  const NotificationsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => NotificationsCubit(getIt())..load(),
-      child: _NotificationsView(showBack: showBack),
+      child: const _NotificationsView(),
     );
   }
 }
 
 class _NotificationsView extends StatefulWidget {
-  const _NotificationsView({required this.showBack});
-
-  final bool showBack;
+  const _NotificationsView();
 
   @override
   State<_NotificationsView> createState() => _NotificationsViewState();
@@ -56,86 +55,166 @@ class _NotificationsViewState extends State<_NotificationsView> {
     if (n.interviewId != null) {
       context.push(Routes.invitation(n.interviewId!));
     } else if (n.applicationId != null) {
-      context.push(Routes.applications);
+      context.push(Routes.application(n.applicationId!));
     }
+  }
+
+  void _back() => context.canPop() ? context.pop() : context.go(Routes.home);
+
+  /// Fetches older ones as the end of the list comes near, or straight away
+  /// when what's shown (say, the few unread ones) doesn't fill the screen.
+  bool _onScroll(Notification n) {
+    final metrics = switch (n) {
+      ScrollNotification(:final metrics) => metrics,
+      ScrollMetricsNotification(:final metrics) => metrics,
+      _ => null,
+    };
+    if (metrics != null &&
+        metrics.axis == Axis.vertical &&
+        metrics.extentAfter < 400) {
+      context.read<NotificationsCubit>().loadMore();
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          AppBackBar(
-            title: 'Мэдэгдэл',
-            onBack: widget.showBack ? null : () {},
-            showBack: widget.showBack,
-          ),
-          Expanded(
-            child:
-                BlocBuilder<
-                  NotificationsCubit,
-                  SubmitState<List<AppNotification>>
-                >(
-                  builder: (context, state) {
-                    final all = state.data;
-                    final items = all?.where(_shown).toList() ?? const [];
-                    final today = items
-                        .where((n) => Fmt.isToday(n.createdAt))
-                        .toList();
-                    final earlier = items
-                        .where((n) => !Fmt.isToday(n.createdAt))
-                        .toList();
-                    return RefreshIndicator(
-                      onRefresh: context.read<NotificationsCubit>().load,
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.md,
-                        ),
-                        children: [
-                          TabChips(
-                            labels: const ['Бүгд', 'Уншаагүй', 'Ажлын санал'],
-                            selected: _tab,
-                            onChanged: (i) => setState(() => _tab = i),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          if (state.status == SubmitStatus.failure)
-                            EmptyState(
-                              message: state.error!,
-                              onRetry: context.read<NotificationsCubit>().load,
-                            )
-                          else if (all == null)
-                            const Padding(
-                              padding: EdgeInsets.all(AppSpacing.xxxl),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else if (items.isEmpty)
-                            const EmptyState(message: 'Мэдэгдэл алга.')
-                          else ...[
-                            for (final (title, group) in [
-                              ('ӨНӨӨДӨР', today),
-                              ('ӨМНӨХ МЭДЭГДЭЛ', earlier),
-                            ])
-                              if (group.isNotEmpty) ...[
-                                SectionTitle(title),
-                                const SizedBox(height: AppSpacing.md),
-                                for (final n in group) ...[
-                                  _NotificationCard(
-                                    notification: n,
-                                    onTap: () => _open(n),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
+    final cubit = context.read<NotificationsCubit>();
+    return RefreshOnTabReturn(
+      // New ones may have come in, or been read elsewhere, meanwhile.
+      path: Routes.notifications,
+      onReturn: cubit.load,
+      child: Scaffold(
+        body: Column(
+          children: [
+            AppBackBar(title: 'Мэдэгдэл', onBack: _back),
+            Expanded(
+              child:
+                  BlocConsumer<
+                    NotificationsCubit,
+                    SubmitState<List<AppNotification>>
+                  >(
+                    // A failed refresh keeps the list; say why.
+                    listenWhen: (a, b) =>
+                        b.status == SubmitStatus.failure &&
+                        b.data != null &&
+                        a.status != b.status,
+                    listener: (context, state) =>
+                        context.showMessage(state.error!),
+                    builder: (context, state) {
+                      final all = state.data;
+                      final items = all?.where(_shown).toList() ?? const [];
+                      final today = items
+                          .where((n) => Fmt.isToday(n.createdAt))
+                          .toList();
+                      final earlier = items
+                          .where((n) => !Fmt.isToday(n.createdAt))
+                          .toList();
+                      var index = 0;
+                      return NotificationListener<Notification>(
+                        onNotification: _onScroll,
+                        child: RefreshIndicator(
+                          onRefresh: cubit.load,
+                          child: ListView(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                              vertical: AppSpacing.md,
+                            ),
+                            children: [
+                              TabChips(
+                                labels: const [
+                                  'Бүгд',
+                                  'Уншаагүй',
+                                  'Ажлын санал',
                                 ],
-                                const SizedBox(height: AppSpacing.xs),
-                              ],
-                          ],
-                        ],
-                      ),
-                    );
-                  },
-                ),
-          ),
-        ],
+                                selected: _tab,
+                                onChanged: (i) => setState(() => _tab = i),
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              FadeSwitcher(
+                                child: all == null
+                                    ? state.status == SubmitStatus.failure
+                                          ? EmptyState(
+                                              key: const ValueKey('error'),
+                                              message: state.error!,
+                                              onRetry: cubit.load,
+                                            )
+                                          : const Padding(
+                                              key: ValueKey('loading'),
+                                              padding: EdgeInsets.all(
+                                                AppSpacing.xxxl,
+                                              ),
+                                              child: Center(
+                                                child:
+                                                    CircularProgressIndicator(),
+                                              ),
+                                            )
+                                    : items.isEmpty
+                                    ? EmptyState(
+                                        key: ValueKey('empty-$_tab'),
+                                        message: 'Мэдэгдэл алга.',
+                                      )
+                                    : Column(
+                                        key: const ValueKey('list'),
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          for (final (title, group) in [
+                                            ('ӨНӨӨДӨР', today),
+                                            ('ӨМНӨХ МЭДЭГДЭЛ', earlier),
+                                          ])
+                                            if (group.isNotEmpty) ...[
+                                              FadeSlideIn.staggered(
+                                                key: ValueKey(title),
+                                                index: index++,
+                                                child: SectionTitle(title),
+                                              ),
+                                              const SizedBox(
+                                                height: AppSpacing.md,
+                                              ),
+                                              for (final n in group)
+                                                FadeSlideIn.staggered(
+                                                  key: ValueKey(n.id),
+                                                  index: index++,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          bottom: AppSpacing.md,
+                                                        ),
+                                                    child: Pressable(
+                                                      child: _NotificationCard(
+                                                        notification: n,
+                                                        onTap: () => _open(n),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              const SizedBox(
+                                                height: AppSpacing.xs,
+                                              ),
+                                            ],
+                                          if (cubit.hasMore)
+                                            const Padding(
+                                              padding: EdgeInsets.all(
+                                                AppSpacing.lg,
+                                              ),
+                                              child: Center(
+                                                child:
+                                                    CircularProgressIndicator(),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -191,13 +270,18 @@ class _NotificationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(
-                      n.title,
+                    // Unread ones are bold; reading one eases it to regular.
+                    AnimatedDefaultTextStyle(
+                      duration: Motion.reduced(context)
+                          ? Duration.zero
+                          : Motion.slow,
+                      curve: Motion.enter,
                       style: AppTextStyles.caption1.copyWith(
                         fontWeight: n.isRead
                             ? FontWeight.w400
                             : FontWeight.w700,
                       ),
+                      child: Text(n.title),
                     ),
                     if (n.body.isNotEmpty)
                       Text(
@@ -215,7 +299,11 @@ class _NotificationCard extends StatelessWidget {
                   ],
                 ),
               ),
-              cardArrow(),
+              // The arrow sits in a 12px-padded button slot.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: cardArrow(),
+              ),
             ],
           ),
         ),

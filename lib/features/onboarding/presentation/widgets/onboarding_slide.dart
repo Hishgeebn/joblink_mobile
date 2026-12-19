@@ -3,46 +3,97 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../domain/onboarding_item.dart';
 
 /// Illustration, title and description of one onboarding page ("Feature Card").
+///
+/// While [active] turns on, the illustration settles from a slight zoom and
+/// the text rises in, so each page arrives as it becomes the current one.
 class OnboardingSlide extends StatelessWidget {
-  const OnboardingSlide({super.key, required this.item});
+  const OnboardingSlide({super.key, required this.item, this.active = true});
 
   final OnboardingItem item;
+  final bool active;
 
   static const _imageMaxHeight = 398.0;
 
   @override
   Widget build(BuildContext context) {
+    final reduced = Motion.reduced(context);
+    final shown = active || reduced;
+    Duration time(Duration d) => reduced ? Duration.zero : d;
+
     return Column(
       children: [
         Flexible(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: _imageMaxHeight),
-            child: _Illustration(image: item.image),
+            child: AnimatedScale(
+              scale: shown ? 1 : 0.94,
+              duration: time(const Duration(milliseconds: 420)),
+              curve: Motion.enter,
+              child: _Illustration(image: item.image),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
         Column(
           spacing: AppSpacing.sm,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
-              child: Text(
-                item.title,
-                style: AppTextStyles.h6,
-                textAlign: TextAlign.center,
+            _Rise(
+              shown: shown,
+              duration: time(Motion.slow),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Text(
+                  item.title,
+                  style: AppTextStyles.h6,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
-            Text(
-              item.description,
-              style: AppTextStyles.body2,
-              textAlign: TextAlign.center,
+            // A beat after the title.
+            _Rise(
+              shown: shown,
+              duration: time(Motion.slow + Motion.stagger * 2),
+              child: Text(
+                item.description,
+                style: AppTextStyles.body2,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Fades and lifts [child] in while [shown]; drops it back out otherwise.
+class _Rise extends StatelessWidget {
+  const _Rise({
+    required this.shown,
+    required this.duration,
+    required this.child,
+  });
+
+  final bool shown;
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: shown ? 1 : 0,
+      duration: duration,
+      curve: Motion.enter,
+      child: AnimatedSlide(
+        offset: shown ? Offset.zero : const Offset(0, 0.4),
+        duration: duration,
+        curve: Motion.enter,
+        child: child,
+      ),
     );
   }
 }

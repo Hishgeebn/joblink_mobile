@@ -100,6 +100,36 @@ void main() {
       expect(cubit.state.done, isTrue);
     });
 
+    test('career saves the direction with the API experience level', () async {
+      when(
+        () => repo.saveCareer(
+          any(),
+          experienceLevel: any(named: 'experienceLevel'),
+        ),
+      ).thenAnswer((_) async {});
+      final cubit = CvChatCubit(repo, steps: [CvStep.career, CvStep.skills]);
+      await cubit.start();
+      await cubit.answerCareer('IT', level: 'Менежер');
+      verify(() => repo.saveCareer('IT', experienceLevel: 'expert')).called(1);
+      expect(cubit.state.messages[1].text, 'IT · Менежер');
+      expect(cubit.state.step, CvStep.skills);
+    });
+
+    test('the answered name labels the user bubbles', () async {
+      when(repo.load).thenAnswer((_) async => const CvData());
+      final cubit = CvChatCubit(repo);
+      await cubit.start();
+      await cubit.answerName('Билгүүний Анужин');
+      expect(cubit.state.data.firstName, 'Анужин');
+    });
+
+    test('a profile loading after the chat closed is ignored', () async {
+      final cubit = CvChatCubit(repo);
+      final started = cubit.start();
+      await cubit.close();
+      await expectLater(started, completes);
+    });
+
     test('a failed save keeps the question and shows the error', () async {
       when(() => repo.saveSkills(any()))
           .thenThrow(DioException(requestOptions: RequestOptions()));
@@ -144,7 +174,12 @@ void main() {
         location: any(named: 'location'),
       ),
     ).thenAnswer((_) async {});
-    when(() => repo.saveHeadline(any())).thenAnswer((_) async {});
+    when(
+      () => repo.saveCareer(
+        any(),
+        experienceLevel: any(named: 'experienceLevel'),
+      ),
+    ).thenAnswer((_) async {});
     when(() => repo.addEducation(any())).thenAnswer((_) async {});
     when(() => repo.saveSkills(any())).thenAnswer((_) async {});
 
@@ -174,16 +209,41 @@ void main() {
 
     await tester.tap(find.text('Борлуулалт'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Мэргэжилтэн'));
+    await tester.tap(find.text('Мэргэжилтэн'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Үргэлжлүүлэх'));
+    await tester.tap(find.text('Үргэлжлүүлэх'));
+    await tester.pumpAndSettle();
+    verify(() => repo.saveCareer('Борлуулалт', experienceLevel: 'intermediate'))
+        .called(1);
+
     await tester.tap(find.text('Үгүй'));
     await tester.pumpAndSettle();
 
     expect(find.text('Сургуулийн нэр'), findsWidgets);
     await tester.enterText(find.byType(TextFormField).first, 'МУИС');
+    await tester.ensureVisible(find.text('Үргэлжлүүлэх'));
     await tester.tap(find.text('Үргэлжлүүлэх'));
     await tester.pumpAndSettle();
+    expect(find.text('Төгссөн оноо оруулна уу.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, '2020');
+    await tester.ensureVisible(find.text('Үргэлжлүүлэх'));
+    await tester.tap(find.text('Үргэлжлүүлэх'));
+    await tester.pumpAndSettle();
+    verify(
+      () => repo.addEducation(const CvEducation(school: 'МУИС', endYear: 2020)),
+    ).called(1);
     expect(find.text('7/7'), findsOneWidget);
 
-    await send('Excel, CRM');
+    expect(find.text('Таны ур чадваруудаас сонгоно уу.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Excel'));
+    await tester.tap(find.text('Excel'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Үргэлжлүүлэх'));
+    await tester.tap(find.text('Үргэлжлүүлэх'));
+    await tester.pumpAndSettle();
+    verify(() => repo.saveSkills(['Excel'])).called(1);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('CV батлах'), findsOneWidget);

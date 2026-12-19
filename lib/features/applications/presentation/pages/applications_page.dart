@@ -1,28 +1,24 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/routes.dart';
 import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../../shared/widgets/snackbars.dart';
 import '../../../../shared/widgets/status_tag.dart';
 import '../../../../shared/widgets/tab_chips.dart';
-import '../../data/application_repository.dart';
 import '../../domain/application.dart';
-import '../../../../core/theme/app_svg.dart';
-
-class ApplicationsCubit
-    extends SubmitCubit<({List<Application> items, int count})> {
-  ApplicationsCubit(this._repository);
-
-  final ApplicationRepository _repository;
-
-  Future<void> load() => run(_repository.mine);
-}
+import '../cubit/application_cubits.dart';
+import '../widgets/application_widgets.dart';
 
 /// "CV явц хянах": each application with where it stands.
 class ApplicationsPage extends StatelessWidget {
@@ -56,10 +52,12 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
           const AppBackBar(title: 'CV явц хянах'),
           Expanded(
             child:
-                BlocBuilder<
-                  ApplicationsCubit,
-                  SubmitState<({List<Application> items, int count})>
-                >(
+                BlocConsumer<ApplicationsCubit, SubmitState<ApplicationList>>(
+                  // A failed refresh keeps the list; say why in a snackbar.
+                  listenWhen: (_, s) =>
+                      s.status == SubmitStatus.failure && s.data != null,
+                  listener: (context, state) =>
+                      context.showMessage(state.error!),
                   builder: (context, state) {
                     final data = state.data;
                     final shown = (data?.items ?? const <Application>[])
@@ -71,6 +69,41 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                           },
                         )
                         .toList();
+                    final Widget body;
+                    if (data == null && state.status == SubmitStatus.failure) {
+                      body = EmptyState(
+                        key: const ValueKey('error'),
+                        message: state.error!,
+                        onRetry: cubit.load,
+                      );
+                    } else if (data == null) {
+                      body = const Padding(
+                        key: ValueKey('loading'),
+                        padding: EdgeInsets.all(AppSpacing.xxxl),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    } else if (shown.isEmpty) {
+                      body = EmptyState(
+                        key: ValueKey('empty$_tab'),
+                        message: 'Илгээсэн CV алга.',
+                      );
+                    } else {
+                      body = Column(
+                        key: ValueKey('list$_tab'),
+                        spacing: AppSpacing.md,
+                        children: [
+                          for (final (i, a) in shown.indexed)
+                            FadeSlideIn.staggered(
+                              key: ValueKey(a.id),
+                              index: i,
+                              child: _ApplicationCard(
+                                application: a,
+                                initiallyOpen: i == 0,
+                              ),
+                            ),
+                        ],
+                      );
+                    }
                     return RefreshIndicator(
                       onRefresh: cubit.load,
                       child: ListView(
@@ -92,26 +125,7 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                           const SizedBox(height: AppSpacing.md),
                           const SectionTitle('Илгээлтийн түүх'),
                           const SizedBox(height: AppSpacing.md),
-                          if (state.status == SubmitStatus.failure)
-                            EmptyState(
-                              message: state.error!,
-                              onRetry: cubit.load,
-                            )
-                          else if (data == null)
-                            const Padding(
-                              padding: EdgeInsets.all(AppSpacing.xxxl),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else if (shown.isEmpty)
-                            const EmptyState(message: 'Илгээсэн CV алга.')
-                          else
-                            for (final (i, a) in shown.indexed) ...[
-                              _ApplicationCard(
-                                application: a,
-                                initiallyOpen: i == 0,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                            ],
+                          FadeSwitcher(child: body),
                         ],
                       ),
                     );
@@ -143,6 +157,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
   @override
   Widget build(BuildContext context) {
     final a = widget.application;
+    final reduced = Motion.reduced(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -165,20 +180,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                 ),
               ),
               const Spacer(),
-              StatusTag(
-                label: a.statusLabel,
-                color: a.isClosed
-                    ? AppColors.textSecondary
-                    : AppColors.successStrong,
-                background: a.isClosed
-                    ? AppColors.bgSecondary
-                    : AppColors.bgSuccessPrimary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                medium: true,
-              ),
+              ApplicationStatusTag(application: a),
             ],
           ),
           Column(
@@ -219,14 +221,30 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                     ),
                     medium: true,
                   ),
-                Icon(
-                  _open ? Icons.expand_less : Icons.expand_more,
-                  color: AppColors.textBrandStrong,
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: reduced ? Duration.zero : Motion.medium,
+                  curve: Motion.enter,
+                  child: Icon(
+                    Icons.expand_more,
+                    color: AppColors.textBrandStrong,
+                  ),
                 ),
               ],
             ),
           ),
-          if (_open) _Timeline(steps: a.steps),
+          AnimatedSize(
+            duration: reduced ? Duration.zero : Motion.medium,
+            curve: Motion.enter,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? _Timeline(steps: a.steps)
+                : const SizedBox(width: double.infinity),
+          ),
+          ArrowLinkButton(
+            label: 'Анкетын дэлгэрэнгүй харах',
+            onPressed: () => context.push(Routes.application(a.id)),
+          ),
         ],
       ),
     );
@@ -244,36 +262,40 @@ class _Timeline extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, step) in steps.indexed) ...[
-          Row(
-            spacing: AppSpacing.md,
-            children: [
-              SizedBox(
-                width: 28,
-                child: Center(
-                  child: Text('${i + 1}', style: AppTextStyles.body1Bold),
+          FadeSlideIn.staggered(
+            index: i,
+            offset: const Offset(0, 8),
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: Center(
+                    child: Text('${i + 1}', style: AppTextStyles.body1Bold),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(step.title, style: AppTextStyles.body1Medium),
-                    Text(
-                      step.state == ProgressState.current
-                          ? 'Одоо энэ шатанд'
-                          : step.state == ProgressState.done
-                          ? step.caption
-                          : 'Хүлээгдэж байна',
-                      style: AppTextStyles.caption2.copyWith(
-                        color: step.state == ProgressState.current
-                            ? AppColors.textBrandStrong
-                            : AppColors.textTertiary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(step.title, style: AppTextStyles.body1Medium),
+                      Text(
+                        step.state == ProgressState.current
+                            ? 'Одоо энэ шатанд'
+                            : step.state == ProgressState.done
+                            ? step.caption
+                            : 'Хүлээгдэж байна',
+                        style: AppTextStyles.caption2.copyWith(
+                          color: step.state == ProgressState.current
+                              ? AppColors.textBrandStrong
+                              : AppColors.textTertiary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (i < steps.length - 1)
             Padding(

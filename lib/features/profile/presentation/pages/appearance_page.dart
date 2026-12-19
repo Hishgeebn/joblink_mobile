@@ -8,9 +8,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../widgets/settings_widgets.dart';
+import '../../../../shared/widgets/radio_dot.dart';
 
 /// "Гадаад төрх": light or dark, and the accent colour.
 class AppearancePage extends StatefulWidget {
@@ -23,8 +25,18 @@ class AppearancePage extends StatefulWidget {
 class _AppearancePageState extends State<AppearancePage> {
   late ThemeSettings _choice = context.read<ThemeCubit>().state;
 
+  /// Times each option (accent, or light/dark) has been picked, so only the
+  /// newly picked one pops, not the one it replaced.
+  final _picks = <Object, int>{};
+
+  void _pick(ThemeSettings choice, Object option) => setState(() {
+    _choice = choice;
+    _picks[option] = (_picks[option] ?? 0) + 1;
+  });
+
   @override
   Widget build(BuildContext context) {
+    final current = context.select((ThemeCubit c) => c.state);
     return Scaffold(
       body: Column(
         children: [
@@ -35,7 +47,7 @@ class _AppearancePageState extends State<AppearancePage> {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
               ),
-              children: [
+              children: staggered([
                 Text(
                   'Аппаа өөрийнхөөрөө тохируулаарай',
                   style: AppTextStyles.body1Bold.copyWith(
@@ -65,11 +77,10 @@ class _AppearancePageState extends State<AppearancePage> {
                       child: _ModeCard(
                         dark: false,
                         selected: !_choice.dark,
-                        onTap: () => setState(
-                          () => _choice = ThemeSettings(
-                            dark: false,
-                            accent: _choice.accent,
-                          ),
+                        pops: _picks[false],
+                        onTap: () => _pick(
+                          ThemeSettings(dark: false, accent: _choice.accent),
+                          false,
                         ),
                       ),
                     ),
@@ -77,11 +88,10 @@ class _AppearancePageState extends State<AppearancePage> {
                       child: _ModeCard(
                         dark: true,
                         selected: _choice.dark,
-                        onTap: () => setState(
-                          () => _choice = ThemeSettings(
-                            dark: true,
-                            accent: _choice.accent,
-                          ),
+                        pops: _picks[true],
+                        onTap: () => _pick(
+                          ThemeSettings(dark: true, accent: _choice.accent),
+                          true,
                         ),
                       ),
                     ),
@@ -103,44 +113,50 @@ class _AppearancePageState extends State<AppearancePage> {
                   spacing: AppSpacing.xl,
                   children: [
                     for (final accent in AppAccent.values)
-                      GestureDetector(
-                        onTap: () => setState(
-                          () => _choice = ThemeSettings(
-                            dark: _choice.dark,
-                            accent: accent,
-                          ),
+                      Pressable(
+                        scale: 0.85,
+                        haptic: true,
+                        onTap: () => _pick(
+                          ThemeSettings(dark: _choice.dark, accent: accent),
+                          accent,
                         ),
-                        child: SizedBox.square(
-                          dimension: 28,
-                          child: Center(
-                            child: accent == _choice.accent
-                                ? appSvg(
-                                    AppAssets.swatch(
-                                      accent.name,
-                                      selected: true,
+                        child: PopOnChange(
+                          trigger: _picks[accent],
+                          child: SizedBox.square(
+                            dimension: 28,
+                            child: Center(
+                              child: accent == _choice.accent
+                                  ? appSvg(
+                                      AppAssets.swatch(
+                                        accent.name,
+                                        selected: true,
+                                      ),
+                                      width: 28,
+                                      height: 28,
+                                    )
+                                  : appSvg(
+                                      AppAssets.swatch(accent.name),
+                                      width: 24,
+                                      height: 24,
                                     ),
-                                    width: 28,
-                                    height: 28,
-                                  )
-                                : appSvg(
-                                    AppAssets.swatch(accent.name),
-                                    width: 24,
-                                    height: 24,
-                                  ),
+                            ),
                           ),
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xl),
+                // Nothing to save until something differs from what's in use.
                 AppButton(
                   label: 'Хадгалах',
-                  onPressed: () {
-                    context.read<ThemeCubit>().apply(_choice);
-                    context.pop();
-                  },
+                  onPressed: _choice == current
+                      ? null
+                      : () {
+                          context.read<ThemeCubit>().apply(_choice);
+                          context.pop();
+                        },
                 ),
-              ],
+              ]),
             ),
           ),
         ],
@@ -155,11 +171,15 @@ class _ModeCard extends StatelessWidget {
     required this.dark,
     required this.selected,
     required this.onTap,
+    this.pops,
   });
 
   final bool dark;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Changes each time this card is picked, to pop its radio.
+  final int? pops;
 
   @override
   Widget build(BuildContext context) {
@@ -174,9 +194,12 @@ class _ModeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
     );
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
-      child: Container(
+      haptic: true,
+      child: AnimatedContainer(
+        duration: Motion.reduced(context) ? Duration.zero : Motion.medium,
+        curve: Motion.enter,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs,
           vertical: AppSpacing.md,
@@ -238,7 +261,10 @@ class _ModeCard extends StatelessWidget {
                     color: const Color(0xFF171717),
                   ),
                 ),
-                RadioDot(selected: selected),
+                PopOnChange(
+                  trigger: pops,
+                  child: RadioDot(selected: selected),
+                ),
               ],
             ),
           ],

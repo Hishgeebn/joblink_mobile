@@ -28,11 +28,14 @@ class JobSearchState extends Equatable {
   final bool loading;
   final String? error;
 
+  /// A fresh first page. Keeps the last count so the header doesn't blank
+  /// while the new one loads.
   JobSearchState restart({String? query, JobFilters? filters, JobSort? sort}) =>
       JobSearchState(
         query: query ?? this.query,
         filters: filters ?? this.filters,
         sort: sort ?? this.sort,
+        count: count,
       );
 
   JobSearchState copyWith({
@@ -73,13 +76,24 @@ class JobSearchCubit extends Cubit<JobSearchState> {
 
   final JobsRepository _repository;
 
+  /// Bumped on every restart, so a page asked for before it is dropped even
+  /// when the query is the same (a refresh while a later page was loading).
+  int _generation = 0;
+
+  /// Jobs whose bookmark request is still out; taps on them wait.
+  final _saving = <int>{};
+
   Future<void> search({String? query, JobFilters? filters, JobSort? sort}) {
+    _generation++;
     emit(state.restart(query: query, filters: filters, sort: sort));
     return loadMore();
   }
 
+  /// The next page. After a failed page it waits for [retry], so scrolling
+  /// doesn't hammer a failing server.
   Future<void> loadMore() async {
-    if (state.loading || !state.hasMore) return;
+    if (state.loading || !state.hasMore || state.error != null) return;
+    final generation = _generation;
     final asked = state;
     emit(state.copyWith(loading: true));
     try {
@@ -89,11 +103,7 @@ class JobSearchCubit extends Cubit<JobSearchState> {
         sort: asked.sort,
         page: asked.page + 1,
       );
-      if (state.query != asked.query ||
-          state.filters != asked.filters ||
-          state.sort != asked.sort) {
-        return;
-      }
+      if (isClosed || generation != _generation) return;
       emit(
         state.copyWith(
           hits: [...state.hits, ...page.items],
@@ -104,19 +114,64 @@ class JobSearchCubit extends Cubit<JobSearchState> {
         ),
       );
     } catch (e) {
+      if (isClosed || generation != _generation) return;
       emit(state.copyWith(loading: false, error: ApiException.from(e).message));
     }
   }
 
+  /// Tries the failed page again (the whole search if nothing loaded yet).
+  Future<void> retry() {
+    if (state.hits.isEmpty) return search();
+    emit(state.copyWith());
+    return loadMore();
+  }
+
   /// Bookmarks or forgets a job, at once in the list.
   Future<void> toggleSaved(int jobId) async {
-    final hit = state.hits.firstWhere((h) => h.job.id == jobId);
+    if (_saving.contains(jobId)) return;
+    final hit = state.hits.where((h) => h.job.id == jobId).firstOrNull;
+    if (hit == null) return;
     final saved = !hit.job.isSaved;
+    _saving.add(jobId);
     _setSaved(jobId, saved);
     try {
       await _repository.setSaved(jobId, saved);
     } catch (_) {
-      _setSaved(jobId, !saved);
+      if (!isClosed) _setSaved(jobId, !saved);
+    } finally {
+      _saving.remove(jobId);
+    }
+  }
+
+  /// After the job's page closes: picks up a changed bookmark, and drops the
+  /// job from the fit-sorted list once applied to (the recommendations leave
+  /// applied jobs out). Keeps the rest of the list and the scroll.
+  Future<void> refreshJob(int jobId) async {
+    try {
+      final byFit = state.sort == JobSort.match;
+      final (job, applied) = await (
+        _repository.job(jobId),
+        byFit ? _repository.appliedJobIds() : Future.value(const <int>{}),
+      ).wait;
+      if (isClosed) return;
+      if (byFit && applied.contains(jobId)) {
+        final before = state.hits.length;
+        final hits = [
+          for (final h in state.hits)
+            if (h.job.id != jobId) h,
+        ];
+        final count = state.count;
+        emit(
+          state.copyWith(
+            hits: hits,
+            count: count == null ? null : count - (before - hits.length),
+          ),
+        );
+      } else {
+        _setSaved(jobId, job.isSaved);
+      }
+    } catch (_) {
+      // Best effort: the list stays as it was.
     }
   }
 
@@ -124,7 +179,9 @@ class JobSearchCubit extends Cubit<JobSearchState> {
     state.copyWith(
       hits: [
         for (final h in state.hits)
-          h.job.id == jobId ? h.withJob(h.job.withSaved(saved)) : h,
+          h.job.id == jobId && h.job.isSaved != saved
+              ? h.withJob(h.job.withSaved(saved))
+              : h,
       ],
     ),
   );

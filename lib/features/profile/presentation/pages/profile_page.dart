@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -39,65 +40,70 @@ class ProfilePage extends StatelessWidget {
                   vertical: AppSpacing.md,
                 ),
                 children: [
-                  _UserCard(
-                    name: user?.displayName ?? '',
-                    email: user?.email ?? '',
-                    photo: user?.photo,
-                    onEdit: () => context.push(Routes.personalInfo),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  BlocBuilder<CvDataCubit, SubmitState<CvData>>(
-                    builder: (context, state) =>
-                        _CvCompletion(data: state.data),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Миний Тохиргоо',
-                    style: AppTextStyles.body1Bold.copyWith(
-                      color: AppColors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SettingsCard(
-                    children: [
-                      SettingsRow(
-                        icon: AppAssets.settingsRound,
-                        label: 'Аппын тохиргоо',
-                        onTap: () => context.push(Routes.settings),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: staggered([
+                      _UserCard(
+                        name: user?.displayName ?? '',
+                        email: user?.email ?? '',
+                        photo: user?.photo,
+                        onEdit: () => context.push(Routes.personalInfo),
                       ),
-                      SettingsRow(
-                        icon: AppAssets.shieldPlus,
-                        label: 'Нууцлал ба аюулгүй байдал',
-                        onTap: () => context.push(Routes.settings),
+                      BlocBuilder<CvDataCubit, SubmitState<CvData>>(
+                        builder: (context, state) =>
+                            _CvCompletion(data: state.data),
                       ),
-                      SettingsRow(
-                        icon: AppAssets.infoHexagon,
-                        label: 'Тусламж',
-                        onTap: () => context.showMessage(
-                          'Тусламжийн хэсэг удахгүй нэмэгдэнэ.',
+                      Text(
+                        'Миний Тохиргоо',
+                        style: AppTextStyles.body1Bold.copyWith(
+                          color: AppColors.onSurface,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: () => context.read<AuthCubit>().signOut(),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFEF4444)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      SettingsCard(
+                        gap: AppSpacing.lg,
+                        children: [
+                          SettingsRow(
+                            icon: AppAssets.settingsRound,
+                            label: 'Аппын тохиргоо',
+                            onTap: () => context.push(Routes.settings),
+                          ),
+                          SettingsRow(
+                            icon: AppAssets.shieldPlus,
+                            label: 'Нууцлал ба аюулгүй байдал',
+                            onTap: () => context.push(Routes.settings),
+                          ),
+                          SettingsRow(
+                            icon: AppAssets.infoHexagon,
+                            label: 'Тусламж',
+                            onTap: () => context.showMessage(
+                              'Тусламжийн хэсэг удахгүй нэмэгдэнэ.',
+                            ),
+                          ),
+                        ],
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.sm,
+                      Pressable(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.read<AuthCubit>().signOut(),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFFEF4444)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
+                          ),
+                          icon: appSvg(AppAssets.logout, width: 24, height: 24),
+                          label: Text(
+                            'Гарах',
+                            style: AppTextStyles.body2.copyWith(
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    icon: appSvg(AppAssets.logout, width: 24, height: 24),
-                    label: Text(
-                      'Гарах',
-                      style: AppTextStyles.body2.copyWith(
-                        color: AppColors.error,
-                      ),
-                    ),
+                    ]),
                   ),
                 ],
               ),
@@ -125,8 +131,11 @@ class _UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 110,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      constraints: const BoxConstraints(minHeight: 110),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.lg,
+      ),
       decoration: BoxDecoration(
         color: AppColors.bgPrimary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -153,6 +162,24 @@ class _UserCard extends StatelessWidget {
                     color: AppColors.textTertiary,
                   ),
                 ),
+                // Every account here has confirmed its email (sign-up code
+                // or Google), hence always shown.
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSuccessPrimary,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Text(
+                    'Баталгаажсан бүртгэл',
+                    style: AppTextStyles.caption2.copyWith(
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -169,15 +196,21 @@ class _UserCard extends StatelessWidget {
 
 /// The user's photo in a rounded square, or the person icon.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, this.photo, this.size = 56});
+  const ProfileAvatar({
+    super.key,
+    this.photo,
+    this.size = 56,
+    this.radius = AppRadius.button,
+  });
 
   final String? photo;
   final double size;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.button),
+      borderRadius: BorderRadius.circular(radius),
       child: Container(
         width: size,
         height: size,
@@ -224,10 +257,13 @@ class _CvCompletion extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      data == null ? '–' : '$score%',
-                      style: AppTextStyles.h6,
-                    ),
+                    child: data == null
+                        ? Text('–', style: AppTextStyles.h6)
+                        : CountUp(
+                            value: score,
+                            style: AppTextStyles.h6,
+                            format: (n) => '${n.round()}%',
+                          ),
                   ),
                   Text(
                     done ? 'Бүрэн' : 'Сайжруулах шаардлагатай',
@@ -239,11 +275,19 @@ class _CvCompletion extends StatelessWidget {
               ),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.xxxl),
-                child: LinearProgressIndicator(
-                  value: score / 100,
-                  minHeight: 8,
-                  backgroundColor: AppColors.fgSecondaryHover,
-                  color: done ? AppColors.success : AppColors.fgWarning,
+                // Fills from empty when the score arrives, with the count.
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: score / 100),
+                  duration: Motion.reduced(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 8,
+                    backgroundColor: AppColors.fgSecondaryHover,
+                    color: done ? AppColors.success : AppColors.fgWarning,
+                  ),
                 ),
               ),
             ],
@@ -252,31 +296,41 @@ class _CvCompletion extends StatelessWidget {
             'Профайлаа бүрэн бөглөж ажлын боломжоо нэмэгдүүлээрэй.',
             style: AppTextStyles.caption2,
           ),
-          Material(
-            color: AppColors.btnPrimary,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                final missing = data == null ? null : CvStep.missingFrom(data!);
-                if (missing == null || missing.isEmpty) {
-                  context.push(Routes.cvResult);
-                } else {
-                  context.push(Routes.cvChat, extra: missing);
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Text(
-                      'CV Гүйцээх',
-                      style: AppTextStyles.body2.copyWith(color: Colors.white),
-                    ),
-                    appSvg(AppAssets.arrowRightWhiteMd, width: 24, height: 24),
-                  ],
+          Pressable(
+            child: Material(
+              color: AppColors.btnPrimary,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  final missing = data == null
+                      ? null
+                      : CvStep.missingFrom(data!);
+                  if (missing == null || missing.isEmpty) {
+                    context.push(Routes.cvResult);
+                  } else {
+                    context.push(Routes.cvChat, extra: missing);
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Text(
+                        'CV Гүйцээх',
+                        style: AppTextStyles.body2.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      appSvg(
+                        AppAssets.arrowRightWhiteMd,
+                        width: 24,
+                        height: 24,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

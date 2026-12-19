@@ -59,21 +59,27 @@ class RecommendedCubit extends Cubit<RecommendedState> {
 
   final JobsRepository _repository;
 
+  /// Bumped by every fresh start, so a page that was still on its way from
+  /// before (a refresh with the same filters, or new filters) is dropped
+  /// instead of being added to the new list twice.
+  int _generation = 0;
+
   Future<void> applyFilters(JobFilters filters) async {
+    _generation++;
     emit(RecommendedState(filters: filters));
     await loadMore();
   }
 
   Future<void> loadMore() async {
     if (state.loading || !state.hasMore) return;
-    final filters = state.filters;
+    final generation = _generation;
     emit(state.copyWith(loading: true));
     try {
       final page = await _repository.recommended(
-        filters: filters,
+        filters: state.filters,
         page: state.page + 1,
       );
-      if (state.filters != filters) return; // the filters changed meanwhile
+      if (isClosed || generation != _generation) return;
       emit(
         state.copyWith(
           jobs: [...state.jobs, ...page.items],
@@ -84,6 +90,7 @@ class RecommendedCubit extends Cubit<RecommendedState> {
         ),
       );
     } catch (e) {
+      if (isClosed || generation != _generation) return;
       emit(state.copyWith(loading: false, error: ApiException.from(e).message));
     }
   }

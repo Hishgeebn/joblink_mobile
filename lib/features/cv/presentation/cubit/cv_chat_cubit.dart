@@ -80,7 +80,9 @@ class CvChatCubit extends Cubit<CvChatState> {
   Future<void> start() async {
     _ask(state.steps.first);
     try {
-      emit(state.copyWith(data: await _repository.load()));
+      final data = await _repository.load();
+      // The chat may have been left while the profile loaded.
+      if (!isClosed) emit(state.copyWith(data: data));
     } catch (_) {
       // Prefilling is a nicety; the questions work without it.
     }
@@ -108,9 +110,14 @@ class CvChatCubit extends Cubit<CvChatState> {
     try {
       await save();
     } catch (e) {
-      emit(state.copyWith(saving: false, error: ApiException.from(e).message));
+      if (!isClosed) {
+        emit(
+          state.copyWith(saving: false, error: ApiException.from(e).message),
+        );
+      }
       return;
     }
+    if (isClosed) return;
     var next = state.index + 1;
     if (skipExperience &&
         next < state.steps.length &&
@@ -156,6 +163,8 @@ class CvChatCubit extends Cubit<CvChatState> {
     return _answer(
       text.trim(),
       () => _repository.saveName(firstName: first, lastName: last),
+      // Labels the user's bubbles from now on.
+      update: (d) => d.copyWith(firstName: first, lastName: last),
     );
   }
 
@@ -165,10 +174,18 @@ class CvChatCubit extends Cubit<CvChatState> {
   }) => _answer(
     '$phone · $location',
     () => _repository.saveContact(phone: phone, location: location),
+    update: (d) => d.copyWith(phone: phone, location: location),
   );
 
-  Future<void> answerCareer(String direction) =>
-      _answer(direction, () => _repository.saveHeadline(direction));
+  /// [level] is one of [careerLevels]' labels, if picked.
+  Future<void> answerCareer(String direction, {String? level}) => _answer(
+    [direction, ?level].join(' · '),
+    () => _repository.saveCareer(
+      direction,
+      experienceLevel: careerLevels.where((l) => l.$1 == level).firstOrNull?.$2,
+    ),
+    update: (d) => d.copyWith(headline: direction),
+  );
 
   Future<void> answerHasExperience(bool yes) =>
       _answer(yes ? 'Тийм' : 'Үгүй', () async {}, skipExperience: !yes);
@@ -186,8 +203,14 @@ class CvChatCubit extends Cubit<CvChatState> {
     final typed = text
         .split(RegExp(r'[,،;\n]'))
         .map((s) => s.trim())
-        .where((s) => s.isNotEmpty);
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (typed.isEmpty) return Future.value();
     final skills = {...state.data.skills, ...typed}.toList();
-    return _answer(text.trim(), () => _repository.saveSkills(skills));
+    return _answer(
+      typed.join(', '),
+      () => _repository.saveSkills(skills),
+      update: (d) => d.copyWith(skills: skills),
+    );
   }
 }

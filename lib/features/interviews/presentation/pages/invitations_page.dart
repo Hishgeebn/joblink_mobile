@@ -8,8 +8,10 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../../shared/widgets/snackbars.dart';
 import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/interview.dart';
 import '../cubit/interview_cubits.dart';
@@ -46,48 +48,50 @@ class _InvitationsViewState extends State<_InvitationsView> {
         children: [
           const AppBackBar(title: 'Ярилцлагын урилга'),
           Expanded(
-            child: BlocBuilder<InterviewsCubit, SubmitState<List<Interview>>>(
+            child: BlocConsumer<InterviewsCubit, SubmitState<List<Interview>>>(
+              // A failed refresh keeps the list; say why in a snackbar.
+              listenWhen: (_, s) =>
+                  s.status == SubmitStatus.failure && s.data != null,
+              listener: (context, state) => context.showMessage(state.error!),
               builder: (context, state) {
                 final all = state.data;
-                final shown = (all ?? const <Interview>[]).where(
-                  (i) => switch (_tab) {
-                    1 => i.isNew,
-                    2 => i.answer == InterviewAnswer.accepted,
-                    _ => true,
-                  },
-                );
-                return RefreshIndicator(
-                  onRefresh: cubit.load,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
+                final shown = (all ?? const <Interview>[])
+                    .where(
+                      (i) => switch (_tab) {
+                        1 => i.isNew,
+                        2 => i.answer == InterviewAnswer.accepted,
+                        _ => true,
+                      },
+                    )
+                    .toList();
+                final Widget body;
+                if (all == null && state.status == SubmitStatus.failure) {
+                  body = EmptyState(
+                    key: const ValueKey('error'),
+                    message: state.error!,
+                    onRetry: cubit.load,
+                  );
+                } else if (all == null) {
+                  body = const Padding(
+                    key: ValueKey('loading'),
+                    padding: EdgeInsets.all(AppSpacing.xxxl),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                } else if (shown.isEmpty) {
+                  body = EmptyState(
+                    key: ValueKey('empty$_tab'),
+                    message: 'Ярилцлагын урилга алга.',
+                  );
+                } else {
+                  body = Column(
+                    key: ValueKey('list$_tab'),
+                    spacing: AppSpacing.md,
                     children: [
-                      CountCard(
-                        value:
-                            '${all?.where((i) => i.isNew).length ?? '–'} урилга',
-                        caption: 'Хариу хүлээж буй ярилцлагын урилгууд',
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      TabChips(
-                        labels: const ['Бүгд', 'Шинэ', 'Зөвшөөрсөн'],
-                        selected: _tab,
-                        onChanged: (i) => setState(() => _tab = i),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (state.status == SubmitStatus.failure)
-                        EmptyState(message: state.error!, onRetry: cubit.load)
-                      else if (all == null)
-                        const Padding(
-                          padding: EdgeInsets.all(AppSpacing.xxxl),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      else if (shown.isEmpty)
-                        const EmptyState(message: 'Ярилцлагын урилга алга.')
-                      else
-                        for (final i in shown) ...[
-                          JobListingCard(
+                      for (final (n, i) in shown.indexed)
+                        FadeSlideIn.staggered(
+                          key: ValueKey(i.id),
+                          index: n,
+                          child: JobListingCard(
                             title: i.jobTitle,
                             company: i.company.name,
                             logo: i.company.logo,
@@ -108,11 +112,35 @@ class _InvitationsViewState extends State<_InvitationsView> {
                             buttonLabel: 'Урилга харах',
                             onPressed: () async {
                               await context.push(Routes.invitation(i.id));
-                              cubit.load();
+                              // The answer changes its tag and the count.
+                              if (!cubit.isClosed) cubit.load();
                             },
                           ),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
+                        ),
+                    ],
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: cubit.load,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    children: [
+                      CountCard(
+                        value:
+                            '${all?.where((i) => i.isNew).length ?? '–'} урилга',
+                        caption: 'Танд ирсэн ярилцлагын урилгууд',
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TabChips(
+                        labels: const ['Бүгд', 'Шинэ', 'Зөвшөөрсөн'],
+                        selected: _tab,
+                        onChanged: (i) => setState(() => _tab = i),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      FadeSwitcher(child: body),
                     ],
                   ),
                 );

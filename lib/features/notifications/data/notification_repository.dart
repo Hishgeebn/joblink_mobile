@@ -1,22 +1,30 @@
 import '../../../core/network/api_client.dart';
 import '../domain/app_notification.dart';
 
+/// A page of notifications, newest first.
+typedef NotificationPage = ({List<AppNotification> items, bool hasMore});
+
 class NotificationRepository {
   NotificationRepository(this._api);
 
   final ApiClient _api;
 
-  Future<List<AppNotification>> list() async {
+  static const pageSize = 30;
+
+  Future<NotificationPage> list({int page = 1}) async {
     final res = await _api.dio.get<dynamic>(
       'notifications/',
-      queryParameters: {'page_size': 100},
+      queryParameters: {'page': page, 'page_size': pageSize},
     );
     final data = res.data;
     final rows = data is Map ? data['results'] as List : data as List;
-    return rows
-        .cast<Map<String, dynamic>>()
-        .map(AppNotification.fromJson)
-        .toList();
+    return (
+      items: rows
+          .cast<Map<String, dynamic>>()
+          .map(AppNotification.fromJson)
+          .toList(),
+      hasMore: data is Map && data['next'] != null,
+    );
   }
 
   Future<int> unreadCount() async {

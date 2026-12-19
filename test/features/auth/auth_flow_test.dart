@@ -99,6 +99,22 @@ void main() {
     await tester.enterText(_field('E-Mail'), 'anu@example.com');
     await tester.enterText(_field('Нэр'), 'Ану');
     await tester.enterText(_field('Овог'), 'Бат');
+    await tester.enterText(_field('Password'), 'short');
+    await tester.tap(find.text('Бүртгүүлэх').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Нууц үг хэт богино байна (хамгийн багадаа 8 тэмдэгт).'),
+      findsOneWidget,
+    );
+    verifyNever(
+      () => repo.register(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+        firstName: any(named: 'firstName'),
+        lastName: any(named: 'lastName'),
+      ),
+    );
+
     await tester.enterText(_field('Password'), 'Secret123');
     await tester.tap(find.text('Бүртгүүлэх').last);
     await tester.pumpAndSettle();

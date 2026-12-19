@@ -10,6 +10,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../data/home_repository.dart';
@@ -40,8 +41,17 @@ class _HomeView extends StatelessWidget {
         body: BlocBuilder<HomeCubit, SubmitState<HomeSummary>>(
           builder: (context, state) {
             final s = state.data;
-            String count(int? Function(HomeSummary) pick) =>
-                s == null ? '–' : '${pick(s)}';
+            final cubit = context.read<HomeCubit>();
+            // The pages behind the tiles change these numbers (answering an
+            // invitation, uploading a CV...), so count again on the way back.
+            Future<void> open(String route) async {
+              await context.push(route);
+              if (!cubit.isClosed) cubit.load();
+            }
+
+            var block = 0;
+            Widget enter(Widget child) =>
+                FadeSlideIn.staggered(index: block++, child: child);
             return Column(
               children: [
                 GreetingBar(
@@ -51,84 +61,98 @@ class _HomeView extends StatelessWidget {
                 ),
                 Expanded(
                   child: RefreshIndicator(
-                    onRefresh: context.read<HomeCubit>().load,
+                    onRefresh: cubit.load,
                     child: ListView(
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.md,
                       ),
                       children: [
-                        if (state.status == SubmitStatus.failure)
-                          EmptyState(
-                            message: state.error!,
-                            onRetry: context.read<HomeCubit>().load,
-                          ),
-                        const HomeHeading(
-                          'Таны дараагийн карьер эндээс эхэлнэ.',
+                        AnimatedSize(
+                          duration: Motion.medium,
+                          curve: Motion.enter,
+                          child: state.status == SubmitStatus.failure
+                              ? EmptyState(
+                                  message: state.error!,
+                                  onRetry: cubit.load,
+                                )
+                              : const SizedBox(width: double.infinity),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
+                        enter(
+                          const HomeHeading(
+                            'Таны дараагийн карьер эндээс эхэлнэ.',
                           ),
-                          child: AssistantCard(
-                            onPressed: () => context.push(Routes.cv),
+                        ),
+                        enter(
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: AssistantCard(
+                              onPressed: () => open(Routes.cv),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        enter(const HomeHeading('Миний CV')),
+                        enter(
+                          TileGrid(
+                            children: [
+                              StatTile(
+                                label: 'Үүсгэсэн CV',
+                                icon: AppAssets.documentAdd,
+                                iconBackground: AppColors.bgBrandSecondary,
+                                value: s?.cvCount,
+                                onTap: () => open(Routes.createdCvs),
+                              ),
+                              StatTile(
+                                label: 'Ярилцлагын урилга',
+                                icon: AppAssets.suitcaseCheck,
+                                iconBackground: AppColors.bgBrandSecondary,
+                                value: s?.newInvitations,
+                                onTap: () => open(Routes.invitations),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        const HomeHeading('Миний CV'),
-                        TileGrid(
-                          children: [
-                            StatTile(
-                              label: 'Үүсгэсэн CV',
-                              icon: AppAssets.documentAdd,
-                              iconBackground: AppColors.bgBrandSecondary,
-                              value: count((s) => s.cvCount),
-                              onTap: () => context.push(Routes.createdCvs),
-                            ),
-                            StatTile(
-                              label: 'Ярилцлагын урилга',
-                              icon: AppAssets.suitcaseCheck,
-                              iconBackground: AppColors.bgBrandSecondary,
-                              value: count((s) => s.newInvitations),
-                              onTap: () => context.push(Routes.invitations),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        const HomeHeading('Үндсэн үйлчилгээ'),
-                        TileGrid(
-                          children: [
-                            StatTile(
-                              label: 'AI санал болгосон ажил',
-                              icon: AppAssets.suitcase,
-                              iconBackground: AppColors.bgBrandSecondary,
-                              value: count((s) => s.matchingJobs),
-                              onTap: () => context.push(Routes.recommendedJobs),
-                            ),
-                            StatTile(
-                              label: 'AI-тай CV бүрдүүлэх',
-                              icon: AppAssets.sparkle,
-                              iconBackground: AppColors.bgBrandSecondary,
-                              background: AppColors.bgPrimaryAlt,
-                              value: s == null ? '–' : '${s.cv.score}%',
-                              onTap: () => context.push(Routes.cvResult),
-                            ),
-                            StatTile(
-                              label: 'Бэлэн CV оруулах',
-                              icon: AppAssets.cvDocumentWarning,
-                              iconBackground: AppColors.bgWarningPrimary,
-                              background: AppColors.bgPrimaryAlt,
-                              note: 'Бэлэн CV оруулж ажилд ороорой',
-                              onTap: () => context.push(Routes.cvUpload),
-                            ),
-                            StatTile(
-                              label: 'Илгээсэн CV явц хянах',
-                              icon: AppAssets.downloadProcess,
-                              iconBackground: AppColors.bgSuccessPrimary,
-                              background: AppColors.bgPrimaryAlt,
-                              value: count((s) => s.applications),
-                              onTap: () => context.push(Routes.applications),
-                            ),
-                          ],
+                        enter(const HomeHeading('Үндсэн үйлчилгээ')),
+                        enter(
+                          TileGrid(
+                            children: [
+                              StatTile(
+                                label: 'AI санал болгосон ажил',
+                                icon: AppAssets.suitcase,
+                                iconBackground: AppColors.bgBrandSecondary,
+                                value: s?.matchingJobs,
+                                onTap: () => open(Routes.recommendedJobs),
+                              ),
+                              StatTile(
+                                label: 'AI-тай CV бүрдүүлэх',
+                                icon: AppAssets.sparkle,
+                                iconBackground: AppColors.bgBrandSecondary,
+                                background: AppColors.bgPrimaryAlt,
+                                value: s?.cv.score,
+                                suffix: '%',
+                                onTap: () => open(Routes.cvResult),
+                              ),
+                              StatTile(
+                                label: 'Бэлэн CV оруулах',
+                                icon: AppAssets.cvDocumentWarning,
+                                iconBackground: AppColors.bgWarningPrimary,
+                                background: AppColors.bgPrimaryAlt,
+                                note: 'Бэлэн CV оруулж ажилд ороорой',
+                                onTap: () => open(Routes.cvUpload),
+                              ),
+                              StatTile(
+                                label: 'Илгээсэн CV явц хянах',
+                                icon: AppAssets.downloadProcess,
+                                iconBackground: AppColors.bgSuccessPrimary,
+                                background: AppColors.bgPrimaryAlt,
+                                value: s?.applications,
+                                onTap: () => open(Routes.applications),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

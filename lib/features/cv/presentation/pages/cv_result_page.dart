@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/motion/motion.dart';
+
 import '../../../../app/routes.dart';
 import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -68,20 +70,28 @@ class _CvResultViewState extends State<_CvResultView> {
                           onChanged: (i) => setState(() => _tab = i),
                         ),
                         Expanded(
-                          child: switch (state.status) {
-                            SubmitStatus.failure => _Retry(
-                              message: state.error!,
-                              onRetry: context.read<CvDataCubit>().load,
-                            ),
-                            _ when data == null => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                            _ => SingleChildScrollView(
-                              child: _tab == 0
-                                  ? CvPreviewCard(data: data)
-                                  : _Analysis(data: data),
-                            ),
-                          },
+                          child: FadeSwitcher(
+                            child: switch (state.status) {
+                              SubmitStatus.failure => _Retry(
+                                key: const ValueKey('error'),
+                                message: state.error!,
+                                onRetry: context.read<CvDataCubit>().load,
+                              ),
+                              _ when data == null => const Center(
+                                key: ValueKey('loading'),
+                                child: CircularProgressIndicator(),
+                              ),
+                              _ => SingleChildScrollView(
+                                key: ValueKey(_tab),
+                                child: _tab == 0
+                                    ? FadeSlideIn(
+                                        scale: 0.98,
+                                        child: CvPreviewCard(data: data),
+                                      )
+                                    : _Analysis(data: data),
+                              ),
+                            },
+                          ),
                         ),
                         Column(
                           spacing: 13,
@@ -213,59 +223,69 @@ class _Analysis extends StatelessWidget {
     return Column(
       spacing: AppSpacing.lgWide,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.bgBrandSecondary,
-            border: Border.all(color: AppColors.strokeSecondary),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              Text(
-                'ПРОФАЙЛЫН ОНОО',
-                style: AppTextStyles.body1Medium.copyWith(
-                  color: AppColors.textBrandStrong,
-                ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('${data.score}', style: AppTextStyles.display2),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: Text('/100', style: AppTextStyles.body1Medium),
+        FadeSlideIn(
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.bgBrandSecondary,
+              border: Border.all(color: AppColors.strokeSecondary),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.md,
+              children: [
+                Text(
+                  'ПРОФАЙЛЫН ОНОО',
+                  style: AppTextStyles.body1Medium.copyWith(
+                    color: AppColors.textBrandStrong,
                   ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: Text(
-                  'Таны CV-ийн ${CvSection.values.length} хэсгээс ${data.completeCount} нь бүрэн байна.',
-                  style: AppTextStyles.caption1Medium,
                 ),
-              ),
-            ],
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    CountUp(
+                      value: data.score,
+                      style: AppTextStyles.display2.copyWith(
+                        color: AppColors.textBrandHover,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Text('/100', style: AppTextStyles.body1Medium),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    'Таны CV-ийн ${CvSection.values.length} хэсгээс ${data.completeCount} нь бүрэн байна.',
+                    style: AppTextStyles.caption1Medium,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        for (final section in CvSection.values)
-          CvTipCard(
-            icon: data.isComplete(section)
-                ? AppAssets.checkBrandLg
-                : AppAssets.plusWarning,
-            iconBackground: data.isComplete(section)
-                ? AppColors.bgBrandSecondary
-                : AppColors.bgWarningPrimary,
-            title: data.isComplete(section)
-                ? section.label
-                : _tips[section]!.$1,
-            caption: data.isComplete(section)
-                ? 'Бөглөгдсөн.'
-                : _tips[section]!.$2,
-            captionStyle: AppTextStyles.caption2,
+        for (final (i, section) in CvSection.values.indexed)
+          FadeSlideIn.staggered(
+            index: i + 1,
+            child: CvTipCard(
+              icon: data.isComplete(section)
+                  ? AppAssets.checkBrandLg
+                  : AppAssets.plusWarning,
+              iconBackground: data.isComplete(section)
+                  ? AppColors.bgBrandSecondary
+                  : AppColors.bgWarningPrimary,
+              title: data.isComplete(section)
+                  ? section.label
+                  : _tips[section]!.$1,
+              caption: data.isComplete(section)
+                  ? 'Бөглөгдсөн.'
+                  : _tips[section]!.$2,
+              captionStyle: AppTextStyles.caption2,
+            ),
           ),
       ],
     );
@@ -273,7 +293,7 @@ class _Analysis extends StatelessWidget {
 }
 
 class _Retry extends StatelessWidget {
-  const _Retry({required this.message, required this.onRetry});
+  const _Retry({super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

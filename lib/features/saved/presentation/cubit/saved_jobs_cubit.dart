@@ -11,7 +11,10 @@ class SavedJobsCubit extends Cubit<SubmitState<List<Job>>> {
 
   final JobsRepository _repository;
 
+  /// (Re)loads the list, keeping what is shown meanwhile. A call while one is
+  /// already running is dropped (a pull to refresh as the tab comes back).
   Future<void> load() async {
+    if (state.isLoading) return;
     emit(SubmitState(status: SubmitStatus.loading, data: state.data));
     try {
       final jobs = <Job>[];
@@ -21,8 +24,10 @@ class SavedJobsCubit extends Cubit<SubmitState<List<Job>>> {
         jobs.addAll(p.items);
         if (!p.hasMore) break;
       }
+      if (isClosed) return;
       emit(SubmitState(status: SubmitStatus.success, data: jobs));
     } catch (e) {
+      if (isClosed) return;
       emit(
         SubmitState(
           status: SubmitStatus.failure,
@@ -33,9 +38,11 @@ class SavedJobsCubit extends Cubit<SubmitState<List<Job>>> {
     }
   }
 
-  /// Takes it off the list at once; puts it back if the request fails.
+  /// Takes it off the list at once; puts it back where it was if the request
+  /// fails, with the error for the page to show.
   Future<void> unsave(Job job) async {
-    final before = state.data ?? const [];
+    final before = state.data ?? const <Job>[];
+    final index = before.indexWhere((j) => j.id == job.id);
     emit(
       SubmitState(
         status: SubmitStatus.success,
@@ -47,8 +54,19 @@ class SavedJobsCubit extends Cubit<SubmitState<List<Job>>> {
     );
     try {
       await _repository.setSaved(job.id, false);
-    } catch (_) {
-      emit(SubmitState(status: SubmitStatus.success, data: before));
+    } catch (e) {
+      if (isClosed) return;
+      final now = [...?state.data];
+      if (index >= 0 && !now.any((j) => j.id == job.id)) {
+        now.insert(index.clamp(0, now.length), job);
+      }
+      emit(
+        SubmitState(
+          status: SubmitStatus.failure,
+          data: now,
+          error: ApiException.from(e).message,
+        ),
+      );
     }
   }
 }

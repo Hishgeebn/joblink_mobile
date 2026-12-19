@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_top_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -102,15 +103,22 @@ class _CvChatViewState extends State<_CvChatView> {
                             controller: _scroll,
                             padding: const EdgeInsets.all(10),
                             children: [
-                              for (final message in state.messages)
+                              for (final (i, message) in state.messages.indexed)
                                 Padding(
+                                  key: ValueKey(i),
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: ChatBubble(
                                     message: message,
                                     userName: name,
                                   ),
                                 ),
-                              ?_answerFor(state, cubit),
+                              if (_answerFor(state, cubit) case final answer?)
+                                // Rises in just after its question bubble.
+                                FadeSlideIn(
+                                  key: ValueKey(state.step),
+                                  delay: const Duration(milliseconds: 220),
+                                  child: answer,
+                                ),
                             ],
                           ),
                         ),
@@ -146,7 +154,11 @@ class _CvChatViewState extends State<_CvChatView> {
           onSubmit: (phone, location) =>
               cubit.answerContact(phone: phone, location: location),
         ),
-        CvStep.career => CareerAnswer(onChosen: cubit.answerCareer),
+        CvStep.career => CareerAnswer(
+          loading: state.saving,
+          onSubmit: (direction, level) =>
+              cubit.answerCareer(direction, level: level),
+        ),
         CvStep.hasExperience => YesNoAnswer(
           onAnswer: cubit.answerHasExperience,
         ),
@@ -157,6 +169,10 @@ class _CvChatViewState extends State<_CvChatView> {
         CvStep.education => EducationAnswer(
           loading: state.saving,
           onSubmit: cubit.answerEducation,
+        ),
+        CvStep.skills => SkillsAnswer(
+          loading: state.saving,
+          onSubmit: (skills) => cubit.answerSkills(skills.join(', ')),
         ),
         _ => null,
       };

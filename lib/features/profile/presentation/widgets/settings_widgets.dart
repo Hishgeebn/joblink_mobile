@@ -5,6 +5,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
+
+/// Wraps each of [children] in a staggered [FadeSlideIn], so a screen's
+/// blocks rise in one after another.
+List<Widget> staggered(
+  List<Widget> children, {
+  Duration base = Duration.zero,
+}) => [
+  for (final (i, child) in children.indexed)
+    FadeSlideIn.staggered(index: i, base: base, child: child),
+];
 
 /// A white card of rows ("contact"), optionally titled.
 class SettingsCard extends StatelessWidget {
@@ -57,22 +68,26 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        spacing: AppSpacing.sm,
-        children: [
-          appSvg(icon, width: 24, height: 24),
-          Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.caption2Medium.copyWith(
-                color: danger ? AppColors.errorSoft : AppColors.textPrimary,
+    return Pressable(
+      scale: 0.98,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            appSvg(icon, width: 24, height: 24),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.caption2Medium.copyWith(
+                  color: danger ? AppColors.errorSoft : AppColors.textPrimary,
+                ),
               ),
             ),
-          ),
-          appSvg(AppAssets.chevronRight, width: 24, height: 24),
-        ],
+            appSvg(AppAssets.chevronRight, width: 24, height: 24),
+          ],
+        ),
       ),
     );
   }
@@ -152,15 +167,19 @@ class ScreenHeading extends StatelessWidget {
     return Column(
       spacing: AppSpacing.md,
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: danger
-                ? AppColors.bgErrorPrimary
-                : AppColors.bgBrandSecondary,
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
+        FadeSlideIn(
+          scale: 0.8,
+          offset: Offset.zero,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              color: danger
+                  ? AppColors.bgErrorPrimary
+                  : AppColors.bgBrandSecondary,
+              borderRadius: BorderRadius.circular(AppRadius.xxl),
+            ),
+            child: appSvg(icon, width: 32, height: 32),
           ),
-          child: appSvg(icon, width: 32, height: 32),
         ),
         Text(title, style: AppTextStyles.h6, textAlign: TextAlign.center),
         Text(
@@ -171,24 +190,4 @@ class ScreenHeading extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A circle radio drawn like the design's ("Ratio Components").
-class RadioDot extends StatelessWidget {
-  const RadioDot({super.key, required this.selected});
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) => selected
-      ? appSvg(AppAssets.radioChecked, width: 20, height: 20)
-      : Container(
-          width: 20,
-          height: 20,
-          decoration: BoxDecoration(
-            color: AppColors.bgPrimary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.borderPrimary, width: 1.5),
-          ),
-        );
 }

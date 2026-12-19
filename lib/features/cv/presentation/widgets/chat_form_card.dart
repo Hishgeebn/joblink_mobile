@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../shared/motion/motion.dart';
 
 /// White card holding a few fields and a "Үргэлжлүүлэх →" button, shown under
 /// a chat question.
@@ -52,55 +53,95 @@ class _ChatFormCardState extends State<ChatFormCard> {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: field,
               ),
-            Material(
-              color: AppColors.btnPrimary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: widget.loading
-                    ? null
-                    : () {
-                        if (_formKey.currentState!.validate()) {
-                          widget.onSubmit();
-                        }
-                      },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Text(
-                        'Үргэлжлүүлэх',
-                        style: AppTextStyles.caption1.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                      widget.loading
-                          ? const SizedBox.square(
-                              dimension: 24,
-                              child: Padding(
-                                padding: EdgeInsets.all(4),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            )
-                          : appSvg(
-                              AppAssets.arrowRightWhite,
-                              width: 24,
-                              height: 24,
-                            ),
-                    ],
-                  ),
-                ),
-              ),
+            ChatContinueButton(
+              loading: widget.loading,
+              onPressed: () {
+                if (_formKey.currentState!.validate()) widget.onSubmit();
+              },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Үргэлжлүүлэх →" in brand fill: small inside a form card, [large] under
+/// the career and skill cards.
+class ChatContinueButton extends StatelessWidget {
+  const ChatContinueButton({
+    super.key,
+    required this.onPressed,
+    this.loading = false,
+    this.large = false,
+  });
+
+  /// Null disables it.
+  final VoidCallback? onPressed;
+  final bool loading;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    return AnimatedOpacity(
+      opacity: onPressed == null ? 0.5 : 1,
+      duration: Motion.fast,
+      child: Pressable(
+        enabled: enabled,
+        child: Material(
+          color: AppColors.btnPrimary,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: enabled ? onPressed : null,
+            child: Padding(
+              padding: large
+                  ? const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    )
+                  : const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: AppSpacing.xs,
+                children: [
+                  Text(
+                    'Үргэлжлүүлэх',
+                    style:
+                        (large ? AppTextStyles.body1 : AppTextStyles.caption1)
+                            .copyWith(color: Colors.white),
+                  ),
+                  SizedBox.square(
+                    dimension: 24,
+                    child: FadeSwitcher(
+                      alignment: Alignment.center,
+                      child: loading
+                          ? const Padding(
+                              key: ValueKey('loading'),
+                              padding: EdgeInsets.all(4),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : KeyedSubtree(
+                              key: const ValueKey('arrow'),
+                              child: appSvg(
+                                AppAssets.arrowRightWhite,
+                                width: 24,
+                                height: 24,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

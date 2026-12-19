@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 
 /// Six boxes for a one-time code, backed by one hidden text field so paste
 /// and SMS/email autofill work.
@@ -30,11 +31,17 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.addListener(_focusChanged);
+  }
+
+  // Focus can move while the page is being torn down.
+  void _focusChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _focus.removeListener(_focusChanged);
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -102,23 +109,30 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 52,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.bgPrimary,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(
-          color: active ? AppColors.actionPrimary : AppColors.bgPrimary,
+    // Each typed digit pops into its box; the focus ring glides along.
+    return PopOnChange(
+      trigger: digit,
+      scale: 1.08,
+      child: AnimatedContainer(
+        duration: Motion.reduced(context) ? Duration.zero : Motion.fast,
+        curve: Motion.enter,
+        width: 44,
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.bgPrimary,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(
+            color: active ? AppColors.actionPrimary : AppColors.bgPrimary,
+          ),
         ),
+        child: digit == null
+            ? Text(
+                '-',
+                style: AppTextStyles.body2.copyWith(color: AppColors.textBrand),
+              )
+            : Text(digit!, style: AppTextStyles.h6),
       ),
-      child: digit == null
-          ? Text(
-              '-',
-              style: AppTextStyles.body2.copyWith(color: AppColors.textBrand),
-            )
-          : Text(digit!, style: AppTextStyles.h6),
     );
   }
 }

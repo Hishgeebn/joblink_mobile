@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -17,6 +18,7 @@ import '../../../auth/domain/auth_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
+import '../widgets/settings_widgets.dart';
 import 'profile_page.dart';
 
 /// "Хувийн мэдээлэл": photo, surname, name and location.
@@ -36,11 +38,30 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   final _location = TextEditingController();
   bool _uploading = false;
 
+  /// The location as saved, once loaded; null until then.
+  String? _savedLocation;
+
   @override
   void initState() {
     super.initState();
-    _repo.location().then((v) => _location.text = v, onError: (_) {});
+    for (final c in [_last, _first, _location]) {
+      c.addListener(_onEdit);
+    }
+    _repo.location().then((v) {
+      if (!mounted) return;
+      // Don't wipe what the user already typed while it loaded.
+      if (_location.text.isEmpty) _location.text = v;
+      setState(() => _savedLocation = v);
+    }, onError: (_) {});
   }
+
+  void _onEdit() => setState(() {});
+
+  /// Whether anything differs from what's saved; Save waits for it.
+  bool get _changed =>
+      _last.text.trim() != (_user?.lastName ?? '') ||
+      _first.text.trim() != (_user?.firstName ?? '') ||
+      _location.text.trim() != (_savedLocation ?? '');
 
   @override
   void dispose() {
@@ -94,70 +115,112 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                 child: Form(
                   key: _formKey,
                   child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
-                    children: [
-                      Text('Таны тухай мэдээлэл', style: AppTextStyles.h6),
-                      Text(
-                        'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
-                        style: AppTextStyles.caption2,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    children: staggered([
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: AppSpacing.sm,
                         children: [
-                          ProfileAvatar(photo: photo),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Таны зураг',
-                                  style: AppTextStyles.caption2Bold,
-                                ),
-                                Text(
-                                  'CV-д тань харагдах зураг',
-                                  style: AppTextStyles.caption2,
-                                ),
-                              ],
-                            ),
-                          ),
-                          FilledButton(
-                            onPressed: _uploading ? null : _pickPhoto,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.btnPrimary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                              ),
-                              minimumSize: const Size(0, 28),
-                            ),
-                            child: Text(
-                              _uploading ? '...' : 'Зураг нэмэх',
-                              style: AppTextStyles.caption2Medium.copyWith(
-                                color: Colors.white,
-                              ),
+                          Text('Таны тухай мэдээлэл', style: AppTextStyles.h6),
+                          Text(
+                            'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
+                            style: AppTextStyles.caption1.copyWith(
+                              color: AppColors.textTertiary,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.lgWide,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.bgPrimary,
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
                         ),
                         child: Column(
-                          spacing: AppSpacing.lg,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.lgWide,
                           children: [
+                            Row(
+                              spacing: AppSpacing.sm,
+                              children: [
+                                FadeSwitcher(
+                                  alignment: Alignment.center,
+                                  child: ProfileAvatar(
+                                    key: ValueKey(photo),
+                                    photo: photo,
+                                    radius: AppRadius.xxl,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    spacing: AppSpacing.sm,
+                                    children: [
+                                      Text(
+                                        'Таны тухай мэдээлэл',
+                                        style: AppTextStyles.caption1Bold,
+                                      ),
+                                      Text(
+                                        'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
+                                        style: AppTextStyles.caption2.copyWith(
+                                          color: AppColors.textTertiary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Pressable(
+                                  child: FilledButton(
+                                    onPressed: _uploading ? null : _pickPhoto,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: AppColors.btnPrimary,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                        vertical: AppSpacing.xs,
+                                      ),
+                                      minimumSize: const Size(0, 24),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.sm,
+                                        ),
+                                      ),
+                                    ),
+                                    child: _uploading
+                                        ? const SizedBox.square(
+                                            dimension: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Text(
+                                            'Зураг нэмэх',
+                                            style: AppTextStyles.caption1
+                                                .copyWith(color: Colors.white),
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.borderPrimary,
+                            ),
                             AppTextField(
                               label: 'Овог',
                               hint: 'Овгоо оруулна уу',
                               controller: _last,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
+                              bordered: false,
                             ),
                             AppTextField(
                               label: 'Нэр',
@@ -165,6 +228,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               controller: _first,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
+                              bordered: false,
                               validator: Validators.required(
                                 'Нэрээ оруулна уу.',
                               ),
@@ -175,6 +239,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               controller: _location,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
+                              bordered: false,
                             ),
                           ],
                         ),
@@ -183,18 +248,23 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                       AppButton(
                         label: 'Мэдээлэл Хадгалах',
                         loading: state.isLoading,
-                        onPressed: () {
-                          if (!_formKey.currentState!.validate()) return;
-                          context.read<ProfileActionCubit<AuthUser>>().submit(
-                            () => _repo.savePersonal(
-                              firstName: _first.text.trim(),
-                              lastName: _last.text.trim(),
-                              location: _location.text.trim(),
-                            ),
-                          );
-                        },
+                        onPressed: !_changed
+                            ? null
+                            : () {
+                                if (!_formKey.currentState!.validate()) return;
+                                FocusScope.of(context).unfocus();
+                                context
+                                    .read<ProfileActionCubit<AuthUser>>()
+                                    .submit(
+                                      () => _repo.savePersonal(
+                                        firstName: _first.text.trim(),
+                                        lastName: _last.text.trim(),
+                                        location: _location.text.trim(),
+                                      ),
+                                    );
+                              },
                       ),
-                    ],
+                    ]),
                   ),
                 ),
               ),

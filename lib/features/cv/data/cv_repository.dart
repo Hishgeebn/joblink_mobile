@@ -56,8 +56,13 @@ class CvRepository {
     await _dio.patch<void>('profiles/me/', data: {'location': location});
   }
 
-  Future<void> saveHeadline(String headline) =>
-      _dio.patch<void>('profiles/me/', data: {'headline': headline});
+  /// The career direction (as the headline) and, when picked, the API's
+  /// experience level (entry / intermediate / expert).
+  Future<void> saveCareer(String headline, {String? experienceLevel}) =>
+      _dio.patch<void>(
+        'profiles/me/',
+        data: {'headline': headline, 'experience_level': ?experienceLevel},
+      );
 
   Future<void> addExperience(CvExperience e) => _dio.post<void>(
     'profiles/me/experience/',
@@ -75,7 +80,14 @@ class CvRepository {
     data: {
       'school': e.school,
       'field_of_study': e.fieldOfStudy,
-      if (e.endYear != null) 'end_year': e.endYear,
+      if (e.level.isNotEmpty) ...{
+        'level': e.level,
+        'degree': educationLevels[e.level],
+      },
+      // The API requires a start year; the chat asks only the graduation
+      // year, so it stands in for both (editable later in the profile).
+      'start_year': e.endYear,
+      'end_year': e.endYear,
     },
   );
 

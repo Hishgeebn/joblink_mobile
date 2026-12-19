@@ -21,4 +21,10 @@ class ApplicationRepository {
       count: data['count'] as int,
     );
   }
+
+  /// One of the job seeker's own applications.
+  Future<Application> get(int id) async {
+    final res = await _api.dio.get<Map<String, dynamic>>('applications/$id/');
+    return Application.fromJson(res.data!);
+  }
 }

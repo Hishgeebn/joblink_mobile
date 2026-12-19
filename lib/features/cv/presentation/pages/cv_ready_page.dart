@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/motion/motion.dart';
+
 import '../../../../app/routes.dart';
 import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -47,60 +49,72 @@ class CvReadyPage extends StatelessWidget {
                       spacing: AppSpacing.md,
                       children: [
                         const _SuccessBadge(),
-                        Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                'АМЖИЛТТАЙ',
-                                style: AppTextStyles.caption2Medium.copyWith(
-                                  color: AppColors.textBrand,
+                        FadeSlideIn.staggered(
+                          index: 2,
+                          child: Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(
+                                  'АМЖИЛТТАЙ',
+                                  style: AppTextStyles.caption2Medium.copyWith(
+                                    color: AppColors.textBrand,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                'Таны CV бэлэн боллоо',
-                                style: AppTextStyles.h5.copyWith(
-                                  color: AppColors.textBrandHover,
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(
+                                  'Таны CV бэлэн боллоо',
+                                  style: AppTextStyles.h5.copyWith(
+                                    color: AppColors.textBrandHover,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                'CV-гээ одоо тохирох ажлын байруудад илгээх боломжтой.',
-                                style: AppTextStyles.caption2Medium.copyWith(
-                                  color: AppColors.textSecondary,
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(
+                                  'CV-гээ одоо тохирох ажлын байруудад илгээх боломжтой.',
+                                  style: AppTextStyles.caption2Medium.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                textAlign: TextAlign.center,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        _Stats(score: ready?.data.score, jobs: ready?.jobs),
-                        CvTipCard(
-                          icon: AppAssets.cvDocument,
-                          iconBackground: AppColors.bgBrandSecondary,
-                          background: AppColors.btnPrimary,
-                          title: 'Таарсан ажлууд руу CV илгээх',
-                          titleStyle: AppTextStyles.caption1Bold,
-                          caption: ready == null
-                              ? '...'
-                              : 'Танд тохирох ${ready.jobs} ажлын байр',
-                          captionStyle: AppTextStyles.caption2.copyWith(
-                            color: AppColors.textSecondaryHover,
+                        FadeSlideIn.staggered(
+                          index: 3,
+                          child: _Stats(
+                            score: ready?.data.score,
+                            jobs: ready?.jobs,
                           ),
-                          trailing: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            child: appSvg(
-                              AppAssets.arrowRightDark,
-                              width: 24,
-                              height: 24,
+                        ),
+                        FadeSlideIn.staggered(
+                          index: 4,
+                          child: CvTipCard(
+                            icon: AppAssets.cvDocument,
+                            iconBackground: AppColors.bgBrandSecondary,
+                            background: AppColors.btnPrimary,
+                            title: 'Таарсан ажлууд руу CV илгээх',
+                            titleStyle: AppTextStyles.caption1Bold,
+                            caption: ready == null
+                                ? '...'
+                                : 'Танд тохирох ${ready.jobs} ажлын байр',
+                            captionStyle: AppTextStyles.caption2.copyWith(
+                              color: AppColors.textSecondaryHover,
                             ),
+                            trailing: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: appSvg(
+                                AppAssets.arrowRightDark,
+                                width: 24,
+                                height: 24,
+                              ),
+                            ),
+                            onTap: () => context.push(Routes.recommendedJobs),
                           ),
-                          onTap: () => context.push(Routes.recommendedJobs),
                         ),
                         Center(
                           child: TextButton(
@@ -143,22 +157,27 @@ class _SuccessBadge extends StatelessWidget {
               child: appSvg(AppAssets.starsSmall, width: 12, height: 12),
             ),
           ),
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.btnPrimary,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.strokeSecondary,
-                  offset: Offset(2, 6),
-                  blurRadius: 8,
-                ),
-              ],
+          // The check pops in, then the copy rises under it.
+          FadeSlideIn(
+            offset: Offset.zero,
+            scale: 0.5,
+            child: Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.btnPrimary,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.strokeSecondary,
+                    offset: Offset(2, 6),
+                    blurRadius: 8,
+                  ),
+                ],
+              ),
+              child: appSvg(AppAssets.checkWhite, width: 24, height: 24),
             ),
-            child: appSvg(AppAssets.checkWhite, width: 24, height: 24),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 128),
@@ -181,13 +200,17 @@ class _Stats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget stat(String value, String label) => Expanded(
+    final valueStyle = AppTextStyles.h6.copyWith(color: AppColors.textBrand);
+    Widget stat(num? value, String suffix, String label) => Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: AppTextStyles.h6.copyWith(color: AppColors.textBrand),
-          ),
+          value == null
+              ? Text('–', style: valueStyle)
+              : CountUp(
+                  value: value,
+                  style: valueStyle,
+                  format: (n) => '${n.round()}$suffix',
+                ),
           Text(
             label,
             style: AppTextStyles.caption2.copyWith(
@@ -210,9 +233,9 @@ class _Stats extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            stat(score == null ? '–' : '$score%', 'Профайлын оноо'),
+            stat(score, '%', 'Профайлын оноо'),
             VerticalDivider(width: 1, color: AppColors.borderPrimary),
-            stat(jobs == null ? '–' : '$jobs', 'Тохирох ажил'),
+            stat(jobs, '', 'Тохирох ажил'),
           ],
         ),
       ),

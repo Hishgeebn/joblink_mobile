@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../shared/motion/motion.dart';
 
 /// "Сайн байна уу? / Нэр" with the bell, on white behind the status bar.
 class GreetingBar extends StatelessWidget {
@@ -55,7 +56,7 @@ class GreetingBar extends StatelessWidget {
                 ),
                 Badge(
                   isLabelVisible: unread > 0,
-                  label: Text('$unread'),
+                  label: PopOnChange(trigger: unread, child: Text('$unread')),
                   backgroundColor: AppColors.error,
                   child: Material(
                     color: AppColors.bgBrandSecondary,
@@ -139,20 +140,22 @@ class AssistantCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(
-            width: double.infinity,
-            height: 40,
-            child: Material(
-              color: AppColors.btnPrimary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onPressed,
-                child: Center(
-                  child: Text(
-                    'CV үүсгэх',
-                    style: AppTextStyles.body2Bold.copyWith(
-                      color: Colors.white,
+          Pressable(
+            child: SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: Material(
+                color: AppColors.btnPrimary,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onPressed,
+                  child: Center(
+                    child: Text(
+                      'CV үүсгэх',
+                      style: AppTextStyles.body2Bold.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -166,7 +169,7 @@ class AssistantCard extends StatelessWidget {
 }
 
 /// Label, round icon and a big number (or a note) in a white card
-/// ("Stat Card / Mobile").
+/// ("Stat Card / Mobile"). The number counts up when it arrives or changes.
 class StatTile extends StatelessWidget {
   const StatTile({
     super.key,
@@ -174,6 +177,7 @@ class StatTile extends StatelessWidget {
     required this.icon,
     required this.iconBackground,
     this.value,
+    this.suffix = '',
     this.note,
     this.background,
     required this.onTap,
@@ -182,7 +186,12 @@ class StatTile extends StatelessWidget {
   final String label;
   final String icon;
   final Color iconBackground;
-  final String? value;
+
+  /// Null while loading ("–"); ignored when there is a [note].
+  final num? value;
+
+  /// After the number, e.g. "%".
+  final String suffix;
   final String? note;
 
   /// Defaults to the theme's card colour.
@@ -191,52 +200,60 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background ?? AppColors.bgPrimary,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.lg,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppTextStyles.caption1Bold.copyWith(
-                        color: AppColors.textSecondary,
+    return Pressable(
+      child: Material(
+        color: background ?? AppColors.bgPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.lg,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: AppTextStyles.caption1Bold.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: appSvg(icon, width: 24, height: 24),
                     ),
-                    child: appSvg(icon, width: 24, height: 24),
-                  ),
-                ],
-              ),
-              if (value != null)
-                Text(value!, style: AppTextStyles.h6)
-              else if (note != null)
-                Text(
-                  note!,
-                  style: AppTextStyles.caption2Medium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  ],
                 ),
-            ],
+                if (note != null)
+                  Text(
+                    note!,
+                    style: AppTextStyles.caption2Medium.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  )
+                else if (value == null)
+                  Text('–', style: AppTextStyles.h6)
+                else
+                  CountUp(
+                    value: value!,
+                    style: AppTextStyles.h6,
+                    format: (n) => '${n.round()}$suffix',
+                  ),
+              ],
+            ),
           ),
         ),
       ),

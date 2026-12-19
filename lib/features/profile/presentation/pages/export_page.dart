@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../data/profile_repository.dart';
@@ -50,7 +51,7 @@ class ExportPage extends StatelessWidget {
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.xxxl,
                   ),
-                  children: [
+                  children: staggered([
                     const ScreenHeading(
                       icon: AppAssets.downloadBox,
                       title: 'Өөрийн мэдээллээ татаж авах',
@@ -101,7 +102,7 @@ class ExportPage extends StatelessWidget {
                             children: const [
                               Expanded(
                                 child: _Format(
-                                  icon: Icons.description_outlined,
+                                  icon: AppAssets.fileText,
                                   name: 'PDF',
                                   caption: 'Уншихад тохиромжтой',
                                   selected: true,
@@ -109,7 +110,7 @@ class ExportPage extends StatelessWidget {
                               ),
                               Expanded(
                                 child: _Format(
-                                  icon: Icons.folder_outlined,
+                                  icon: AppAssets.folder,
                                   name: 'DOCX',
                                   caption: 'Удахгүй',
                                 ),
@@ -120,48 +121,51 @@ class ExportPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Material(
-                      color: AppColors.btnPrimary,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: state.isLoading
-                            ? null
-                            : () => _download(context),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: AppSpacing.xs,
-                            children: [
-                              if (state.isLoading)
-                                const SizedBox.square(
-                                  dimension: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
+                    Pressable(
+                      enabled: !state.isLoading,
+                      child: Material(
+                        color: AppColors.btnPrimary,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: state.isLoading
+                              ? null
+                              : () => _download(context),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: AppSpacing.xs,
+                              children: [
+                                if (state.isLoading)
+                                  const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                else
+                                  appSvg(
+                                    AppAssets.downloadWhite,
+                                    width: 24,
+                                    height: 24,
+                                  ),
+                                Text(
+                                  'Мэдээлэл татах',
+                                  style: AppTextStyles.body1Bold.copyWith(
                                     color: Colors.white,
                                   ),
-                                )
-                              else
-                                appSvg(
-                                  AppAssets.downloadWhite,
-                                  width: 24,
-                                  height: 24,
                                 ),
-                              Text(
-                                'Мэдээлэл татах',
-                                style: AppTextStyles.body1Bold.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ]),
                 ),
               ),
             ],
@@ -180,7 +184,7 @@ class _Format extends StatelessWidget {
     this.selected = false,
   });
 
-  final IconData icon;
+  final String icon;
   final String name;
   final String caption;
   final bool selected;
@@ -202,9 +206,9 @@ class _Format extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         child: Column(
-          spacing: AppSpacing.xs,
+          spacing: AppSpacing.sm,
           children: [
-            Icon(icon, size: 24, color: AppColors.strokePrimary),
+            appSvg(icon, width: 24, height: 24),
             Text(name, style: AppTextStyles.body1Bold),
             Text(
               caption,

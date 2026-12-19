@@ -23,10 +23,10 @@ enum CvStep {
     hasExperience => 'Өмнө нь ажиллаж байсан туршлагатай юу?',
     experience => 'Сүүлд ажилласан байгууллага, албан тушаалаа бичнэ үү.',
     education => 'Таны боловсролын мэдээллийг авъя. Ямар сургууль төгссөн бэ?',
-    skills => 'Таны ур чадваруудыг бичнэ үү. Таслалаар тусгаарлаарай.',
+    skills => 'Таны ур чадваруудаас сонгоно уу.',
   };
 
-  /// Answered by typing in the input bar rather than a card.
+  /// Answered by typing in the input bar (skills also have cards to pick).
   bool get typed => this == name || this == skills;
 
   /// The questions whose answers [data] still lacks.

@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../cv/domain/cv_data.dart';
@@ -46,51 +47,72 @@ class CreatedCvsPage extends StatelessWidget {
                   final fileName = file == null
                       ? ''
                       : Uri.decodeComponent(Uri.parse(file).pathSegments.last);
+                  void openFile() => launchUrl(
+                    Uri.parse(file!),
+                    mode: LaunchMode.externalApplication,
+                  );
                   return ListView(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.md,
                     ),
                     children: [
-                      SectionTitle(
-                        'Нийт ${file == null ? 1 : 2} CV',
-                        trailing: GestureDetector(
-                          onTap: () => context.push(Routes.cv),
-                          child: Text(
-                            '+ Шинэ CV үүсгэх',
-                            style: AppTextStyles.caption1.copyWith(
-                              color: AppColors.textBrandHover,
+                      // "CV Title": 14px here, smaller than SectionTitle.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Нийт ${file == null ? 1 : 2} CV',
+                              style: AppTextStyles.body2Bold.copyWith(
+                                color: AppColors.textTertiary,
+                              ),
                             ),
                           ),
-                        ),
+                          GestureDetector(
+                            onTap: () => context.push(Routes.cv),
+                            child: Text(
+                              '+ Шинэ CV үүсгэх',
+                              style: AppTextStyles.caption1.copyWith(
+                                color: AppColors.textBrandHover,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      _CvCard(
-                        title: 'Миний CV',
-                        facts: [
-                          (
-                            'Шинэчилсэн',
-                            data.updatedAt == null
-                                ? '–'
-                                : Fmt.date(data.updatedAt!),
-                          ),
-                          ('Бөглөлт', '${data.score}%'),
-                        ],
-                        complete: data.score == 100,
-                        onView: () => context.push(Routes.cvResult),
+                      FadeSlideIn.staggered(
+                        index: 0,
+                        child: _CvCard(
+                          title: 'Миний CV',
+                          facts: [
+                            (
+                              'Шинэчилсэн',
+                              data.updatedAt == null
+                                  ? '–'
+                                  : Fmt.date(data.updatedAt!),
+                            ),
+                            ('Бөглөлт', '${data.score}%'),
+                          ],
+                          complete: data.score == 100,
+                          onView: () => context.push(Routes.cvResult),
+                        ),
                       ),
                       if (file != null) ...[
                         const SizedBox(height: AppSpacing.md),
-                        _CvCard(
-                          title: fileName,
-                          facts: [
-                            ('Төрөл', 'Оруулсан файл'),
-                            ('Формат', fileName.split('.').last.toUpperCase()),
-                          ],
-                          complete: true,
-                          onView: () => launchUrl(
-                            Uri.parse(file),
-                            mode: LaunchMode.externalApplication,
+                        FadeSlideIn.staggered(
+                          index: 1,
+                          child: _CvCard(
+                            title: fileName,
+                            facts: [
+                              ('Төрөл', 'Оруулсан файл'),
+                              (
+                                'Формат',
+                                fileName.split('.').last.toUpperCase(),
+                              ),
+                            ],
+                            complete: true,
+                            onView: openFile,
+                            onDownload: openFile,
                           ),
                         ),
                       ],
@@ -112,12 +134,16 @@ class _CvCard extends StatelessWidget {
     required this.facts,
     required this.complete,
     required this.onView,
+    this.onDownload,
   });
 
   final String title;
   final List<(String, String)> facts;
   final bool complete;
   final VoidCallback onView;
+
+  /// The download icon in the corner; only files have one.
+  final VoidCallback? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +182,17 @@ class _CvCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onDownload != null)
+                IconButton(
+                  onPressed: onDownload,
+                  tooltip: 'Татах',
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
+                  ),
+                  icon: appSvg(AppAssets.moreActions, width: 24, height: 24),
+                ),
             ],
           ),
           ClipRRect(

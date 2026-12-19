@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../shared/motion/motion.dart';
 
 /// "Нууц үгийн шаардлага" box; each rule ticks once [password] meets it.
 class PasswordRequirements extends StatelessWidget {
@@ -53,17 +54,38 @@ class _Rule extends StatelessWidget {
     return Row(
       spacing: AppSpacing.lg,
       children: [
-        met
-            ? Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  color: AppColors.success,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check, size: 14, color: Colors.white),
-              )
-            : appSvg(AppAssets.radioUnchecked, width: 20, height: 20),
+        // The tick pops in as soon as the rule is met.
+        PopOnChange(
+          trigger: met,
+          child: AnimatedSwitcher(
+            duration: Motion.reduced(context) ? Duration.zero : Motion.fast,
+            transitionBuilder: (child, animation) =>
+                ScaleTransition(scale: animation, child: child),
+            child: met
+                ? Container(
+                    key: const ValueKey(true),
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: AppColors.success,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  )
+                : SizedBox(
+                    key: const ValueKey(false),
+                    child: appSvg(
+                      AppAssets.radioUnchecked,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+          ),
+        ),
         Text(label, style: AppTextStyles.caption1),
       ],
     );

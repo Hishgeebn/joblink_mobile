@@ -126,7 +126,11 @@ void main() {
     await tester.tap(find.text('Баталгаажуулах'));
     await tester.pumpAndSettle();
     verify(() => jobs.apply(5)).called(1);
-    expect(find.text('CV амжилттай илгээгдлээ!'), findsOneWidget);
+    expect(find.text('Хүсэлт амжилттай илгээгдлээ!'), findsOneWidget);
+    expect(
+      find.text('Таны CV Mobicom LLC-д амжилттай хүргэгдлээ.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Дуусгах'));
     await tester.pumpAndSettle();
     expect(find.text('CV илгээсэн'), findsOneWidget);

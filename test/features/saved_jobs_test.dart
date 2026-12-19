@@ -117,4 +117,78 @@ void main() {
     expect(find.text('Frontend хөгжүүлэгч'), findsNothing);
     expect(find.text('Бүгд 1'), findsOneWidget);
   });
+
+  testWidgets('a failed unsave puts the job back and says why', (tester) async {
+    final jobs = await _signIn(tester);
+    when(() => jobs.setSaved(1, false)).thenThrow(Exception('offline'));
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(Routes.saved);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Хадгалсанаас хасах').first);
+    await tester.pumpAndSettle();
+    verify(() => jobs.setSaved(1, false)).called(1);
+    expect(find.text('Frontend хөгжүүлэгч'), findsOneWidget);
+    expect(find.text('Бүгд 2'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('coming back to the tab picks up jobs saved elsewhere', (
+    tester,
+  ) async {
+    final jobs = await _signIn(tester);
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    router.go(Routes.saved);
+    await tester.pumpAndSettle();
+    expect(find.text('Бүгд 2'), findsOneWidget);
+
+    router.go(Routes.home);
+    await tester.pumpAndSettle();
+    when(() => jobs.saved(page: 1)).thenAnswer(
+      (_) async =>
+          (items: [..._jobs, _job(3, 'Дизайнер')], count: 3, hasMore: false),
+    );
+    router.go(Routes.saved);
+    await tester.pumpAndSettle();
+    expect(find.text('Бүгд 3'), findsOneWidget);
+    expect(find.text('Дизайнер'), findsOneWidget);
+  });
+}
+
+const _co = Company(id: 1, name: 'Мобиком');
+
+Job _job(int id, String title, {DateTime? publishedAt, DateTime? deadline}) =>
+    Job(
+      id: id,
+      title: title,
+      company: _co,
+      isSaved: true,
+      publishedAt: publishedAt,
+      deadline: deadline,
+    );
+
+final _jobs = [
+  _job(1, 'Frontend хөгжүүлэгч', publishedAt: DateTime.now()),
+  _job(2, 'Нягтлан', deadline: DateTime.now().add(const Duration(days: 2))),
+];
+
+/// A signed-in seeker with [_jobs] saved.
+Future<MockJobs> _signIn(WidgetTester tester) async {
+  final auth = await setUpApp();
+  when(() => auth.hasSession).thenReturn(true);
+  when(auth.me).thenAnswer(
+    (_) async => const AuthUser(id: 1, email: 'a@b.mn', role: 'seeker'),
+  );
+  final jobs = MockJobs();
+  getIt
+    ..unregister<JobsRepository>()
+    ..registerSingleton<JobsRepository>(jobs);
+  when(() => jobs.saved(page: 1))
+      .thenAnswer((_) async => (items: _jobs, count: 2, hasMore: false));
+  await pumpApp(tester);
+  tester.view.physicalSize = const Size(390, 1400) * 3;
+  getIt<AuthCubit>().signedIn(
+    const AuthUser(id: 1, email: 'a@b.mn', role: 'seeker'),
+  );
+  await tester.pumpAndSettle();
+  return jobs;
 }

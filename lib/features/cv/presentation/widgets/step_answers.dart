@@ -10,6 +10,8 @@ import '../../domain/cv_data.dart';
 import 'career_sheet.dart';
 import 'chat_form_card.dart';
 import 'choice_card.dart';
+import '../../../../shared/motion/motion.dart';
+import '../../../../shared/widgets/radio_dot.dart';
 
 /// Phone, email (read-only: it is the login) and location.
 class ContactAnswer extends StatefulWidget {
@@ -36,7 +38,9 @@ class _ContactAnswerState extends State<ContactAnswer> {
   @override
   void didUpdateWidget(ContactAnswer old) {
     super.didUpdateWidget(old);
-    // The profile can arrive after the card is shown.
+    // The profile can arrive after the card is shown. Only then, so a field
+    // the user cleared isn't refilled on the next rebuild.
+    if (old.data == widget.data) return;
     if (_phone.text.isEmpty) _phone.text = widget.data.phone;
     if (_email.text.isEmpty) _email.text = widget.data.email;
     if (_location.text.isEmpty) _location.text = widget.data.location;
@@ -77,12 +81,23 @@ class _ContactAnswerState extends State<ContactAnswer> {
   }
 }
 
-/// "Ажлын чиглэл": six cards; "Бусад" opens the full list.
-class CareerAnswer extends StatelessWidget {
-  const CareerAnswer({super.key, required this.onChosen});
+/// "Ажлын чиглэл": six cards ("Бусад" opens the full list), then
+/// "Таны карьерын түвшин" and "Үргэлжлүүлэх".
+class CareerAnswer extends StatefulWidget {
+  const CareerAnswer({
+    super.key,
+    required this.loading,
+    required this.onSubmit,
+  });
 
-  final ValueChanged<String> onChosen;
+  final bool loading;
+  final void Function(String direction, String? level) onSubmit;
 
+  @override
+  State<CareerAnswer> createState() => _CareerAnswerState();
+}
+
+class _CareerAnswerState extends State<CareerAnswer> {
   static const _cards = [
     (AppAssets.jobManagement, 'Удирдлага'),
     (AppAssets.jobSales, 'Борлуулалт'),
@@ -91,11 +106,24 @@ class CareerAnswer extends StatelessWidget {
     (AppAssets.jobEngineer, 'Инженер'),
   ];
 
+  String? _direction;
+
+  /// A field picked from the "Бусад" sheet; shown on that card.
+  String? _other;
+  String? _level;
+
+  Future<void> _pickOther() async {
+    final field = await showCareerSheet(context, selected: _other);
+    if (field == null || !mounted) return;
+    setState(() => _direction = _other = field);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final direction = _direction;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.sm,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,17 +144,165 @@ class CareerAnswer extends StatelessWidget {
               ChoiceCard(
                 icon: icon,
                 label: label,
-                onTap: () => onChosen(label),
+                selected: direction == label,
+                onTap: () => setState(() => _direction = label),
               ),
             ChoiceCard(
               icon: AppAssets.jobOther,
-              label: 'Бусад',
-              onTap: () async {
-                final field = await showCareerSheet(context);
-                if (field != null) onChosen(field);
-              },
+              label: _other ?? 'Бусад',
+              selected: direction != null && direction == _other,
+              onTap: _pickOther,
             ),
           ],
+        ),
+        FadeSlideIn(
+          delay: Motion.staggerDelay(3),
+          child: _LevelCard(
+            selected: _level,
+            onChanged: (level) => setState(() => _level = level),
+          ),
+        ),
+        ChatContinueButton(
+          large: true,
+          loading: widget.loading,
+          onPressed: direction == null
+              ? null
+              : () => widget.onSubmit(direction, _level),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Таны карьерын түвшин": one of [careerLevels], as radio rows.
+class _LevelCard extends StatelessWidget {
+  const _LevelCard({required this.selected, required this.onChanged});
+
+  final String? selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.bgPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 21,
+        children: [
+          Text('Таны карьерын түвшин', style: AppTextStyles.body2Bold),
+          for (final (label, _) in careerLevels)
+            Pressable(
+              child: Material(
+                color: AppColors.bgPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  side: BorderSide(
+                    color: selected == label
+                        ? AppColors.strokePrimary
+                        : AppColors.borderPrimary,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onChanged(label),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      spacing: AppSpacing.md,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: AppTextStyles.caption1Medium.copyWith(
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                        ),
+                        PopOnChange(
+                          trigger: selected == label,
+                          child: RadioDot(selected: selected == label),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Таны ур чадваруудаас сонгоно уу.": skill cards to pick several of, then
+/// "Үргэлжлүүлэх". Others can still be typed in the input bar.
+class SkillsAnswer extends StatefulWidget {
+  const SkillsAnswer({
+    super.key,
+    required this.loading,
+    required this.onSubmit,
+  });
+
+  final bool loading;
+  final ValueChanged<List<String>> onSubmit;
+
+  static const skills = [
+    'Манлайлал',
+    'Багаар ажиллах',
+    'Харилцаа',
+    'Excel',
+    'PowerPoint',
+    'Төлөвлөлт',
+    'Асуудал шийдвэрлэх',
+    'Цагийн менежмент',
+  ];
+
+  @override
+  State<SkillsAnswer> createState() => _SkillsAnswerState();
+}
+
+class _SkillsAnswerState extends State<SkillsAnswer> {
+  final _picked = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        ChoiceGrid(
+          children: [
+            for (final skill in SkillsAnswer.skills)
+              ChoiceCard(
+                label: skill,
+                selected: _picked.contains(skill),
+                onTap: () => setState(
+                  () => _picked.contains(skill)
+                      ? _picked.remove(skill)
+                      : _picked.add(skill),
+                ),
+              ),
+          ],
+        ),
+        ChatContinueButton(
+          large: true,
+          loading: widget.loading,
+          onPressed: _picked.isEmpty
+              ? null
+              : () => widget.onSubmit([
+                  for (final s in SkillsAnswer.skills)
+                    if (_picked.contains(s)) s,
+                ]),
         ),
       ],
     );
@@ -209,6 +385,7 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
         initialDate: _start ?? now,
         helpText: 'Ажиллаж эхэлсэн огноо',
       );
+      if (!mounted) return;
       if (start != null) setState(() => _start = start);
     } else {
       final range = await showDateRangePicker(
@@ -217,6 +394,7 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
         lastDate: now,
         helpText: 'Ажилласан хугацаа',
       );
+      if (!mounted) return;
       if (range != null) {
         setState(() {
           _start = range.start;
@@ -302,14 +480,24 @@ class EducationAnswer extends StatefulWidget {
 class _EducationAnswerState extends State<EducationAnswer> {
   final _school = TextEditingController();
   final _field = TextEditingController();
+  final _levelText = TextEditingController();
   final _year = TextEditingController();
+  String _level = '';
 
   @override
   void dispose() {
     _school.dispose();
     _field.dispose();
+    _levelText.dispose();
     _year.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickLevel() async {
+    final level = await showEducationLevelSheet(context, selected: _level);
+    if (level == null || !mounted) return;
+    _level = level;
+    _levelText.text = educationLevels[level]!;
   }
 
   @override
@@ -320,6 +508,7 @@ class _EducationAnswerState extends State<EducationAnswer> {
         CvEducation(
           school: _school.text.trim(),
           fieldOfStudy: _field.text.trim(),
+          level: _level,
           endYear: int.tryParse(_year.text.trim()),
         ),
       ),
@@ -332,13 +521,21 @@ class _EducationAnswerState extends State<EducationAnswer> {
         ),
         ChatField(label: 'Мэргэжил', hint: 'Мэргэжил', controller: _field),
         ChatField(
+          label: 'Боловсролын зэрэг',
+          hint: 'Сонгох',
+          controller: _levelText,
+          readOnly: true,
+          onTap: _pickLevel,
+        ),
+        ChatField(
           label: 'Төгссөн он',
           hint: '2024',
           controller: _year,
           keyboardType: TextInputType.number,
+          // The API needs a year to date the entry by.
           validator: (v) {
             final text = v?.trim() ?? '';
-            if (text.isEmpty) return null;
+            if (text.isEmpty) return 'Төгссөн оноо оруулна уу.';
             final year = int.tryParse(text);
             return year == null || year < 1950 || year > DateTime.now().year + 6
                 ? 'Он буруу байна.'

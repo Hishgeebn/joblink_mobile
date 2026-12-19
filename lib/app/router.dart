@@ -15,6 +15,7 @@ import '../features/cv/presentation/pages/cv_ready_page.dart';
 import '../features/cv/presentation/pages/cv_result_page.dart';
 import '../features/cv/presentation/pages/cv_start_page.dart';
 import '../features/cv/presentation/pages/cv_upload_page.dart';
+import '../features/applications/presentation/pages/application_detail_page.dart';
 import '../features/applications/presentation/pages/applications_page.dart';
 import '../features/home/presentation/pages/created_cvs_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
@@ -123,6 +124,11 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.applications,
         builder: (_, _) => const ApplicationsPage(),
+      ),
+      GoRoute(
+        path: '/applications/:id',
+        builder: (_, state) =>
+            ApplicationDetailPage(id: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
         path: '/job/:id',

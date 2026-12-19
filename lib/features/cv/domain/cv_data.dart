@@ -43,22 +43,46 @@ class CvEducation extends Equatable {
   const CvEducation({
     required this.school,
     this.fieldOfStudy = '',
+    this.level = '',
     this.endYear,
   });
 
   factory CvEducation.fromJson(Map<String, dynamic> json) => CvEducation(
     school: json['school'] as String,
     fieldOfStudy: json['field_of_study'] as String? ?? '',
+    level: json['level'] as String? ?? '',
     endYear: json['end_year'] as int?,
   );
 
   final String school;
   final String fieldOfStudy;
+
+  /// A key of [educationLevels], or empty.
+  final String level;
   final int? endYear;
 
   @override
-  List<Object?> get props => [school, fieldOfStudy, endYear];
+  List<Object?> get props => [school, fieldOfStudy, level, endYear];
 }
+
+/// "Боловсролын зэрэг": the API's education levels and their labels.
+const educationLevels = {
+  'secondary': 'Бүрэн дунд',
+  'vocational': 'Мэргэжлийн',
+  'bachelor': 'Бакалавр',
+  'master': 'Магистр',
+  'doctorate': 'Доктор',
+};
+
+/// "Таны карьерын түвшин": the design's five levels, each with the API's
+/// coarser experience level (entry / intermediate / expert).
+const careerLevels = [
+  ('Анхан шат', 'entry'),
+  ('Мэргэжилтэн', 'intermediate'),
+  ('Ахлах мэргэжилтэн', 'expert'),
+  ('Менежер', 'expert'),
+  ('Захирал / Удирдах түвшин', 'expert'),
+];
 
 /// The parts of a CV the app checks for completeness.
 enum CvSection {
@@ -114,6 +138,30 @@ class CvData extends Equatable {
     ].where((s) => s.isNotEmpty).map((s) => s[0]);
     return letters.join().toUpperCase();
   }
+
+  /// A copy with the answers the chat has saved since loading.
+  CvData copyWith({
+    String? firstName,
+    String? lastName,
+    String? phone,
+    String? location,
+    String? headline,
+    List<String>? skills,
+  }) => CvData(
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    email: email,
+    phone: phone ?? this.phone,
+    location: location ?? this.location,
+    headline: headline ?? this.headline,
+    bio: bio,
+    experience: experience,
+    education: education,
+    skills: skills ?? this.skills,
+    achievementCount: achievementCount,
+    resumeUrl: resumeUrl,
+    updatedAt: updatedAt,
+  );
 
   bool isComplete(CvSection section) => switch (section) {
     CvSection.personal =>

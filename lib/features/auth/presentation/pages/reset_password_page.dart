@@ -8,6 +8,7 @@ import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/feedback_card.dart';
 import '../../../../shared/widgets/snackbars.dart';
@@ -53,10 +54,12 @@ class ResetPasswordPage extends StatelessWidget {
                         if (context.mounted) context.go(Routes.signIn);
                       }
                     },
-                    builder: (context, state) => ChangePasswordCard(
-                      loading: state.isLoading,
-                      onSubmit: (_, password) =>
-                          context.read<ResetPasswordCubit>().submit(password),
+                    builder: (context, state) => FadeSlideIn(
+                      child: ChangePasswordCard(
+                        loading: state.isLoading,
+                        onSubmit: (_, password) =>
+                            context.read<ResetPasswordCubit>().submit(password),
+                      ),
                     ),
                   ),
                 ),

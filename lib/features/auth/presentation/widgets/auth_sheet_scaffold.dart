@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../shared/motion/motion.dart';
 
 /// Sign in / sign up layout: the orb on a light brand background above a
 /// white rounded sheet holding the form.
@@ -39,44 +40,65 @@ class AuthSheetScaffold extends StatelessWidget {
                     const Expanded(
                       child: SafeArea(
                         bottom: false,
-                        child: Center(child: _Orb()),
+                        child: Center(
+                          child: FadeSlideIn(
+                            duration: Duration(milliseconds: 520),
+                            offset: Offset.zero,
+                            scale: 0.8,
+                            child: _Orb(),
+                          ),
+                        ),
                       ),
                     ),
                     // A 1px top border that thins out along the corners: a grey
                     // rounded box behind the white one, shifted down by 1px.
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.fgDisabled,
-                        borderRadius: BorderRadius.vertical(top: _sheetRadius),
-                      ),
-                      child: Container(
-                        margin: const EdgeInsets.only(top: 1),
-                        padding: EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.sm,
-                          AppSpacing.lg,
-                          AppSpacing.sm + bottomInset,
-                        ),
+                    FadeSlideIn(
+                      offset: const Offset(0, 48),
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: AppColors.bgPrimary,
+                          color: AppColors.fgDisabled,
                           borderRadius: BorderRadius.vertical(
                             top: _sheetRadius,
                           ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppSpacing.md,
-                          children: [
-                            Center(
-                              child: appSvg(
-                                AppAssets.sheetHandle,
-                                width: 24,
-                                height: 8,
-                              ),
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 1),
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.sm,
+                            AppSpacing.lg,
+                            AppSpacing.sm + bottomInset,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.bgPrimary,
+                            borderRadius: BorderRadius.vertical(
+                              top: _sheetRadius,
                             ),
-                            Center(child: Text(title, style: AppTextStyles.h6)),
-                            ...children,
-                          ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpacing.md,
+                            children: [
+                              Center(
+                                child: appSvg(
+                                  AppAssets.sheetHandle,
+                                  width: 24,
+                                  height: 8,
+                                ),
+                              ),
+                              Center(
+                                child: Text(title, style: AppTextStyles.h6),
+                              ),
+                              // The form's rows follow the sheet up one by one.
+                              for (var i = 0; i < children.length; i++)
+                                FadeSlideIn.staggered(
+                                  index: i,
+                                  base: Motion.stagger * 2,
+                                  offset: const Offset(0, 12),
+                                  child: children[i],
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

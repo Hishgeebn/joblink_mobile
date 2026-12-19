@@ -11,15 +11,17 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/feedback_card.dart';
+import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../../cv/domain/cv_data.dart';
 import '../../../cv/presentation/cubit/cv_cubits.dart';
-import '../../../profile/presentation/widgets/settings_widgets.dart';
 import '../../data/jobs_repository.dart';
 import '../../domain/job.dart';
+import '../../../../shared/widgets/radio_dot.dart';
 
 class _ApplyCubit extends SubmitCubit<void> {
   Future<void> apply(int jobId) =>
@@ -39,6 +41,8 @@ class ApplyPage extends StatefulWidget {
 class _ApplyPageState extends State<ApplyPage> {
   bool _confirming = false;
 
+  void _back() => setState(() => _confirming = false);
+
   @override
   Widget build(BuildContext context) {
     final job = widget.job;
@@ -55,117 +59,154 @@ class _ApplyPageState extends State<ApplyPage> {
           if (state.status == SubmitStatus.success) {
             await showFeedbackDialog(
               context,
-              title: 'CV амжилттай илгээгдлээ!',
-              caption: 'Хүсэлтийн явцаа "CV явц хянах" хэсгээс харна уу.',
+              title: 'Хүсэлт амжилттай илгээгдлээ!',
+              caption: 'Таны CV ${job.company.name}-д амжилттай хүргэгдлээ.',
               buttonLabel: 'Дуусгах',
             );
             if (context.mounted) context.pop(true);
           }
         },
-        child: Scaffold(
-          body: Column(
-            children: [
-              AppBackBar(
-                title: _confirming ? 'Хүсэлтээ баталгаажуулах' : 'CV сонгох',
-                onBack: _confirming
-                    ? () => setState(() => _confirming = false)
-                    : null,
-              ),
-              Expanded(
-                child: BlocBuilder<CvDataCubit, SubmitState<CvData>>(
-                  builder: (context, cv) => ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+        // The system back steps out of the confirmation first, like the
+        // bar's arrow does.
+        child: PopScope(
+          canPop: !_confirming,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: Scaffold(
+            body: Column(
+              children: [
+                AppBackBar(
+                  title: _confirming ? 'Хүсэлтээ баталгаажуулах' : 'CV сонгох',
+                  onBack: _confirming ? _back : null,
+                ),
+                Expanded(
+                  child: BlocBuilder<CvDataCubit, SubmitState<CvData>>(
+                    builder: (context, cv) => FadeSwitcher(
+                      child: KeyedSubtree(
+                        key: ValueKey(_confirming),
+                        child: _step(context, job, cv),
+                      ),
                     ),
-                    children: [
-                      Text(
-                        _confirming ? job.title : 'Ямар CV илгээх вэ?',
-                        style: AppTextStyles.body2Bold,
-                      ),
-                      Text(
-                        _confirming
-                            ? job.company.name
-                            : '${job.company.name} · ${job.title}',
-                        style: AppTextStyles.caption2,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: AppColors.bgPrimary,
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppSpacing.md,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    _confirming ? 'ИЛГЭЭХ CV' : 'Миний CV-ууд',
-                                    style: AppTextStyles.body2Bold,
-                                  ),
-                                ),
-                                if (!_confirming)
-                                  GestureDetector(
-                                    onTap: () => context.push(Routes.cv),
-                                    child: Text(
-                                      '+ Шинэ CV үүсгэх',
-                                      style: AppTextStyles.caption2Bold
-                                          .copyWith(color: AppColors.textBrand),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            if (cv.data == null)
-                              const Padding(
-                                padding: EdgeInsets.all(AppSpacing.lg),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              )
-                            else
-                              _CvOption(data: cv.data!),
-                            if (_confirming)
-                              Text(
-                                'Таны CV болон хүсэлт ажил олгогчид илгээгдэнэ. Илгээсний дараа хүсэлтийн явцыг хянах боломжтой.',
-                                style: AppTextStyles.caption2,
-                                textAlign: TextAlign.center,
-                              ),
-                            BlocBuilder<_ApplyCubit, SubmitState<void>>(
-                              builder: (context, state) => AppButton(
-                                label: _confirming
-                                    ? 'Баталгаажуулах'
-                                    : 'Үргэлжлүүлэх',
-                                loading: state.isLoading,
-                                onPressed: cv.data == null
-                                    ? null
-                                    : () => _confirming
-                                          ? context.read<_ApplyCubit>().apply(
-                                              job.id,
-                                            )
-                                          : setState(() => _confirming = true),
-                              ),
-                            ),
-                            if (!_confirming)
-                              Text(
-                                'Та сонгосон CV-гээ ажил олгогчид илгээнэ.',
-                                style: AppTextStyles.caption2,
-                                textAlign: TextAlign.center,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  /// "CV сонгох" or, once continued, "Хүсэлтээ баталгаажуулах".
+  Widget _step(BuildContext context, Job job, SubmitState<CvData> cv) {
+    final confirming = _confirming;
+    final note = Text(
+      confirming
+          ? 'Таны CV болон хүсэлт ажил олгогчид илгээгдэнэ. Илгээсний дараа хүсэлтийн явцыг хянах боломжтой.'
+          : 'Та сонгосон CV-гээ ажил олгогчид илгээнэ.',
+      style: AppTextStyles.caption2,
+      textAlign: TextAlign.center,
+    );
+    final button = BlocBuilder<_ApplyCubit, SubmitState<void>>(
+      builder: (context, state) => AppButton(
+        label: confirming ? 'Баталгаажуулах' : 'Үргэлжлүүлэх',
+        loading: state.isLoading,
+        onPressed: cv.data == null
+            ? null
+            : () => confirming
+                  ? context.read<_ApplyCubit>().apply(job.id)
+                  : setState(() => _confirming = true),
+      ),
+    );
+    return ListView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      children: [
+        Text(
+          confirming ? job.title : 'Ямар CV илгээх вэ?',
+          style: confirming ? AppTextStyles.body1Bold : AppTextStyles.body2Bold,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          confirming ? job.company.name : '${job.company.name} · ${job.title}',
+          style: AppTextStyles.caption2,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.bgPrimary,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.lgWide,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        confirming ? 'ИЛГЭЭХ CV' : 'Миний CV-үүд',
+                        style: AppTextStyles.body1Bold.copyWith(
+                          color: AppColors.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (!confirming)
+                      Pressable(
+                        onTap: () async {
+                          final data = context.read<CvDataCubit>();
+                          await context.push(Routes.cv);
+                          // The CV may have changed there.
+                          if (!data.isClosed) data.load();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Text(
+                            '+ Шинэ CV үүсгэх',
+                            style: AppTextStyles.caption2Bold.copyWith(
+                              color: AppColors.textBrandHover,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                FadeSwitcher(
+                  child: cv.data != null
+                      ? Pressable(
+                          key: const ValueKey('cv'),
+                          child: _CvOption(data: cv.data!),
+                        )
+                      : cv.status == SubmitStatus.failure
+                      ? EmptyState(
+                          key: const ValueKey('error'),
+                          message: cv.error!,
+                          onRetry: context.read<CvDataCubit>().load,
+                        )
+                      : const Padding(
+                          key: ValueKey('loading'),
+                          padding: EdgeInsets.all(AppSpacing.lg),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.sm,
+                  children: confirming ? [note, button] : [button, note],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -184,40 +225,56 @@ class _CvOption extends StatelessWidget {
       if (data.resumeUrl != null) 'файл хавсаргасан',
     ].join(' · ');
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.lg,
+      ),
       decoration: BoxDecoration(
+        color: AppColors.bgPrimary,
         border: Border.all(color: AppColors.bgContainer),
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      child: Row(
-        spacing: AppSpacing.md,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.bgBrandPrimary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: appSvg(AppAssets.cvDocument, width: 20, height: 20),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.xs,
-              children: [
-                Text('Миний CV', style: AppTextStyles.body2Bold),
-                if (details.isNotEmpty)
-                  Text(details, style: AppTextStyles.caption2),
-                Text(
-                  'Одоогийн сонголт',
-                  style: AppTextStyles.caption2Bold.copyWith(
-                    color: AppColors.textBrand,
-                  ),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              appSvg(AppAssets.cvDocument, width: 24, height: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Text(
+                      'Миний CV',
+                      style: AppTextStyles.body2Bold.copyWith(
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details,
+                        style: AppTextStyles.caption1Medium.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
+              const Padding(
+                padding: EdgeInsets.all(10),
+                child: RadioDot(selected: true),
+              ),
+            ],
+          ),
+          Text(
+            'Одоогийн сонголт',
+            style: AppTextStyles.caption2Bold.copyWith(
+              color: AppColors.textBrand,
             ),
           ),
-          const RadioDot(selected: true),
         ],
       ),
     );

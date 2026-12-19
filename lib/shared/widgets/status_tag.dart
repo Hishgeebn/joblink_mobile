@@ -14,6 +14,7 @@ class StatusTag extends StatelessWidget {
     this.icon,
     this.padding = const EdgeInsets.all(AppSpacing.xs),
     this.medium = false,
+    this.radius = AppRadius.sm,
   });
 
   final String label;
@@ -22,6 +23,7 @@ class StatusTag extends StatelessWidget {
   final String? icon;
   final EdgeInsets padding;
   final bool medium;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class StatusTag extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

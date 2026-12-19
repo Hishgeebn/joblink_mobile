@@ -23,11 +23,16 @@ class Application extends Equatable {
     required this.status,
     required this.createdAt,
     this.score,
+    this.jobId = 0,
+    this.updatedAt,
+    this.coverLetter = '',
+    this.resumeUrl,
   });
 
   factory Application.fromJson(Map<String, dynamic> json) {
     final job = json['job'] as Map<String, dynamic>? ?? const {};
     final match = json['match'] as Map<String, dynamic>?;
+    final profile = json['profile'] as Map<String, dynamic>?;
     return Application(
       id: json['id'] as int,
       jobTitle: job['title'] as String? ?? '',
@@ -35,6 +40,14 @@ class Application extends Equatable {
       status: json['status'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       score: match?['score'] as int?,
+      jobId: job['id'] as int? ?? 0,
+      updatedAt: DateTime.tryParse(
+        json['status_changed_at'] as String? ??
+            json['updated_at'] as String? ??
+            '',
+      ),
+      coverLetter: json['cover_letter'] as String? ?? '',
+      resumeUrl: profile?['resume'] as String?,
     );
   }
 
@@ -44,6 +57,14 @@ class Application extends Equatable {
   final String status;
   final DateTime createdAt;
   final int? score;
+  final int jobId;
+
+  /// When the status last changed (falls back to the last edit).
+  final DateTime? updatedAt;
+  final String coverLetter;
+
+  /// The CV file on the applicant's profile, if they uploaded one.
+  final String? resumeUrl;
 
   bool get isClosed =>
       const {'hired', 'rejected', 'withdrawn'}.contains(status);
@@ -56,6 +77,15 @@ class Application extends Equatable {
     'rejected' => 'Татгалзсан',
     'withdrawn' => 'Буцаасан',
     _ => 'Идэвхтэй',
+  };
+
+  /// Where HR has it, in a word or two ("Хянаж байна").
+  String get stageLabel => switch (status) {
+    'new' => 'Илгээсэн',
+    'reviewing' => 'Хянаж байна',
+    'shortlisted' => 'Шалгарсан',
+    'interview' => 'Ярилцлагад урьсан',
+    _ => statusLabel,
   };
 
   /// The five steps of the timeline.
@@ -90,5 +120,16 @@ class Application extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, jobTitle, company, status, createdAt, score];
+  List<Object?> get props => [
+    id,
+    jobTitle,
+    company,
+    status,
+    createdAt,
+    score,
+    jobId,
+    updatedAt,
+    coverLetter,
+    resumeUrl,
+  ];
 }

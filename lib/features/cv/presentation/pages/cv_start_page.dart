@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/motion/motion.dart';
+
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -26,53 +28,64 @@ class CvStartPage extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.lgWide,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.md,
-                    children: [
-                      Text(
-                        'Таны дараагийн боломж эндээс.',
-                        style: AppTextStyles.h5,
-                      ),
-                      Text(
-                        'Мэргэжлийн CV-гээ AI туслахтай хэдхэн минутын дотор бэлдээрэй.',
-                        style: AppTextStyles.body2.copyWith(
-                          color: AppColors.textSecondary,
+                  FadeSlideIn(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.md,
+                      children: [
+                        Text(
+                          'Таны дараагийн боломж эндээс.',
+                          style: AppTextStyles.h5,
                         ),
-                      ),
-                    ],
+                        Text(
+                          'Мэргэжлийн CV-гээ AI туслахтай хэдхэн минутын дотор бэлдээрэй.',
+                          style: AppTextStyles.body2.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Column(
                     spacing: AppSpacing.lg,
                     children: [
-                      CvOptionCard(
-                        icon: AppAssets.chatMessage,
-                        eyebrow: 'ШИНЭЭР ЭХЛЭХ',
-                        title: 'Шинэ CV AI туслахтай үүсгэх',
-                        caption: 'Асуултад хариулаад CV-гээ бүтээх',
-                        arrow: AppAssets.arrowRight,
-                        onTap: () => context.push(Routes.cvChat),
+                      FadeSlideIn.staggered(
+                        index: 1,
+                        child: CvOptionCard(
+                          icon: AppAssets.chatMessage,
+                          eyebrow: 'ШИНЭЭР ЭХЛЭХ',
+                          title: 'Шинэ CV AI туслахтай үүсгэх',
+                          caption: 'Асуултад хариулаад CV-гээ бүтээх',
+                          arrow: AppAssets.arrowRight,
+                          onTap: () => context.push(Routes.cvChat),
+                        ),
                       ),
-                      CvOptionCard(
-                        icon: AppAssets.cvFile,
-                        eyebrow: 'БЭЛЭН CV',
-                        title: 'Файл оруулан AI-аар засах',
-                        caption: 'PDF эсвэл Word файлаа шинэчлэх',
-                        arrow: AppAssets.arrowRight,
-                        onTap: () => context.push(Routes.cvUpload),
+                      FadeSlideIn.staggered(
+                        index: 2,
+                        child: CvOptionCard(
+                          icon: AppAssets.cvFile,
+                          eyebrow: 'БЭЛЭН CV',
+                          title: 'Файл оруулан AI-аар засах',
+                          caption: 'PDF эсвэл Word файлаа шинэчлэх',
+                          arrow: AppAssets.arrowRight,
+                          onTap: () => context.push(Routes.cvUpload),
+                        ),
                       ),
                     ],
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: AppSpacing.sm,
-                    children: [
-                      appSvg(AppAssets.shieldFile, width: 24, height: 24),
-                      Text(
-                        'Таны мэдээлэл найдвартай хамгаалагдана',
-                        style: AppTextStyles.caption2,
-                      ),
-                    ],
+                  FadeSlideIn.staggered(
+                    index: 3,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: AppSpacing.sm,
+                      children: [
+                        appSvg(AppAssets.shieldFile, width: 24, height: 24),
+                        Text(
+                          'Таны мэдээлэл найдвартай хамгаалагдана',
+                          style: AppTextStyles.caption2,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

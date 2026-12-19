@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/network/token_storage.dart';
 import '../domain/auth_user.dart';
 import 'google_auth_service.dart';
@@ -119,6 +120,11 @@ class AuthRepository {
       );
 
   Future<AuthUser> _startSession(Map<String, dynamic> data) async {
+    // Platform admins with two-factor sign-in get a code challenge instead of
+    // tokens; the app has no screen for that, so say so plainly.
+    if (data['two_factor'] == true) {
+      throw const ApiException('Энэ бүртгэлээр вэб хуудсаар нэвтэрнэ үү.');
+    }
     await _tokens.save(
       access: data['access'] as String,
       refresh: data['refresh'] as String,

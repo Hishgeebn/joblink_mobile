@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/snackbars.dart';
@@ -61,7 +62,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'И-мэйл баталгаажуулах'),
+            const AppBackBar(title: 'И-Мэйл баталгаажуулах'),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -83,57 +84,73 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                   builder: (context, state) => Column(
                     spacing: AppSpacing.md,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        decoration: BoxDecoration(
-                          color: AppColors.bgBrandSecondary,
-                          borderRadius: BorderRadius.circular(AppRadius.xxl),
-                        ),
-                        child: appSvg(
-                          AppAssets.messageChat,
-                          width: 32,
-                          height: 32,
-                        ),
-                      ),
-                      Text(
-                        'Баталгаажуулах код',
-                        style: AppTextStyles.h5,
-                        textAlign: TextAlign.center,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 48),
-                        child: Text(
-                          '${cubit.email} хаягт илгээсэн 6 оронтой кодыг оруулна уу.',
-                          style: AppTextStyles.caption1.copyWith(
-                            color: AppColors.textTertiary,
+                      FadeSlideIn(
+                        offset: Offset.zero,
+                        scale: 0.6,
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          decoration: BoxDecoration(
+                            color: AppColors.bgBrandSecondary,
+                            borderRadius: BorderRadius.circular(AppRadius.xxl),
                           ),
+                          child: appSvg(
+                            AppAssets.messageChat,
+                            width: 32,
+                            height: 32,
+                          ),
+                        ),
+                      ),
+                      FadeSlideIn.staggered(
+                        index: 1,
+                        child: Text(
+                          'Баталгаажуулах код',
+                          style: AppTextStyles.h5,
                           textAlign: TextAlign.center,
                         ),
                       ),
-                      Column(
-                        spacing: AppSpacing.md,
-                        children: [
-                          OtpCodeInput(
-                            length: _length,
-                            onChanged: (v) => _code = v,
-                            onCompleted: (_) => _submit(),
+                      FadeSlideIn.staggered(
+                        index: 2,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 48),
+                          child: Text(
+                            '${cubit.email} хаягт илгээсэн 6 оронтой кодыг оруулна уу.',
+                            style: AppTextStyles.caption1.copyWith(
+                              color: AppColors.textTertiary,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
-                          ResendCodeRow(
-                            onResend: () {
-                              cubit.resend();
-                              context.showMessage('Код дахин илгээлээ.');
-                            },
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
                         ),
-                        child: AppButton(
-                          label: 'Баталгаажуулах',
-                          loading: state.isLoading,
-                          onPressed: _submit,
+                      ),
+                      FadeSlideIn.staggered(
+                        index: 3,
+                        child: Column(
+                          spacing: AppSpacing.md,
+                          children: [
+                            OtpCodeInput(
+                              length: _length,
+                              onChanged: (v) => _code = v,
+                              onCompleted: (_) => _submit(),
+                            ),
+                            ResendCodeRow(
+                              onResend: () {
+                                cubit.resend();
+                                context.showMessage('Код дахин илгээлээ.');
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      FadeSlideIn.staggered(
+                        index: 4,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
+                          child: AppButton(
+                            label: 'Баталгаажуулах',
+                            loading: state.isLoading,
+                            onPressed: _submit,
+                          ),
                         ),
                       ),
                     ],

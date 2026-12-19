@@ -6,11 +6,12 @@ import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
-import '../../../../shared/widgets/feedback_card.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../../auth/presentation/widgets/change_password_card.dart';
 import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
+import '../widgets/success_dialog.dart';
 
 /// "Нууц үг солих" for a signed-in user (asks for the current password).
 class ChangePasswordPage extends StatelessWidget {
@@ -26,11 +27,10 @@ class ChangePasswordPage extends StatelessWidget {
             context.showMessage(state.error!);
           }
           if (state.status == SubmitStatus.success) {
-            await showFeedbackDialog(
+            await showSuccessDialog(
               context,
               title: 'Нууц үг амжилттай шинэчлэгдлээ!',
               caption: 'Бусад төхөөрөмж дээрх нэвтрэлт гарлаа.',
-              buttonLabel: 'Дуусгах',
             );
             if (context.mounted) context.pop();
           }
@@ -45,17 +45,19 @@ class ChangePasswordPage extends StatelessWidget {
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.xxl,
                   ),
-                  child: ChangePasswordCard(
-                    askCurrent: true,
-                    loading: state.isLoading,
-                    buttonLabel: 'Өөрчлөлт хадгалах',
-                    onSubmit: (current, next) =>
-                        context.read<ProfileActionCubit<void>>().submit(
-                          () => getIt<ProfileRepository>().changePassword(
-                            current: current!,
-                            next: next,
+                  child: FadeSlideIn(
+                    child: ChangePasswordCard(
+                      askCurrent: true,
+                      loading: state.isLoading,
+                      buttonLabel: 'Өөрчлөлт хадгалах',
+                      onSubmit: (current, next) =>
+                          context.read<ProfileActionCubit<void>>().submit(
+                            () => getIt<ProfileRepository>().changePassword(
+                              current: current!,
+                              next: next,
+                            ),
                           ),
-                        ),
+                    ),
                   ),
                 ),
               ),

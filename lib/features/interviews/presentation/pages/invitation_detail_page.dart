@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/feedback_card.dart';
@@ -40,21 +41,26 @@ class InvitationDetailPage extends StatelessWidget {
               child: BlocBuilder<InterviewDetailCubit, SubmitState<Interview>>(
                 builder: (context, state) {
                   final i = state.data;
-                  if (state.status == SubmitStatus.failure) {
-                    return EmptyState(
-                      message: state.error!,
-                      onRetry: context.read<InterviewDetailCubit>().load,
-                    );
-                  }
-                  if (i == null) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
-                    child: _Details(interview: i),
+                  return FadeSwitcher(
+                    child: state.status == SubmitStatus.failure
+                        ? EmptyState(
+                            key: const ValueKey('error'),
+                            message: state.error!,
+                            onRetry: context.read<InterviewDetailCubit>().load,
+                          )
+                        : i == null
+                        ? const Center(
+                            key: ValueKey('loading'),
+                            child: CircularProgressIndicator(),
+                          )
+                        : SingleChildScrollView(
+                            key: const ValueKey('content'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                              vertical: AppSpacing.md,
+                            ),
+                            child: FadeSlideIn(child: _Details(interview: i)),
+                          ),
                   );
                 },
               ),
@@ -188,32 +194,57 @@ class _DetailsState extends State<_Details> {
             Divider(height: 1, color: AppColors.borderPrimary),
             if (i.canAnswer) ...[
               Text('Таны хариу', style: AppTextStyles.caption1Bold),
-              for (final (answer, title, caption) in _options)
-                _Option(
-                  title: title,
-                  caption: caption,
-                  selected: _choice == answer,
-                  onTap: () => setState(() => _choice = answer),
-                ),
-              if (_choice == InterviewAnswer.reschedule)
-                TextField(
-                  controller: _note,
-                  minLines: 2,
-                  maxLines: 4,
-                  maxLength: 500,
-                  style: AppTextStyles.body2.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Жишээ: Пүрэв гарагт 14:00-өөс хойш боломжтой',
-                    hintStyle: AppTextStyles.body2.copyWith(
-                      color: AppColors.textTertiary,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
+              for (final (n, (answer, title, caption)) in _options.indexed)
+                FadeSlideIn.staggered(
+                  index: n,
+                  base: Motion.fast,
+                  offset: const Offset(0, 10),
+                  child: _Option(
+                    title: title,
+                    caption: caption,
+                    selected: _choice == answer,
+                    // Not while the answer is on its way.
+                    onTap:
+                        context.select(
+                          (InterviewAnswerCubit c) => c.state.isLoading,
+                        )
+                        ? null
+                        : () => setState(() => _choice = answer),
                   ),
                 ),
+              AnimatedSize(
+                duration: Motion.reduced(context)
+                    ? Duration.zero
+                    : Motion.medium,
+                curve: Motion.enter,
+                alignment: Alignment.topCenter,
+                child: _choice != InterviewAnswer.reschedule
+                    ? const SizedBox(width: double.infinity)
+                    : TextField(
+                        controller: _note,
+                        // "Write a time" is stale once they type, and it
+                        // sits over the send button.
+                        onChanged: (_) =>
+                            ScaffoldMessenger.of(context)
+                                .removeCurrentSnackBar(),
+                        minLines: 2,
+                        maxLines: 4,
+                        maxLength: 500,
+                        style: AppTextStyles.body2.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          hintText:
+                              'Жишээ: Пүрэв гарагт 14:00-өөс хойш боломжтой',
+                          hintStyle: AppTextStyles.body2.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                        ),
+                      ),
+              ),
               BlocBuilder<InterviewAnswerCubit, SubmitState<Interview>>(
                 builder: (context, state) => AppButton(
                   label: 'Хүсэлт илгээх',
@@ -285,67 +316,93 @@ class _Option extends StatelessWidget {
   final String title;
   final String caption;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.bgPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(
-          color: selected ? AppColors.strokePrimary : AppColors.borderPrimary,
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.fast;
+    return Pressable(
+      enabled: onTap != null,
+      child: AnimatedContainer(
+        duration: duration,
+        decoration: BoxDecoration(
+          color: AppColors.bgPrimary,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.lg,
+        // Drawn on top so the border takes no room, as in the design.
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: selected ? AppColors.strokePrimary : AppColors.borderPrimary,
           ),
-          child: Row(
-            spacing: AppSpacing.md,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.sm,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.body2Bold.copyWith(
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                    Text(
-                      caption,
-                      style: AppTextStyles.caption1Medium.copyWith(
-                        color: AppColors.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.lg,
               ),
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: selected
-                    ? appSvg(AppAssets.radioChecked, width: 20, height: 20)
-                    : Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: AppColors.bgPrimary,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.borderPrimary,
-                            width: 1.5,
+              child: Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTextStyles.body2Bold.copyWith(
+                            color: AppColors.onSurface,
                           ),
                         ),
-                      ),
+                        Text(
+                          caption,
+                          style: AppTextStyles.caption1Medium.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: AnimatedSwitcher(
+                      duration: duration,
+                      transitionBuilder: (child, a) =>
+                          ScaleTransition(scale: a, child: child),
+                      child: selected
+                          ? KeyedSubtree(
+                              key: const ValueKey(true),
+                              child: appSvg(
+                                AppAssets.radioChecked,
+                                width: 20,
+                                height: 20,
+                              ),
+                            )
+                          : Container(
+                              key: const ValueKey(false),
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: AppColors.bgPrimary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.borderPrimary,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

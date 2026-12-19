@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/job.dart';
 import '../../domain/job_filters.dart';
@@ -122,6 +123,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                     ),
                   ],
                 ),
+                const SizedBox(height: AppSpacing.md),
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 4,
@@ -142,6 +144,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         _set(_f.copyWith(salaryMin: v.start, salaryMax: v.end)),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -209,9 +212,13 @@ class _FilterSheetState extends State<_FilterSheet> {
                     ),
                   ),
                   Expanded(
-                    child: AppButton(
-                      label: _count == null ? 'Харах' : '$_count ажил харах',
-                      onPressed: () => Navigator.of(context).pop(_f),
+                    child: PopOnChange(
+                      trigger: _count,
+                      scale: 1.06,
+                      child: AppButton(
+                        label: _count == null ? 'Харах' : '$_count ажил харах',
+                        onPressed: () => Navigator.of(context).pop(_f),
+                      ),
                     ),
                   ),
                 ],
@@ -252,35 +259,56 @@ class _Group extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               for (final MapEntry(:key, :value) in options.entries)
-                Material(
-                  color: isOn(key) ? AppColors.btnPrimary : AppColors.bgPrimary,
-                  shape: StadiumBorder(
-                    side: isOn(key)
-                        ? BorderSide.none
-                        : BorderSide(color: AppColors.borderPrimary),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onTap(key),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: AppSpacing.sm,
-                      ),
-                      child: Text(
-                        value,
-                        style: AppTextStyles.caption1Medium.copyWith(
-                          color: isOn(key)
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                _Chip(label: value, on: isOn(key), onTap: () => onTap(key)),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Chip": default (outlined) or active (brand), easing between the two.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.fast;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.94,
+        haptic: true,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: Motion.enter,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: ShapeDecoration(
+            color: on ? AppColors.btnPrimary : AppColors.bgPrimary,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: on ? AppColors.btnPrimary : AppColors.borderPrimary,
+              ),
+            ),
+          ),
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            style: AppTextStyles.caption1Medium.copyWith(
+              color: on ? Colors.white : AppColors.textSecondary,
+            ),
+            child: Text(label),
+          ),
+        ),
       ),
     );
   }

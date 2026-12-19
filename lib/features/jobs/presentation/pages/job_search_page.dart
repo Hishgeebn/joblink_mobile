@@ -12,6 +12,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
 import '../../../../shared/widgets/status_tag.dart';
 import '../../data/jobs_repository.dart';
@@ -54,10 +55,15 @@ class _ViewState extends State<_View> {
 
   void _typed(String text) {
     _debounce?.cancel();
-    _debounce = Timer(
-      const Duration(milliseconds: 400),
-      () => context.read<JobSearchCubit>().search(query: text.trim()),
-    );
+    _debounce = Timer(const Duration(milliseconds: 400), () => _search(text));
+  }
+
+  /// Searches [text] unless it is what the list already shows (a trailing
+  /// space, or the field submitted after the debounce fired).
+  void _search(String text) {
+    _debounce?.cancel();
+    final cubit = context.read<JobSearchCubit>();
+    if (text.trim() != cubit.state.query) cubit.search(query: text.trim());
   }
 
   Future<void> _filter() async {
@@ -81,7 +87,9 @@ class _ViewState extends State<_View> {
             final chips = _activeChips(state.filters);
             return NotificationListener<ScrollNotification>(
               onNotification: (n) {
-                if (n.metrics.extentAfter < 400) cubit.loadMore();
+                if (n.metrics.extentAfter < 400 && state.error == null) {
+                  cubit.loadMore();
+                }
                 return false;
               },
               child: RefreshIndicator(
@@ -104,6 +112,7 @@ class _ViewState extends State<_View> {
                     TextField(
                       controller: _query,
                       onChanged: _typed,
+                      onSubmitted: _search,
                       textInputAction: TextInputAction.search,
                       style: AppTextStyles.caption1.copyWith(
                         color: AppColors.textPrimary,
@@ -112,7 +121,7 @@ class _ViewState extends State<_View> {
                         isDense: true,
                         filled: true,
                         fillColor: AppColors.bgPrimary,
-                        hintText: 'Албан тушаал, компани, түлхүүр үг хайх',
+                        hintText: 'Албан тушаал,компани,түлхүүр үг хайх',
                         hintStyle: AppTextStyles.caption1.copyWith(
                           color: AppColors.textTertiary,
                         ),
@@ -155,6 +164,7 @@ class _ViewState extends State<_View> {
                             label: chips.isEmpty
                                 ? 'Шүүлтүүр'
                                 : 'Шүүлтүүр (${chips.length})',
+                            pop: chips.length,
                             onTap: _filter,
                           ),
                         ),
@@ -171,32 +181,43 @@ class _ViewState extends State<_View> {
                         ),
                       ],
                     ),
-                    if (chips.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          spacing: AppSpacing.sm,
-                          children: [
-                            for (final (label, remove) in chips)
-                              ActionChip(
-                                label: Text(
-                                  '$label  ✕',
-                                  style: AppTextStyles.caption1Medium.copyWith(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                backgroundColor: AppColors.btnPrimary,
-                                side: BorderSide.none,
-                                shape: const StadiumBorder(),
-                                onPressed: () => cubit.search(
-                                  filters: remove(state.filters),
+                    AnimatedSize(
+                      duration: Motion.reduced(context)
+                          ? Duration.zero
+                          : Motion.medium,
+                      curve: Motion.enter,
+                      alignment: Alignment.topCenter,
+                      child: chips.isEmpty
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.lg,
+                              ),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  spacing: AppSpacing.sm,
+                                  children: [
+                                    for (final (i, (label, remove))
+                                        in chips.indexed)
+                                      FadeSlideIn.staggered(
+                                        key: ValueKey(label),
+                                        index: i,
+                                        offset: Offset.zero,
+                                        scale: 0.85,
+                                        duration: Motion.medium,
+                                        child: _ActiveChip(
+                                          label: label,
+                                          onRemove: () => cubit.search(
+                                            filters: remove(state.filters),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                          ],
-                        ),
-                      ),
-                    ],
+                            ),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
                       children: [
@@ -216,38 +237,34 @@ class _ViewState extends State<_View> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    if (state.error != null && state.hits.isEmpty)
-                      EmptyState(
-                        message: state.error!,
-                        onRetry: () => cubit.search(),
-                      )
-                    else if (state.hits.isEmpty && state.loading)
-                      const Padding(
-                        padding: EdgeInsets.all(AppSpacing.xxxl),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (state.hits.isEmpty)
-                      const EmptyState(
-                        message: 'Ажил олдсонгүй. Хайлт эсвэл шүүлтүүрээ өөрчлөөд үзээрэй.',
-                      )
-                    else
-                      for (final hit in state.hits) ...[
-                        JobCard(
-                          hit: hit,
-                          onSave: () => cubit.toggleSaved(hit.job.id),
-                          onOpen: () async {
-                            await context.push(Routes.job(hit.job.id));
-                            cubit.search(); // saved / applied may have changed
-                          },
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                    if (state.loading && state.hits.isNotEmpty)
-                      const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
-                          child: CircularProgressIndicator(),
-                        ),
+                    FadeSwitcher(child: _status(state, cubit)),
+                    for (final (i, hit) in state.hits.indexed)
+                      Padding(
+                        key: ValueKey(hit.job.id),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        // Only the first screenful rises in; cards built
+                        // later by scrolling or paging just appear.
+                        child: i < Motion.maxStaggered
+                            ? FadeSlideIn.staggered(index: i, child: _card(hit))
+                            : _card(hit),
+                      ),
+                    if (state.hits.isNotEmpty)
+                      FadeSwitcher(
+                        child: state.loading
+                            ? const Center(
+                                key: ValueKey('more'),
+                                child: Padding(
+                                  padding: EdgeInsets.all(AppSpacing.lg),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            : state.error != null
+                            ? EmptyState(
+                                key: const ValueKey('more-error'),
+                                message: state.error!,
+                                onRetry: cubit.retry,
+                              )
+                            : const SizedBox.shrink(key: ValueKey('idle')),
                       ),
                   ],
                 ),
@@ -256,6 +273,44 @@ class _ViewState extends State<_View> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _card(JobHit hit) {
+    final cubit = context.read<JobSearchCubit>();
+    return Pressable(
+      child: JobCard(
+        hit: hit,
+        onSave: () => cubit.toggleSaved(hit.job.id),
+        onOpen: () async {
+          await context.push(Routes.job(hit.job.id));
+          // The bookmark or the application may have changed there.
+          cubit.refreshJob(hit.job.id);
+        },
+      ),
+    );
+  }
+
+  /// What shows in place of the cards: loading, a failure, or nothing found.
+  Widget _status(JobSearchState state, JobSearchCubit cubit) {
+    if (state.hits.isNotEmpty) return const SizedBox.shrink(key: ValueKey(0));
+    if (state.error != null) {
+      return EmptyState(
+        key: const ValueKey('error'),
+        message: state.error!,
+        onRetry: cubit.retry,
+      );
+    }
+    if (state.loading || state.hasMore) {
+      return const Padding(
+        key: ValueKey('loading'),
+        padding: EdgeInsets.all(AppSpacing.xxxl),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return const EmptyState(
+      key: ValueKey('empty'),
+      message: 'Ажил олдсонгүй. Хайлт эсвэл шүүлтүүрээ өөрчлөөд үзээрэй.',
     );
   }
 
@@ -294,12 +349,14 @@ class _ViewState extends State<_View> {
   ];
 }
 
-/// A boxed "label ⌄" control ("Dropdown").
+/// A boxed "label ⌄" control ("Dropdown"). Pops when [pop] changes, e.g.
+/// the filter count.
 class _Dropdown extends StatelessWidget {
-  const _Dropdown({required this.label, this.onTap});
+  const _Dropdown({required this.label, this.onTap, this.pop});
 
   final String label;
   final VoidCallback? onTap;
+  final Object? pop;
 
   @override
   Widget build(BuildContext context) {
@@ -314,10 +371,19 @@ class _Dropdown extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.caption1.copyWith(
-                color: AppColors.textTertiary,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: PopOnChange(
+                trigger: pop,
+                scale: 1.12,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption1.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
               ),
             ),
           ),
@@ -325,7 +391,49 @@ class _Dropdown extends StatelessWidget {
         ],
       ),
     );
-    return onTap == null ? box : InkWell(onTap: onTap, child: box);
+    return onTap == null
+        ? box
+        : Pressable(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: box,
+            ),
+          );
+  }
+}
+
+/// An active filter ("Chip", active, with ✕): tap to drop it.
+class _ActiveChip extends StatelessWidget {
+  const _ActiveChip({required this.label, required this.onRemove});
+
+  final String label;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '$label хасах',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onRemove,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: ShapeDecoration(
+            color: AppColors.btnPrimary,
+            shape: const StadiumBorder(),
+          ),
+          child: Text(
+            '$label  ✕',
+            style: AppTextStyles.caption1Medium.copyWith(color: Colors.white),
+          ),
+        ),
+      ),
+    );
   }
 }
 

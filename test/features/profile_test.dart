@@ -12,6 +12,7 @@ import 'package:joblink/core/theme/theme_cubit.dart';
 import 'package:joblink/features/auth/domain/auth_user.dart';
 import 'package:joblink/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:joblink/features/profile/data/profile_repository.dart';
+import 'package:joblink/shared/widgets/app_button.dart';
 
 import '../helpers.dart';
 
@@ -151,5 +152,120 @@ void main() {
     await tester.tap(find.text('Дуусгах'));
     await tester.pumpAndSettle();
     expect(getIt<AuthCubit>().state.user?.email, 'new@example.com');
+    expect(find.text('Баталгаажуулах код'), findsNothing); // left the screen
+  });
+
+  AppButton saveButton(WidgetTester tester, String label) => tester.widget(
+    find.ancestor(of: find.text(label), matching: find.byType(AppButton)),
+  );
+
+  testWidgets('personal info saves only once something changed', (
+    tester,
+  ) async {
+    final repo = await _signedIn(tester);
+    when(repo.location).thenAnswer((_) async => 'Улаанбаатар');
+    when(
+      () => repo.savePersonal(
+        firstName: 'Ану',
+        lastName: 'Бат',
+        location: 'Улаанбаатар',
+      ),
+    ).thenAnswer((_) async => _user.copyWith(firstName: 'Ану'));
+
+    _go(tester, Routes.personalInfo);
+    await tester.pumpAndSettle();
+    expect(find.text('Улаанбаатар'), findsOneWidget); // loaded
+    expect(saveButton(tester, 'Мэдээлэл Хадгалах').onPressed, isNull);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Анужин'), 'Ану');
+    await tester.pump();
+    expect(saveButton(tester, 'Мэдээлэл Хадгалах').onPressed, isNotNull);
+    await tester.tap(find.text('Мэдээлэл Хадгалах'));
+    await tester.pumpAndSettle();
+    expect(getIt<AuthCubit>().state.user?.firstName, 'Ану');
+  });
+
+  testWidgets('phone: checked, saved only when changed, then celebrated', (
+    tester,
+  ) async {
+    final repo = await _signedIn(tester);
+    when(() => repo.savePhone('99112233'))
+        .thenAnswer((_) async => _user.copyWith(phone: '99112233'));
+
+    _go(tester, Routes.phone);
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'Хадгалах').onPressed, isNull);
+
+    await tester.enterText(find.byType(TextFormField), 'abc');
+    await tester.pump();
+    await tester.tap(find.text('Хадгалах'));
+    await tester.pumpAndSettle();
+    expect(find.text('Утасны дугаар буруу байна.'), findsOneWidget);
+    verifyNever(() => repo.savePhone(any()));
+
+    await tester.enterText(find.byType(TextFormField), '99112233');
+    await tester.tap(find.text('Хадгалах'));
+    await tester.pumpAndSettle();
+    expect(find.text('Утасны дугаар хадгалагдлаа'), findsOneWidget);
+    await tester.tap(find.text('Дуусгах'));
+    await tester.pumpAndSettle();
+    expect(getIt<AuthCubit>().state.user?.phone, '99112233');
+  });
+
+  testWidgets(
+    'email code: resend after the wait, and back returns to the form',
+    (tester) async {
+      final repo = await _signedIn(tester);
+      when(
+        () => repo.requestEmailChange(
+          newEmail: 'new@example.com',
+          password: 'Secret123',
+        ),
+      ).thenAnswer((_) async {});
+
+      _go(tester, Routes.email);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'new@example.com',
+      );
+      await tester.enterText(find.byType(TextFormField).last, 'Secret123');
+      await tester.tap(find.text('Баталгаажуулах'));
+      await tester.pumpAndSettle();
+      expect(find.text('Код илгээх (01:00)'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 61));
+      await tester.tap(find.text('Код илгээх'));
+      await tester.pumpAndSettle();
+      verify(
+        () => repo.requestEmailChange(
+          newEmail: 'new@example.com',
+          password: 'Secret123',
+        ),
+      ).called(2);
+      expect(find.text('Код дахин илгээлээ.'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Буцах'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Таны и-мэйлийг баталгаажуулах код илгээнэ.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('appearance: save waits for a change, then applies it', (
+    tester,
+  ) async {
+    await _signedIn(tester);
+    _go(tester, Routes.appearance);
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'Хадгалах').onPressed, isNull);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Хадгалах'));
+    await tester.pumpAndSettle();
+    expect(getIt<ThemeCubit>().state.dark, isTrue);
   });
 }

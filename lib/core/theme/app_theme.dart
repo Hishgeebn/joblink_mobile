@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/motion/motion.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
@@ -16,6 +17,16 @@ abstract final class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.bgSecondary,
     fontFamily: 'Inter',
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: AppPageTransitionsBuilder(),
+        TargetPlatform.iOS: AppPageTransitionsBuilder(),
+        TargetPlatform.linux: AppPageTransitionsBuilder(),
+        TargetPlatform.macOS: AppPageTransitionsBuilder(),
+        TargetPlatform.windows: AppPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
+      },
+    ),
   );
 
   /// Status-bar icons that read on the top bar.

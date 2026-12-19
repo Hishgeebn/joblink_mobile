@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/motion/motion.dart';
+
 import '../../../../app/routes.dart';
 import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -110,18 +112,25 @@ class _CvUploadView extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xl),
                     DashedBox(
                       onTap: state.isLoading ? null : () => _pick(context),
-                      child: _DropZoneContent(
-                        loading: state.isLoading,
-                        fileName: data == null
-                            ? null
-                            : context.read<CvUploadCubit>().fileName,
+                      child: FadeSwitcher(
+                        alignment: Alignment.center,
+                        child: _DropZoneContent(
+                          key: ValueKey((state.isLoading, data == null)),
+                          loading: state.isLoading,
+                          fileName: data == null
+                              ? null
+                              : context.read<CvUploadCubit>().fileName,
+                        ),
                       ),
                     ),
                     if (data != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      CvChecklist(data: data),
+                      FadeSlideIn(child: CvChecklist(data: data)),
                       const SizedBox(height: AppSpacing.md),
-                      _MissingCard(data: data),
+                      FadeSlideIn(
+                        delay: Motion.staggerDelay(Motion.maxStaggered),
+                        child: _MissingCard(data: data),
+                      ),
                     ],
                   ],
                 );
@@ -135,7 +144,7 @@ class _CvUploadView extends StatelessWidget {
 }
 
 class _DropZoneContent extends StatelessWidget {
-  const _DropZoneContent({required this.loading, this.fileName});
+  const _DropZoneContent({super.key, required this.loading, this.fileName});
 
   final bool loading;
   final String? fileName;
@@ -149,27 +158,33 @@ class _DropZoneContent extends StatelessWidget {
     return Column(
       spacing: 14,
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColors.btnPrimary,
-            shape: BoxShape.circle,
-          ),
-          child: loading
-              ? const SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
+        FadeSlideIn(
+          // The check pops in once the file is saved.
+          scale: done ? 0.6 : 1,
+          offset: Offset.zero,
+          duration: Motion.slow,
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.btnPrimary,
+              shape: BoxShape.circle,
+            ),
+            child: loading
+                ? const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : appSvg(
+                    done ? AppAssets.checkWhite : AppAssets.cloudUpload,
+                    width: 24,
+                    height: 24,
                   ),
-                )
-              : appSvg(
-                  done ? AppAssets.checkWhite : AppAssets.cloudUpload,
-                  width: 24,
-                  height: 24,
-                ),
+          ),
         ),
         Text(
           done ? fileName!.toUpperCase() : 'Файлаа энд оруулна уу',
@@ -252,6 +267,7 @@ class _MissingCard extends StatelessWidget {
           ),
           AppButton(
             label: questions == 0 ? 'Үргэлжлүүлэх' : 'Дутуу асуулт нөхөх',
+            trailingIcon: questions == 0 ? null : AppAssets.arrowRightWhite,
             onPressed: () => questions == 0
                 ? context.pushReplacement(Routes.cvResult)
                 : context.pushReplacement(Routes.cvChat, extra: missing),
