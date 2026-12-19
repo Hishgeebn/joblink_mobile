@@ -124,9 +124,7 @@ class _HomeView extends StatelessWidget {
                               label: 'Ярилцлагын бэлтгэл',
                               icon: AppAssets.chatBubbles,
                               iconBackground: AppColors.bgBrandSecondary,
-                              // No practice interviews exist yet: the AI
-                              // practice needs a backend feature.
-                              value: 0,
+                              value: s?.practiceDone,
                               chip: 'Хийсэн дадлагын ярилцлага',
                               onTap: () => open(Routes.interviewPrep),
                             ),

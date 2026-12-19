@@ -1,6 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/routes.dart';
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_svg.dart';
@@ -9,43 +13,48 @@ import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/snackbars.dart';
+import '../../domain/practice.dart';
+import '../cubit/practice_cubit.dart';
+import '../widgets/practice_widgets.dart';
 
-/// The practice interview kinds the design offers.
-enum PracticeKind {
-  hr('HR ярилцлага', 'Өөрийгөө танилцуулах, зан төлөв, туршлага.'),
-  professional(
-    'Мэргэжлийн ярилцлага',
-    'Мэргэжлийн мэдлэг, ур чадвар, ажлын туршлага.',
-  ),
-  full(
-    'Бүрэн хэмжээний ярилцлага',
-    'HR болон мэргэжлийн асуултыг хослуулсан симуляци.',
-  );
-
-  const PracticeKind(this.title, this.caption);
-  final String title;
-  final String caption;
-}
-
-/// "AI ярилцлагын бэлтгэл": pick a kind of practice interview.
-///
-/// The practice itself (AI questions and feedback) needs an API the backend
-/// doesn't have yet, so starting says it is coming.
-class InterviewPrepPage extends StatefulWidget {
+/// "AI ярилцлагын бэлтгэл": pick a kind of practice interview and start it;
+/// earlier practices are listed underneath.
+class InterviewPrepPage extends StatelessWidget {
   const InterviewPrepPage({super.key});
 
   @override
-  State<InterviewPrepPage> createState() => _InterviewPrepPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => PracticeHistoryCubit(getIt())..load(),
+      child: const _PrepView(),
+    );
+  }
 }
 
-class _InterviewPrepPageState extends State<InterviewPrepPage> {
+class _PrepView extends StatefulWidget {
+  const _PrepView();
+
+  @override
+  State<_PrepView> createState() => _PrepViewState();
+}
+
+class _PrepViewState extends State<_PrepView> {
   PracticeKind? _kind;
 
-  void _start() => context.showMessage(
-    _kind == null
-        ? 'Ярилцлагын төрлөө сонгоно уу.'
-        : 'AI ярилцлагын дасгал удахгүй нээгдэнэ.',
-  );
+  Future<void> _open(String route) async {
+    final history = context.read<PracticeHistoryCubit>();
+    await context.push(route);
+    if (!history.isClosed) history.load();
+  }
+
+  void _start() {
+    final kind = _kind;
+    if (kind == null) {
+      context.showMessage('Ярилцлагын төрлөө сонгоно уу.');
+      return;
+    }
+    _open(Routes.practiceStart(kind));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +174,13 @@ class _InterviewPrepPageState extends State<InterviewPrepPage> {
                     ),
                   ),
                 ),
+                _History(
+                  onOpen: (session) => _open(
+                    session.finished
+                        ? Routes.practiceResult(session.id)
+                        : Routes.practiceResume(session.id),
+                  ),
+                ),
               ],
             ),
           ),
@@ -246,6 +262,45 @@ class _KindCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Өмнөх дадлагууд": the latest practices; nothing until there is one.
+class _History extends StatelessWidget {
+  const _History({required this.onOpen});
+
+  final ValueChanged<PracticeSession> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final sessions =
+        context.select((PracticeHistoryCubit c) => c.state.data) ??
+        const <PracticeSession>[];
+    return AnimatedSize(
+      duration: Motion.medium,
+      curve: Motion.enter,
+      alignment: Alignment.topCenter,
+      child: sessions.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.lgWide),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.sm,
+                children: [
+                  Text('Өмнөх дадлагууд', style: AppTextStyles.body2Bold),
+                  for (final (i, session) in sessions.indexed)
+                    FadeSlideIn.staggered(
+                      index: i,
+                      child: PracticeHistoryTile(
+                        session: session,
+                        onTap: () => onOpen(session),
+                      ),
+                    ),
+                ],
+              ),
+            ),
     );
   }
 }
