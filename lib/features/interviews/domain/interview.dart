@@ -22,6 +22,7 @@ class Interview extends Equatable {
     required this.id,
     required this.jobTitle,
     required this.company,
+    this.job,
     required this.scheduledAt,
     required this.mode,
     required this.status,
@@ -38,6 +39,9 @@ class Interview extends Equatable {
       id: json['id'] as int,
       jobTitle: job['title'] as String? ?? '',
       company: Company.fromJson(job['company'] as Map<String, dynamic>?),
+      job: job['id'] is int && job['title'] is String
+          ? Job.fromJson(job)
+          : null,
       scheduledAt: DateTime.parse(json['scheduled_at'] as String),
       mode: json['mode'] as String? ?? 'online',
       status: json['status'] as String? ?? 'scheduled',
@@ -52,6 +56,10 @@ class Interview extends Equatable {
   final int id;
   final String jobTitle;
   final Company company;
+
+  /// The job's place, work type and pay for the card (format with [Job.place],
+  /// [Job.workloadLabel], [Job.salary]); null if the API sent no job.
+  final Job? job;
   final DateTime scheduledAt;
   final String mode;
   final String status;
@@ -74,6 +82,7 @@ class Interview extends Equatable {
     id,
     jobTitle,
     company,
+    job,
     scheduledAt,
     mode,
     status,

@@ -26,6 +26,7 @@ final _job = Job(
   company: _company,
   budget: 3500000,
   duties: 'Wireframe хийх',
+  featured: true,
 );
 
 void main() {
@@ -78,6 +79,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Бүтээгдэхүүний дизайнер'), findsOneWidget);
     expect(find.text('Танд 92% тохирно'), findsOneWidget);
+    expect(find.text('Онцлох ажлын байр'), findsOneWidget);
     expect(find.text('AI-ээр эрэмбэлсэн'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'дизайнер');

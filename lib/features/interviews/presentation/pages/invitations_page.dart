@@ -95,16 +95,20 @@ class _InvitationsViewState extends State<_InvitationsView> {
                             title: i.jobTitle,
                             company: i.company.name,
                             logo: i.company.logo,
+                            // The job's place and work type, then the
+                            // interview's date and time (the key fact).
                             meta: [
-                              (
-                                AppAssets.pinSm,
-                                '${Fmt.date(i.scheduledAt)} · ${Fmt.time(i.scheduledAt)}',
-                              ),
+                              (AppAssets.pinSm, i.job?.place ?? ''),
                               (
                                 AppAssets.suitcaseCheckSm,
-                                modeLabels[i.mode] ?? i.mode,
+                                i.job?.workloadLabel ?? '',
+                              ),
+                              (
+                                AppAssets.clockSm,
+                                '${Fmt.date(i.scheduledAt)} · ${Fmt.time(i.scheduledAt)}',
                               ),
                             ],
+                            highlight: i.job?.salary ?? '',
                             tag: InterviewTag(interview: i),
                             time: i.createdAt == null
                                 ? ''

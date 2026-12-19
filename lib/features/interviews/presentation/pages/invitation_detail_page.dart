@@ -174,6 +174,14 @@ class _DetailsState extends State<_Details> {
                 color: AppColors.textPrimary,
               ),
             ),
+            if (i.job case final job?) ...[
+              JobMeta([
+                (AppAssets.pinSm, job.place),
+                (AppAssets.suitcaseCheckSm, job.workloadLabel),
+              ]),
+              if (job.salary.isNotEmpty)
+                Text(job.salary, style: AppTextStyles.caption1Bold),
+            ],
             Divider(height: 1, color: AppColors.borderPrimary),
             _Fact(
               icon: AppAssets.calendar,

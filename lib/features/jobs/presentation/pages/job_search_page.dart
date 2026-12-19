@@ -459,6 +459,7 @@ class JobCard extends StatelessWidget {
       company: job.company.name,
       logo: job.company.logo,
       trailing: SaveIcon(saved: job.isSaved, onTap: onSave),
+      featured: job.featured,
       meta: [
         (AppAssets.pinSm, job.place),
         (AppAssets.suitcaseCheckSm, job.workloadLabel),

@@ -4,9 +4,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/bloc/submit_cubit.dart';
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_svg.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/motion/motion.dart';
@@ -21,7 +23,10 @@ import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
 import 'profile_page.dart';
 
-/// "Хувийн мэдээлэл": photo, surname, name and location.
+/// Choices for "Хүйс (заавал биш)"; '' means not given.
+const genderLabels = {'male': 'Эрэгтэй', 'female': 'Эмэгтэй', 'other': 'Бусад'};
+
+/// "Хувийн мэдээлэл": photo, surname, name, location and (optional) gender.
 class PersonalInfoPage extends StatefulWidget {
   const PersonalInfoPage({super.key});
 
@@ -41,17 +46,25 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   /// The location as saved, once loaded; null until then.
   String? _savedLocation;
 
+  /// Gender as chosen and as saved ('' = not given). Employers never see it.
+  String _gender = '';
+  String _savedGender = '';
+
   @override
   void initState() {
     super.initState();
     for (final c in [_last, _first, _location]) {
       c.addListener(_onEdit);
     }
-    _repo.location().then((v) {
+    _repo.personal().then((v) {
       if (!mounted) return;
-      // Don't wipe what the user already typed while it loaded.
-      if (_location.text.isEmpty) _location.text = v;
-      setState(() => _savedLocation = v);
+      // Don't wipe what the user already typed or picked while it loaded.
+      if (_location.text.isEmpty) _location.text = v.location;
+      setState(() {
+        if (_gender == _savedGender) _gender = v.gender;
+        _savedLocation = v.location;
+        _savedGender = v.gender;
+      });
     }, onError: (_) {});
   }
 
@@ -61,7 +74,8 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   bool get _changed =>
       _last.text.trim() != (_user?.lastName ?? '') ||
       _first.text.trim() != (_user?.firstName ?? '') ||
-      _location.text.trim() != (_savedLocation ?? '');
+      _location.text.trim() != (_savedLocation ?? '') ||
+      _gender != _savedGender;
 
   @override
   void dispose() {
@@ -241,6 +255,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               fillColor: AppColors.bgSecondary,
                               bordered: false,
                             ),
+                            _GenderField(
+                              value: _gender,
+                              onChanged: (v) => setState(() => _gender = v),
+                            ),
                           ],
                         ),
                       ),
@@ -260,6 +278,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                         firstName: _first.text.trim(),
                                         lastName: _last.text.trim(),
                                         location: _location.text.trim(),
+                                        gender: _gender,
                                       ),
                                     );
                               },
@@ -272,6 +291,79 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Хүйс" with "Заавал биш" under it: a grey select like the text fields.
+class _GenderField extends StatelessWidget {
+  const _GenderField({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppTextStyles.body2.copyWith(color: AppColors.textPrimary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        Text('Хүйс', style: AppTextStyles.caption1Bold),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xs,
+          children: [
+            DropdownButtonFormField<String>(
+              // null shows "Сонгох"; picking "Хариулахгүй" clears it again.
+              initialValue: value.isEmpty ? null : value,
+              key: ValueKey(value),
+              isExpanded: true,
+              hint: Text(
+                'Сонгох',
+                style: AppTextStyles.body2.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              icon: appSvg(AppAssets.chevronDown, width: 18, height: 18),
+              style: text,
+              dropdownColor: AppColors.bgPrimary,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.bgSecondary,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              items: [
+                for (final MapEntry(:key, value: label) in genderLabels.entries)
+                  DropdownMenuItem(value: key, child: Text(label)),
+                DropdownMenuItem(
+                  value: '',
+                  child: Text(
+                    'Хариулахгүй',
+                    style: text.copyWith(color: AppColors.textTertiary),
+                  ),
+                ),
+              ],
+              onChanged: (v) => onChanged(v ?? ''),
+            ),
+            Text(
+              'Заавал биш',
+              style: AppTextStyles.caption1.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

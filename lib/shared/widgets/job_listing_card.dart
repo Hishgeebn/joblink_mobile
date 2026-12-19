@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'company_logo.dart';
+import 'status_tag.dart';
 import '../../core/theme/app_svg.dart';
 
 /// White card: logo, title and company; two meta items and a bold line; a
@@ -23,6 +24,7 @@ class JobListingCard extends StatelessWidget {
     required this.onPressed,
     this.outlinedButton = false,
     this.trailing,
+    this.featured = false,
   });
 
   final String title;
@@ -41,6 +43,9 @@ class JobListingCard extends StatelessWidget {
   /// Beside the title, e.g. the bookmark.
   final Widget? trailing;
 
+  /// Shows the "Онцлох ажлын байр" badge above the title.
+  final bool featured;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -56,6 +61,8 @@ class JobListingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
+          if (featured)
+            const Align(alignment: Alignment.centerLeft, child: FeaturedTag()),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.sm,
@@ -77,28 +84,7 @@ class JobListingCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              if (meta.isNotEmpty)
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final (icon, text) in meta)
-                      if (text.isNotEmpty)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: AppSpacing.xs,
-                          children: [
-                            appSvg(icon, width: 12, height: 12),
-                            Text(
-                              text,
-                              style: AppTextStyles.caption2.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                  ],
-                ),
+              if (meta.isNotEmpty) JobMeta(meta),
               if (highlight.isNotEmpty)
                 Text(highlight, style: AppTextStyles.caption1Bold),
               Divider(height: 1, color: AppColors.borderPrimary),
@@ -143,6 +129,52 @@ class JobListingCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Онцлох ажлын байр": the badge of a job a platform admin featured.
+class FeaturedTag extends StatelessWidget {
+  const FeaturedTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => StatusTag(
+    label: 'Онцлох ажлын байр',
+    icon: AppAssets.sparkleBrandSm,
+    color: AppColors.textBrandHover,
+    background: AppColors.bgBrandSecondary,
+  );
+}
+
+/// A row of (12px icon, text) facts: place, work type, date. Empty texts are
+/// left out.
+class JobMeta extends StatelessWidget {
+  const JobMeta(this.items, {super.key});
+
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final (icon, text) in items)
+          if (text.isNotEmpty)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                appSvg(icon, width: 12, height: 12),
+                Text(
+                  text,
+                  style: AppTextStyles.caption2.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+      ],
     );
   }
 }
