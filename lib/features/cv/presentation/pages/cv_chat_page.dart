@@ -6,7 +6,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/motion/motion.dart';
-import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/cv_chat.dart';
@@ -65,7 +65,7 @@ class _CvChatViewState extends State<_CvChatView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppTopBar(),
+          const AppBackBar(title: 'Чатбот'),
           Expanded(
             child: SafeArea(
               top: false,

@@ -129,6 +129,11 @@ abstract final class AppAssets {
   static const searchSm = '$_icons/search_sm.svg';
   static const bookmarkFilled = '$_icons/bookmark_filled.svg';
 
+  // Home section (mobile 1)
+  static const chatBubbles = '$_icons/chat_bubbles.svg';
+  static const chevronRightBrand = '$_icons/chevron_right_brand.svg';
+  static const arrowRightGrey = '$_icons/arrow_right_grey.svg';
+
   // Images
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';

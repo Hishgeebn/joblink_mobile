@@ -259,6 +259,7 @@ class _EmailPageState extends State<EmailPage> {
               children: [
                 AppBackBar(
                   title: sentTo == null ? 'И-Мэйл' : 'E-Mail баталгаажуулах',
+                  compact: sentTo != null,
                   onBack: sentTo == null
                       ? null
                       : () => setState(() => _sentTo = null),
@@ -350,7 +351,7 @@ class EmailCodePage extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'E-Mail баталгаажуулах'),
+          const AppBackBar(title: 'E-Mail баталгаажуулах', compact: true),
           Expanded(
             child: _EmailCodeStep(
               email: email,

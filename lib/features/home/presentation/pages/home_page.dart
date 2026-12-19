@@ -115,6 +115,24 @@ class _HomeView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
+                        enter(
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: StatTile(
+                              label: 'Ярилцлагын бэлтгэл',
+                              icon: AppAssets.chatBubbles,
+                              iconBackground: AppColors.bgBrandSecondary,
+                              // No practice interviews exist yet: the AI
+                              // practice needs a backend feature.
+                              value: 0,
+                              chip: 'Хийсэн дадлагын ярилцлага',
+                              onTap: () => open(Routes.interviewPrep),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
                         enter(const HomeHeading('Үндсэн үйлчилгээ')),
                         enter(
                           TileGrid(

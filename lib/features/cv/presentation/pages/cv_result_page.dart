@@ -12,7 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/cv_data.dart';
 import '../cubit/cv_cubits.dart';
@@ -48,7 +48,7 @@ class _CvResultViewState extends State<_CvResultView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppTopBar(),
+          const AppBackBar(title: 'Үр дүн'),
           Expanded(
             child: SafeArea(
               top: false,
@@ -174,13 +174,19 @@ class _Segmented extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selected
-                        ? (i == 0 ? AppColors.bgSecondary : AppColors.bgPrimary)
+                        ? AppColors.bgPrimary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: Text(
-                    labels[i],
-                    style: AppTextStyles.caption1.copyWith(letterSpacing: 0),
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    style: AppTextStyles.caption1.copyWith(
+                      letterSpacing: 0,
+                      color: i == selected
+                          ? AppColors.textPrimary
+                          : Colors.white,
+                    ),
+                    child: Text(labels[i]),
                   ),
                 ),
               ),

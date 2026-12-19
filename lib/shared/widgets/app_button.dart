@@ -27,6 +27,7 @@ class AppButton extends StatelessWidget {
     this.radius = AppRadius.sm,
     this.loading = false,
     this.trailingIcon,
+    this.bold = false,
   });
 
   final String label;
@@ -38,9 +39,13 @@ class AppButton extends StatelessWidget {
   /// SVG asset after the label, e.g. an arrow ("Дутуу асуулт нөхөх →").
   final String? trailingIcon;
 
+  /// Bold label: the design's in-card actions ("Хүсэлт илгээх"); the auth
+  /// screens use the regular weight.
+  final bool bold;
+
   @override
   Widget build(BuildContext context) {
-    final (background, side, style) = switch (variant) {
+    var (background, side, style) = switch (variant) {
       AppButtonVariant.primary => (
         AppColors.btnPrimary,
         BorderSide.none,
@@ -57,6 +62,7 @@ class AppButton extends StatelessWidget {
         AppTextStyles.subheading3.copyWith(color: AppColors.textBrand),
       ),
     };
+    if (bold) style = style.copyWith(fontWeight: FontWeight.w700);
     final lineHeight = style.fontSize! * style.height!;
 
     final enabled = onPressed != null && !loading;

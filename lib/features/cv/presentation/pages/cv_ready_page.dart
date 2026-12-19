@@ -116,6 +116,35 @@ class CvReadyPage extends StatelessWidget {
                             onTap: () => context.push(Routes.recommendedJobs),
                           ),
                         ),
+                        // "✓ CV Илгээх": the same way into the matching jobs.
+                        FadeSlideIn.staggered(
+                          index: 5,
+                          child: Pressable(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  context.push(Routes.recommendedJobs),
+                              icon: appSvg(
+                                AppAssets.checkBrand,
+                                width: 24,
+                                height: 24,
+                              ),
+                              label: const Text('CV Илгээх'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(56),
+                                foregroundColor: AppColors.textBrand,
+                                textStyle: AppTextStyles.body1,
+                                side: BorderSide(
+                                  color: AppColors.strokePrimary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         Center(
                           child: TextButton(
                             onPressed: () => context.go(Routes.home),

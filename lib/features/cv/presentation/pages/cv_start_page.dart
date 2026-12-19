@@ -8,7 +8,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
 import '../widgets/cv_cards.dart';
 import '../../../../core/theme/app_svg.dart';
 
@@ -21,7 +21,7 @@ class CvStartPage extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppTopBar(),
+          const AppBackBar(title: 'CV Үүсгэх'),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),

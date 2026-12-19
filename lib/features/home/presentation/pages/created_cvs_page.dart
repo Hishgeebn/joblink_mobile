@@ -1,12 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/routes.dart';
 import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -14,6 +16,8 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/job_listing_card.dart';
+import '../../../../shared/widgets/snackbars.dart';
+import '../../../profile/data/profile_repository.dart';
 import '../../../cv/domain/cv_data.dart';
 import '../../../cv/presentation/cubit/cv_cubits.dart';
 import '../../../../core/theme/app_svg.dart';
@@ -95,6 +99,7 @@ class CreatedCvsPage extends StatelessWidget {
                           ],
                           complete: data.score == 100,
                           onView: () => context.push(Routes.cvResult),
+                          onDownload: () => _downloadProfile(context),
                         ),
                       ),
                       if (file != null) ...[
@@ -128,6 +133,19 @@ class CreatedCvsPage extends StatelessWidget {
   }
 }
 
+/// The profile CV as a PDF (the API's export of the profile), to share or
+/// save.
+Future<void> _downloadProfile(BuildContext context) async {
+  try {
+    final file = await getIt<ProfileRepository>().exportPdf();
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], title: 'joblink-cv.pdf'),
+    );
+  } catch (e) {
+    if (context.mounted) context.showMessage(ApiException.from(e).message);
+  }
+}
+
 class _CvCard extends StatelessWidget {
   const _CvCard({
     required this.title,
@@ -142,7 +160,7 @@ class _CvCard extends StatelessWidget {
   final bool complete;
   final VoidCallback onView;
 
-  /// The download icon in the corner; only files have one.
+  /// The download icon in the corner.
   final VoidCallback? onDownload;
 
   @override
@@ -240,7 +258,8 @@ class _CvCard extends StatelessWidget {
             children: [
               Container(
                 width: 84,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                // As tall as "Харах" beside it.
+                height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: complete
@@ -256,14 +275,29 @@ class _CvCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              TextButton.icon(
-                onPressed: onView,
-                iconAlignment: IconAlignment.end,
-                icon: appSvg(AppAssets.arrowRightBrand, width: 24, height: 24),
-                label: Text(
-                  'Харах',
-                  style: AppTextStyles.caption1.copyWith(
-                    color: AppColors.textBrandStrong,
+              SizedBox(
+                height: 32,
+                child: TextButton.icon(
+                  onPressed: onView,
+                  iconAlignment: IconAlignment.end,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                  ),
+                  icon: appSvg(
+                    AppAssets.chevronRightBrand,
+                    width: 24,
+                    height: 24,
+                  ),
+                  label: Text(
+                    'Харах',
+                    style: AppTextStyles.caption1.copyWith(
+                      color: AppColors.textBrandStrong,
+                    ),
                   ),
                 ),
               ),

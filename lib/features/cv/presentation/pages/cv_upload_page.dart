@@ -15,7 +15,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_top_bar.dart';
+import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/cv_chat.dart';
 import '../../domain/cv_data.dart';
@@ -67,7 +67,7 @@ class _CvUploadView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppTopBar(),
+          const AppBackBar(title: 'CV файл'),
           Expanded(
             child: BlocConsumer<CvUploadCubit, SubmitState<CvData>>(
               listener: (context, state) {

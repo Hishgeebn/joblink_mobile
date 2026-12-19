@@ -108,7 +108,8 @@ class _ViewState extends State<_View> {
                           ? 'Танд тохирох ${state.count ?? '–'} ажил байна'
                           : 'Нийт ${state.count ?? '–'} ажил байна',
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    // The search group has 8px of its own padding.
+                    const SizedBox(height: AppSpacing.lg + AppSpacing.sm),
                     TextField(
                       controller: _query,
                       onChanged: _typed,
@@ -218,7 +219,7 @@ class _ViewState extends State<_View> {
                               ),
                             ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.lg + AppSpacing.sm),
                     Row(
                       children: [
                         Expanded(

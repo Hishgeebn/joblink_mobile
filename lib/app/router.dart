@@ -20,6 +20,7 @@ import '../features/applications/presentation/pages/applications_page.dart';
 import '../features/home/presentation/pages/created_cvs_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/interviews/presentation/pages/invitation_detail_page.dart';
+import '../features/interviews/presentation/pages/interview_prep_page.dart';
 import '../features/interviews/presentation/pages/invitations_page.dart';
 import '../features/jobs/domain/job.dart';
 import '../features/jobs/presentation/pages/apply_page.dart';
@@ -111,6 +112,10 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.createdCvs,
         builder: (_, _) => const CreatedCvsPage(),
+      ),
+      GoRoute(
+        path: Routes.interviewPrep,
+        builder: (_, _) => const InterviewPrepPage(),
       ),
       GoRoute(
         path: Routes.invitations,

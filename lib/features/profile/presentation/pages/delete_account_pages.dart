@@ -43,7 +43,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Бүртгэл устгах'),
+          const AppBackBar(title: 'Бүртгэл устгах', compact: true),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -258,7 +258,7 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Устгах хүсэлт баталгаажуулах'),
+              const AppBackBar(title: 'Устгах хүсэлт баталгаажуулах', compact: true),
               Expanded(
                 child: Form(
                   key: _formKey,

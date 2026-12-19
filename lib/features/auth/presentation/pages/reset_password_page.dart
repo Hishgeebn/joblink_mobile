@@ -31,7 +31,7 @@ class ResetPasswordPage extends StatelessWidget {
         child: Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Нууц үг солих'),
+              const AppBackBar(title: 'Нууц үг солих', compact: true),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(

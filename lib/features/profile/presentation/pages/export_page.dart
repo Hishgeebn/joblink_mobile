@@ -44,7 +44,7 @@ class ExportPage extends StatelessWidget {
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Миний Мэдээлэл'),
+              const AppBackBar(title: 'Миний Мэдээлэл', compact: true),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(

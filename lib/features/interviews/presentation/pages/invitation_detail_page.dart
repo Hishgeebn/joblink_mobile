@@ -248,7 +248,7 @@ class _DetailsState extends State<_Details> {
               BlocBuilder<InterviewAnswerCubit, SubmitState<Interview>>(
                 builder: (context, state) => AppButton(
                   label: 'Хүсэлт илгээх',
-                  radius: AppRadius.button,
+                  bold: true,
                   loading: state.isLoading,
                   onPressed: _send,
                 ),

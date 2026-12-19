@@ -8,12 +8,17 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_svg.dart';
 
 /// White top bar with a back arrow and a title. Paints behind the status bar.
+///
+/// The design has two: the page bar (58px, 20px title right after the
+/// arrow's 44px box) and, on the verification and password forms, a compact
+/// one (60px, 16px title 12px after the arrow).
 class AppBackBar extends StatelessWidget {
   const AppBackBar({
     super.key,
     required this.title,
     this.onBack,
     this.showBack = true,
+    this.compact = false,
   });
 
   final String title;
@@ -24,6 +29,9 @@ class AppBackBar extends StatelessWidget {
   /// Off on tab roots, which have nowhere to go back to.
   final bool showBack;
 
+  /// The forms' bar: smaller title, more padding.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -31,14 +39,14 @@ class AppBackBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 60,
+          height: compact ? 60 : 58,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? AppSpacing.md : AppSpacing.sm,
               vertical: AppSpacing.sm,
             ),
             child: Row(
-              spacing: AppSpacing.md,
+              spacing: compact ? AppSpacing.md : 0,
               children: [
                 if (showBack)
                   SizedBox.square(
@@ -53,7 +61,7 @@ class AppBackBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: AppTextStyles.h6,
+                    style: compact ? AppTextStyles.body1Bold : AppTextStyles.h6,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

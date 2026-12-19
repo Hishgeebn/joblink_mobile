@@ -20,6 +20,7 @@ abstract final class Routes {
 
   static const createdCvs = '/cvs';
   static const invitations = '/invitations';
+  static const interviewPrep = '/interview-prep';
   static String invitation(int id) => '/invitations/$id';
   static const applications = '/applications';
   static String application(int id) => '/applications/$id';

@@ -62,7 +62,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'И-Мэйл баталгаажуулах'),
+            const AppBackBar(title: 'И-Мэйл баталгаажуулах', compact: true),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(

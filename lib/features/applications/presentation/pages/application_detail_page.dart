@@ -275,16 +275,14 @@ class _Facts extends StatelessWidget {
         Row(
           spacing: AppSpacing.md,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.caption1.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            Text(
+              label,
+              style: AppTextStyles.caption1.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
-            Flexible(
-              flex: 2,
+            // The value sits at the right edge, as in the design.
+            Expanded(
               child: Text(
                 value,
                 textAlign: TextAlign.end,

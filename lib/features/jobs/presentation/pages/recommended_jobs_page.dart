@@ -18,6 +18,7 @@ import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/job.dart';
 import '../cubit/recommended_cubit.dart';
 import '../widgets/filter_sheet.dart';
+import '../widgets/save_button.dart';
 import '../../../../core/theme/app_svg.dart';
 
 /// "AI санал болгосон ажил": jobs matched to the profile, best first.
@@ -191,6 +192,10 @@ class _JobCard extends StatelessWidget {
       title: m.job.title,
       company: m.job.company.name,
       logo: m.job.company.logo,
+      trailing: SaveIcon(
+        saved: m.job.isSaved,
+        onTap: () => context.read<RecommendedCubit>().toggleSaved(m.job.id),
+      ),
       meta: [
         (AppAssets.pinSm, m.job.place),
         (AppAssets.suitcaseCheckSm, m.job.workloadLabel),

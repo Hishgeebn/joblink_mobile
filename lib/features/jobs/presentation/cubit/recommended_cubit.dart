@@ -95,6 +95,40 @@ class RecommendedCubit extends Cubit<RecommendedState> {
     }
   }
 
+  final _saving = <int>{};
+
+  /// The card's bookmark: flips at once, and back if the API says no.
+  Future<void> toggleSaved(int jobId) async {
+    if (_saving.contains(jobId)) return;
+    final match = state.jobs.where((m) => m.job.id == jobId).firstOrNull;
+    if (match == null) return;
+    final saved = !match.job.isSaved;
+    _saving.add(jobId);
+    _setSaved(jobId, saved);
+    try {
+      await _repository.setSaved(jobId, saved);
+    } catch (_) {
+      if (!isClosed) _setSaved(jobId, !saved);
+    } finally {
+      _saving.remove(jobId);
+    }
+  }
+
+  void _setSaved(int jobId, bool saved) => emit(
+    state.copyWith(
+      jobs: [
+        for (final m in state.jobs)
+          m.job.id == jobId
+              ? MatchedJob(
+                  job: m.job.withSaved(saved),
+                  score: m.score,
+                  summary: m.summary,
+                )
+              : m,
+      ],
+    ),
+  );
+
   /// How many jobs [filters] would show, for the sheet's button.
   Future<int> countFor(JobFilters filters) async =>
       (await _repository.recommended(filters: filters)).count;

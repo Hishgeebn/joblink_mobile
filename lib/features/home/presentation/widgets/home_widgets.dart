@@ -180,6 +180,7 @@ class StatTile extends StatelessWidget {
     this.suffix = '',
     this.note,
     this.background,
+    this.chip,
     required this.onTap,
   });
 
@@ -196,6 +197,10 @@ class StatTile extends StatelessWidget {
 
   /// Defaults to the theme's card colour.
   final Color? background;
+
+  /// A grey pill beside the number; makes the full-width card of the design
+  /// ("Ярилцлагын бэлтгэл"): 14px label and a round 40px icon.
+  final String? chip;
   final VoidCallback onTap;
 
   @override
@@ -214,44 +219,67 @@ class StatTile extends StatelessWidget {
               spacing: AppSpacing.lg,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: wide
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
                   spacing: AppSpacing.sm,
                   children: [
                     Expanded(
                       child: Text(
                         label,
-                        style: AppTextStyles.caption1Bold.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                        style:
+                            (wide
+                                    ? AppTextStyles.body2Bold
+                                    : AppTextStyles.caption1Bold)
+                                .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: wide ? 40 : 36,
+                      height: wide ? 40 : 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: iconBackground,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        borderRadius: BorderRadius.circular(
+                          wide ? AppRadius.xl : AppRadius.md,
+                        ),
                       ),
                       child: appSvg(icon, width: 24, height: 24),
                     ),
                   ],
                 ),
-                if (note != null)
+                if (chip != null)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: _number()),
+                      Container(
+                        height: 14,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.bgSecondary,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: Text(
+                          chip!,
+                          style: AppTextStyles.caption2Medium.copyWith(
+                            color: AppColors.fgQuaternary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (note != null)
                   Text(
                     note!,
                     style: AppTextStyles.caption2Medium.copyWith(
                       color: AppColors.textSecondary,
                     ),
                   )
-                else if (value == null)
-                  Text('–', style: AppTextStyles.h6)
                 else
-                  CountUp(
-                    value: value!,
-                    style: AppTextStyles.h6,
-                    format: (n) => '${n.round()}$suffix',
-                  ),
+                  _number(),
               ],
             ),
           ),
@@ -259,6 +287,18 @@ class StatTile extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on StatTile {
+  bool get wide => chip != null;
+
+  Widget _number() => value == null
+      ? Text('–', style: AppTextStyles.h6)
+      : CountUp(
+          value: value!,
+          style: AppTextStyles.h6,
+          format: (n) => '${n.round()}$suffix',
+        );
 }
 
 /// Black bold section heading ("Миний CV").
