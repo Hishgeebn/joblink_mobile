@@ -8,6 +8,7 @@ import '../../features/applications/data/application_repository.dart';
 import '../../features/cv/data/cv_repository.dart';
 import '../../features/home/data/home_repository.dart';
 import '../../features/interviews/data/interview_repository.dart';
+import '../../features/interviews/data/practice_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/profile/data/profile_repository.dart';
@@ -41,10 +42,12 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
     ..registerLazySingleton(() => CvRepository(getIt()))
     ..registerLazySingleton(() => JobsRepository(getIt()))
     ..registerLazySingleton(() => InterviewRepository(getIt()))
+    ..registerLazySingleton(() => PracticeRepository(getIt()))
     ..registerLazySingleton(() => ApplicationRepository(getIt()))
     ..registerLazySingleton(() => NotificationRepository(getIt()))
     ..registerLazySingleton(() => ProfileRepository(getIt(), getIt()))
     ..registerLazySingleton(
-      () => HomeRepository(getIt(), getIt(), getIt(), getIt(), getIt()),
+      () =>
+          HomeRepository(getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
     );
 }

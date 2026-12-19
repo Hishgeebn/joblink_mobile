@@ -4,12 +4,19 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
-/// "CV ҮҮСГЭХ  n/7" with a thin progress bar.
+/// "CV ҮҮСГЭХ  n/7" with a thin progress bar. The practice interview uses it
+/// too, with its own [label].
 class CvProgressHeader extends StatelessWidget {
-  const CvProgressHeader({super.key, required this.step, this.total = 7});
+  const CvProgressHeader({
+    super.key,
+    required this.step,
+    this.total = 7,
+    this.label = 'CV ҮҮСГЭХ',
+  });
 
   final int step;
   final int total;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +27,7 @@ class CvProgressHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'CV ҮҮСГЭХ',
+              label,
               style: AppTextStyles.caption2Medium.copyWith(
                 color: AppColors.onSurface,
               ),

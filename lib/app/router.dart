@@ -20,7 +20,10 @@ import '../features/applications/presentation/pages/applications_page.dart';
 import '../features/home/presentation/pages/created_cvs_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/interviews/presentation/pages/invitation_detail_page.dart';
+import '../features/interviews/domain/practice.dart';
 import '../features/interviews/presentation/pages/interview_prep_page.dart';
+import '../features/interviews/presentation/pages/practice_page.dart';
+import '../features/interviews/presentation/pages/practice_result_page.dart';
 import '../features/interviews/presentation/pages/invitations_page.dart';
 import '../features/jobs/domain/job.dart';
 import '../features/jobs/presentation/pages/apply_page.dart';
@@ -116,6 +119,24 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.interviewPrep,
         builder: (_, _) => const InterviewPrepPage(),
+      ),
+      GoRoute(
+        path: Routes.practice,
+        builder: (_, state) {
+          final query = state.uri.queryParameters;
+          final id = int.tryParse(query['id'] ?? '');
+          return PracticePage(
+            id: id,
+            kind: id == null
+                ? PracticeKind.parse(query['kind']) ?? PracticeKind.hr
+                : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/interview-prep/result/:id',
+        builder: (_, state) =>
+            PracticeResultPage(id: int.parse(state.pathParameters['id']!)),
       ),
       GoRoute(
         path: Routes.invitations,

@@ -19,6 +19,7 @@ class AppBackBar extends StatelessWidget {
     this.onBack,
     this.showBack = true,
     this.compact = false,
+    this.trailing,
   });
 
   final String title;
@@ -31,6 +32,9 @@ class AppBackBar extends StatelessWidget {
 
   /// The forms' bar: smaller title, more padding.
   final bool compact;
+
+  /// An action at the end of the bar (e.g. "Дуусгах").
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,7 @@ class AppBackBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                ?trailing,
               ],
             ),
           ),

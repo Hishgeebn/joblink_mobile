@@ -11,17 +11,23 @@ class ChatInputBar extends StatefulWidget {
   const ChatInputBar({
     super.key,
     required this.onSend,
-    required this.onPlus,
+    this.onPlus,
     this.enabled = true,
     this.hint = 'Туршлага, боловсрол, хийсэн зүйлээ бичнэ үү...',
+    this.maxLines = 3,
   });
 
   final ValueChanged<String> onSend;
-  final VoidCallback onPlus;
+
+  /// The "+" that uploads a CV file; none without it.
+  final VoidCallback? onPlus;
 
   /// Off while the current question is answered with a card.
   final bool enabled;
   final String hint;
+
+  /// Lines the field grows to before it scrolls.
+  final int maxLines;
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -57,17 +63,20 @@ class _ChatInputBarState extends State<ChatInputBar> {
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          IconButton(
-            onPressed: widget.onPlus,
-            tooltip: 'CV файл оруулах',
-            icon: appSvg(AppAssets.plus, width: 24, height: 24),
-          ),
+          if (widget.onPlus case final onPlus?)
+            IconButton(
+              onPressed: onPlus,
+              tooltip: 'CV файл оруулах',
+              icon: appSvg(AppAssets.plus, width: 24, height: 24),
+            )
+          else
+            const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: TextField(
               controller: _controller,
               enabled: widget.enabled,
               minLines: 1,
-              maxLines: 3,
+              maxLines: widget.maxLines,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _send(),
               style: AppTextStyles.body2.copyWith(color: AppColors.textPrimary),

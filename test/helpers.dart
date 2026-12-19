@@ -22,6 +22,7 @@ const homeSummary = HomeSummary(
   newInvitations: 2,
   applications: 3,
   unread: 1,
+  practiceDone: 4,
 );
 
 /// Fresh DI with an in-memory keychain and a mocked [AuthRepository].
