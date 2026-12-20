@@ -26,7 +26,11 @@ class ExportPage extends StatelessWidget {
     await cubit.submit(() async {
       final file = await getIt<ProfileRepository>().exportPdf();
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], title: 'monday-data.pdf'),
+        ShareParams(
+          files: [file],
+          fileNameOverrides: [file.name],
+          title: file.name,
+        ),
       );
     });
   }

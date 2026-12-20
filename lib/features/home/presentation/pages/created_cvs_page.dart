@@ -138,9 +138,15 @@ class CreatedCvsPage extends StatelessWidget {
 /// save.
 Future<void> _downloadProfile(BuildContext context) async {
   try {
-    final file = await getIt<ProfileRepository>().exportPdf();
+    final file = await getIt<ProfileRepository>().exportPdf(
+      name: 'monday-cv.pdf',
+    );
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], title: 'monday-cv.pdf'),
+      ShareParams(
+        files: [file],
+        fileNameOverrides: [file.name],
+        title: file.name,
+      ),
     );
   } catch (e) {
     if (context.mounted) context.showMessage(ApiException.from(e).message);

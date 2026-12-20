@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../../core/network/api_client.dart';
 import '../domain/cv_analysis.dart';
@@ -96,12 +98,15 @@ class CvRepository {
   Future<void> saveSkills(List<String> skills) =>
       _dio.patch<void>('profiles/me/', data: {'skills': skills});
 
-  Future<void> uploadResume({
-    required String path,
-    required String fileName,
-  }) async {
+  /// From the file's path on phones, from its bytes on the web (no paths).
+  Future<void> uploadResume(XFile file) async {
     final form = FormData.fromMap({
-      'resume': await MultipartFile.fromFile(path, filename: fileName),
+      'resume': !kIsWeb
+          ? await MultipartFile.fromFile(file.path, filename: file.name)
+          : MultipartFile.fromBytes(
+              await file.readAsBytes(),
+              filename: file.name,
+            ),
     });
     await _dio.patch<void>('profiles/me/', data: form);
   }

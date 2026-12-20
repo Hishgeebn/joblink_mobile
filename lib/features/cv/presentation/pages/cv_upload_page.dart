@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -54,14 +52,14 @@ class _CvUploadView extends StatelessWidget {
       allowedExtensions: const ['pdf', 'doc', 'docx'],
     );
     final file = files.firstOrNull;
-    if (file == null || file.path == null) return;
-    if (await File(file.path!).length() > _maxBytes) {
+    if (file == null) return;
+    if ((await file.length() ?? 0) > _maxBytes) {
       if (context.mounted) {
         context.showMessage(tr('Файл хэт том байна (хамгийн ихдээ 5 MB).'));
       }
       return;
     }
-    await cubit.upload(path: file.path!, name: file.name);
+    await cubit.upload(file.xFile);
   }
 
   @override

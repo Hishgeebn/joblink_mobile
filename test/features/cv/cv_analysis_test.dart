@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -105,15 +106,11 @@ void main() {
   });
 
   group('CvUploadCubit', () {
+    setUpAll(() => registerFallbackValue(XFile('')));
     late MockCvRepository repo;
     setUp(() {
       repo = MockCvRepository();
-      when(
-        () => repo.uploadResume(
-          path: any(named: 'path'),
-          fileName: any(named: 'fileName'),
-        ),
-      ).thenAnswer((_) async {});
+      when(() => repo.uploadResume(any())).thenAnswer((_) async {});
       when(repo.load).thenAnswer((_) async => _data);
     });
 
@@ -122,7 +119,7 @@ void main() {
       final cubit = CvUploadCubit(repo);
       final phases = <CvUploadPhase>[];
       final sub = cubit.stream.listen((s) => phases.add(s.phase));
-      await cubit.upload(path: '/tmp/cv.pdf', name: 'cv.pdf');
+      await cubit.upload(XFile('/tmp/cv.pdf', name: 'cv.pdf'));
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
       expect(phases, [
@@ -139,7 +136,7 @@ void main() {
     test('a failed analysis keeps the file and can be retried', () async {
       when(repo.analyze).thenThrow(Exception('timeout'));
       final cubit = CvUploadCubit(repo);
-      await cubit.upload(path: '/tmp/cv.pdf', name: 'cv.pdf');
+      await cubit.upload(XFile('/tmp/cv.pdf', name: 'cv.pdf'));
       expect(cubit.state.phase, CvUploadPhase.done);
       expect(cubit.state.analysis, isNull);
       expect(cubit.state.analysisError, isNotNull);
@@ -150,14 +147,9 @@ void main() {
     });
 
     test('a failed upload says why and skips the analysis', () async {
-      when(
-        () => repo.uploadResume(
-          path: any(named: 'path'),
-          fileName: any(named: 'fileName'),
-        ),
-      ).thenThrow(Exception('offline'));
+      when(() => repo.uploadResume(any())).thenThrow(Exception('offline'));
       final cubit = CvUploadCubit(repo);
-      await cubit.upload(path: '/tmp/cv.pdf', name: 'cv.pdf');
+      await cubit.upload(XFile('/tmp/cv.pdf', name: 'cv.pdf'));
       expect(cubit.state.phase, CvUploadPhase.idle);
       expect(cubit.state.error, isNotNull);
       verifyNever(repo.analyze);
