@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/motion/motion.dart';
 
 import '../../../../app/routes.dart';
-import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,20 +13,24 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
+import '../../domain/cv_analysis.dart';
 import '../../domain/cv_data.dart';
 import '../cubit/cv_cubits.dart';
+import '../widgets/cv_analysis_widgets.dart';
 import '../widgets/cv_cards.dart';
 import '../widgets/cv_preview_card.dart';
 import '../widgets/cv_progress_header.dart';
 
-/// The CV preview and its completeness check, before confirming it.
+/// The CV preview and its analysis, before confirming it: the AI's score,
+/// strengths, improvements and suggested profile fields when the uploaded
+/// file was analysed, else the profile completeness check.
 class CvResultPage extends StatelessWidget {
   const CvResultPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CvDataCubit(getIt())..load(),
+      create: (_) => CvResultCubit(getIt())..load(),
       child: const _CvResultView(),
     );
   }
@@ -42,13 +45,26 @@ class _CvResultView extends StatefulWidget {
 
 class _CvResultViewState extends State<_CvResultView> {
   int _tab = 0;
+  bool _tabPicked = false;
+
+  void _rerun(BuildContext context, CvResultState state) {
+    if (state.data?.resumeUrl == null) {
+      context.showMessage(
+        'AI шинжилгээ хийхийн тулд эхлээд CV файлаа оруулна уу.',
+      );
+      context.pushReplacement(Routes.cvUpload);
+      return;
+    }
+    setState(() => _tab = 1);
+    context.read<CvResultCubit>().analyze();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Үр дүн'),
+          const AppBackBar(title: 'Үр дүн харах'),
           Expanded(
             child: SafeArea(
               top: false,
@@ -57,30 +73,53 @@ class _CvResultViewState extends State<_CvResultView> {
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.lgWide,
                 ),
-                child: BlocBuilder<CvDataCubit, SubmitState<CvData>>(
+                child: BlocConsumer<CvResultCubit, CvResultState>(
+                  listener: (context, state) {
+                    if (state.message != null) {
+                      context.showMessage(state.message!);
+                    }
+                    // Open on the analysis when there is a real one.
+                    if (!_tabPicked && !state.loading) {
+                      _tabPicked = true;
+                      if (state.analysis?.isAi == true) {
+                        setState(() => _tab = 1);
+                      }
+                    }
+                  },
                   builder: (context, state) {
                     final data = state.data;
+                    final analysis = state.analysis;
                     return Column(
                       spacing: AppSpacing.lgWide,
                       children: [
                         const CvProgressHeader(step: 3),
                         _Segmented(
-                          labels: const ['Урьдчилж харах', 'Дүн шинжилгээ'],
+                          labels: [
+                            'Урьдчилж харах',
+                            analysis?.isAi == true
+                                ? 'AI дүн шинжилгээ'
+                                : 'Дүн шинжилгээ',
+                          ],
                           selected: _tab,
                           onChanged: (i) => setState(() => _tab = i),
                         ),
                         Expanded(
                           child: FadeSwitcher(
-                            child: switch (state.status) {
-                              SubmitStatus.failure => _Retry(
+                            child: switch (state) {
+                              CvResultState(error: final error?) => _Retry(
                                 key: const ValueKey('error'),
-                                message: state.error!,
-                                onRetry: context.read<CvDataCubit>().load,
+                                message: error,
+                                onRetry: context.read<CvResultCubit>().load,
                               ),
                               _ when data == null => const Center(
                                 key: ValueKey('loading'),
                                 child: CircularProgressIndicator(),
                               ),
+                              _ when _tab == 1 && state.analyzing =>
+                                const SingleChildScrollView(
+                                  key: ValueKey('analyzing'),
+                                  child: CvAnalyzingCard(),
+                                ),
                               _ => SingleChildScrollView(
                                 key: ValueKey(_tab),
                                 child: _tab == 0
@@ -88,7 +127,12 @@ class _CvResultViewState extends State<_CvResultView> {
                                         scale: 0.98,
                                         child: CvPreviewCard(data: data),
                                       )
-                                    : _Analysis(data: data),
+                                    : analysis == null
+                                    ? _Analysis(data: data)
+                                    : _AiAnalysis(
+                                        analysis: analysis,
+                                        applying: state.applying,
+                                      ),
                               ),
                             },
                           ),
@@ -110,10 +154,14 @@ class _CvResultViewState extends State<_CvResultView> {
                                 Expanded(
                                   child: CvIconButton(
                                     icon: AppAssets.resetCircle,
-                                    label: 'AI шинэчлэх',
-                                    onTap: () => context.showMessage(
-                                      'AI-аар сайжруулах боломж удахгүй нэмэгдэнэ.',
-                                    ),
+                                    label: state.analyzing
+                                        ? 'Шинжилж байна…'
+                                        : 'AI шинэчлэх',
+                                    onTap: () {
+                                      if (!state.analyzing && data != null) {
+                                        _rerun(context, state);
+                                      }
+                                    },
                                   ),
                                 ),
                               ],
@@ -136,6 +184,45 @@ class _CvResultViewState extends State<_CvResultView> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The AI's analysis ("AI ANALYSIS" frame): score card, strengths and
+/// improvements, what it read, and the suggested profile fields. When the
+/// AI wasn't available, the profile completeness with the reason instead.
+class _AiAnalysis extends StatelessWidget {
+  const _AiAnalysis({required this.analysis, required this.applying});
+
+  final CvAnalysis analysis;
+  final bool applying;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!analysis.isAi) {
+      // No AI score: the labelled profile score with the reason, then the
+      // section checklist (the same tips the API sends as improvements).
+      return _Analysis(
+        data: context.read<CvResultCubit>().state.data!,
+        header: CvScoreCard(analysis: analysis),
+      );
+    }
+    final pending = analysis.pendingSuggestions;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.lgWide,
+      children: [
+        FadeSlideIn(child: CvScoreCard(analysis: analysis)),
+        CvAnalysisDetails(analysis: analysis),
+        if (pending.isNotEmpty)
+          FadeSlideIn(
+            child: CvSuggestionsCard(
+              suggestions: pending,
+              applying: applying,
+              onApply: context.read<CvResultCubit>().apply,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -200,9 +287,12 @@ class _Segmented extends StatelessWidget {
 /// Profile score (sections filled, not an AI judgement) and a card per
 /// section.
 class _Analysis extends StatelessWidget {
-  const _Analysis({required this.data});
+  const _Analysis({required this.data, this.header});
 
   final CvData data;
+
+  /// Replaces the profile score card (with the failed analysis' note).
+  final Widget? header;
 
   static const _tips = {
     CvSection.personal: (
@@ -230,49 +320,51 @@ class _Analysis extends StatelessWidget {
       spacing: AppSpacing.lgWide,
       children: [
         FadeSlideIn(
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.bgBrandSecondary,
-              border: Border.all(color: AppColors.strokeSecondary),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.md,
-              children: [
-                Text(
-                  'ПРОФАЙЛЫН ОНОО',
-                  style: AppTextStyles.body1Medium.copyWith(
-                    color: AppColors.textBrandStrong,
-                  ),
+          child:
+              header ??
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.bgBrandSecondary,
+                  border: Border.all(color: AppColors.strokeSecondary),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.md,
                   children: [
-                    CountUp(
-                      value: data.score,
-                      style: AppTextStyles.display2.copyWith(
-                        color: AppColors.textBrandHover,
+                    Text(
+                      'ПРОФАЙЛЫН ОНОО',
+                      style: AppTextStyles.body1Medium.copyWith(
+                        color: AppColors.textBrandStrong,
                       ),
                     ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        CountUp(
+                          value: data.score,
+                          style: AppTextStyles.display2.copyWith(
+                            color: AppColors.textBrandHover,
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: Text('/100', style: AppTextStyles.body1Medium),
+                        ),
+                      ],
+                    ),
                     Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Text('/100', style: AppTextStyles.body1Medium),
+                      padding: const EdgeInsets.all(10),
+                      child: Text(
+                        'Таны CV-ийн ${CvSection.values.length} хэсгээс ${data.completeCount} нь бүрэн байна.',
+                        style: AppTextStyles.caption1Medium,
+                      ),
                     ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Text(
-                    'Таны CV-ийн ${CvSection.values.length} хэсгээс ${data.completeCount} нь бүрэн байна.',
-                    style: AppTextStyles.caption1Medium,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
         ),
         for (final (i, section) in CvSection.values.indexed)
           FadeSlideIn.staggered(

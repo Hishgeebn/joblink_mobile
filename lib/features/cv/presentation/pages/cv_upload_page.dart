@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/motion/motion.dart';
 
 import '../../../../app/routes.dart';
-import '../../../../core/bloc/submit_cubit.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -17,16 +16,18 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/snackbars.dart';
+import '../../domain/cv_analysis.dart';
 import '../../domain/cv_chat.dart';
 import '../../domain/cv_data.dart';
 import '../cubit/cv_cubits.dart';
+import '../widgets/cv_analysis_widgets.dart';
 import '../widgets/cv_cards.dart';
 import '../widgets/cv_checklist.dart';
 import '../widgets/cv_progress_header.dart';
 import '../../../../core/theme/app_svg.dart';
 
-/// Upload a CV file to the profile, then see which profile sections are
-/// still missing. The file isn't read by AI yet.
+/// Upload a CV file to the profile; the AI then analyses it ("AI ANALYSIS")
+/// and the page shows its score next to which profile sections are missing.
 class CvUploadPage extends StatelessWidget {
   const CvUploadPage({super.key});
 
@@ -67,16 +68,18 @@ class _CvUploadView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'CV файл'),
+          const AppBackBar(title: 'AI дүн шинжилгээ'),
           Expanded(
-            child: BlocConsumer<CvUploadCubit, SubmitState<CvData>>(
-              listener: (context, state) {
-                if (state.status == SubmitStatus.failure) {
-                  context.showMessage(state.error!);
-                }
-              },
+            child: BlocConsumer<CvUploadCubit, CvUploadState>(
+              listenWhen: (a, b) => b.error != null && a.error != b.error,
+              listener: (context, state) => context.showMessage(state.error!),
               builder: (context, state) {
                 final data = state.data;
+                final analysis = state.analysis;
+                final saved =
+                    state.phase == CvUploadPhase.analyzing ||
+                    state.phase == CvUploadPhase.done;
+                final done = state.phase == CvUploadPhase.done;
                 return ListView(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
@@ -90,19 +93,19 @@ class _CvUploadView extends StatelessWidget {
                         children: [
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
-                              data == null
-                                  ? 'Илүү сайн CV.\nИлүү олон боломж.'
-                                  : 'Таны CV хадгалагдлаа.',
-                              style: AppTextStyles.h4,
-                            ),
+                            child: Text(switch (state.phase) {
+                              CvUploadPhase.done when analysis != null =>
+                                'Таны CV-г шинжиллээ.',
+                              CvUploadPhase.done => 'Таны CV хадгалагдлаа.',
+                              CvUploadPhase.analyzing =>
+                                'Таны CV-г шинжилж байна.',
+                              _ => 'Илүү сайн CV.\nИлүү олон боломж.',
+                            }, style: AppTextStyles.h4),
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Text(
-                              data == null
-                                  ? 'CV файлаа профайлдаа хадгалаад, дутуу мэдээллээ\nAI туслахтай нөхөөрэй.'
-                                  : 'Профайлын мэдээллээ бүрэн болгосноор\nилүү тохирох ажил санал болгоно.',
+                              'AI таны мэдээллийг уншиж, бүтэц болон агуулгыг сайжруулна.',
                               style: AppTextStyles.caption2,
                             ),
                           ),
@@ -111,19 +114,36 @@ class _CvUploadView extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     DashedBox(
-                      onTap: state.isLoading ? null : () => _pick(context),
+                      onTap: state.isBusy ? null : () => _pick(context),
                       child: FadeSwitcher(
                         alignment: Alignment.center,
                         child: _DropZoneContent(
-                          key: ValueKey((state.isLoading, data == null)),
-                          loading: state.isLoading,
-                          fileName: data == null
-                              ? null
-                              : context.read<CvUploadCubit>().fileName,
+                          key: ValueKey((
+                            state.phase == CvUploadPhase.uploading,
+                            saved,
+                          )),
+                          loading: state.phase == CvUploadPhase.uploading,
+                          fileName: saved
+                              ? context.read<CvUploadCubit>().fileName
+                              : null,
                         ),
                       ),
                     ),
-                    if (data != null) ...[
+                    if (state.phase == CvUploadPhase.analyzing) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      const FadeSlideIn(child: CvAnalyzingCard()),
+                    ],
+                    if (done && analysis != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      FadeSlideIn(child: _AnalysisSummary(analysis: analysis)),
+                    ],
+                    if (done && state.analysisError != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      FadeSlideIn(
+                        child: _AnalysisFailed(message: state.analysisError!),
+                      ),
+                    ],
+                    if (done && data != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       FadeSlideIn(child: CvChecklist(data: data)),
                       const SizedBox(height: AppSpacing.md),
@@ -138,6 +158,53 @@ class _CvUploadView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The score (AI or, labelled, the profile's) with the way to the full
+/// result.
+class _AnalysisSummary extends StatelessWidget {
+  const _AnalysisSummary({required this.analysis});
+
+  final CvAnalysis analysis;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        CvScoreCard(analysis: analysis),
+        AppButton(
+          label: 'Дэлгэрэнгүй дүн харах',
+          trailingIcon: AppAssets.arrowRightWhite,
+          onPressed: () => context.pushReplacement(Routes.cvResult),
+        ),
+      ],
+    );
+  }
+}
+
+/// The file is saved but the analysis request failed (network, the daily
+/// limit): say why and offer to try again.
+class _AnalysisFailed extends StatelessWidget {
+  const _AnalysisFailed({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return CvTipCard(
+      icon: AppAssets.plusWarning,
+      iconBackground: AppColors.bgWarningPrimary,
+      title: 'AI шинжилгээ хийгдсэнгүй',
+      caption: message,
+      captionStyle: AppTextStyles.caption2,
+      trailing: TextButton(
+        onPressed: context.read<CvUploadCubit>().analyze,
+        child: const Text('Дахин'),
       ),
     );
   }
