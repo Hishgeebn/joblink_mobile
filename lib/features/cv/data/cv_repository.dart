@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
+import '../domain/cv_analysis.dart';
 import '../domain/cv_data.dart';
 
 /// Reads and fills in the job seeker's profile for the CV screens.
@@ -103,5 +104,38 @@ class CvRepository {
       'resume': await MultipartFile.fromFile(path, filename: fileName),
     });
     await _dio.patch<void>('profiles/me/', data: form);
+  }
+
+  /// The latest AI analysis of the current CV file, or null when there is
+  /// none (never run, or another file was uploaded since).
+  Future<CvAnalysis?> latestAnalysis() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        'profiles/me/cv-analysis/',
+      );
+      return CvAnalysis.fromJson(res.data!);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Runs the AI analysis of the uploaded CV file. The AI takes up to
+  /// ~25 s, and a sleeping Render instance ~50 s more to wake up.
+  Future<CvAnalysis> analyze() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      'profiles/me/cv-analysis/',
+      options: Options(receiveTimeout: const Duration(seconds: 100)),
+    );
+    return CvAnalysis.fromJson(res.data!);
+  }
+
+  /// Saves the picked suggestions to the profile.
+  Future<CvAnalysis> applySuggestions(List<String> keys) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      'profiles/me/cv-analysis/apply/',
+      data: {'keys': keys},
+    );
+    return CvAnalysis.fromJson(res.data!);
   }
 }

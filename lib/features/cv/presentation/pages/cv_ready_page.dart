@@ -17,7 +17,7 @@ import '../cubit/cv_cubits.dart';
 import '../widgets/cv_cards.dart';
 import '../../../../core/theme/app_svg.dart';
 
-/// "Таны CV бэлэн боллоо": profile score, matching jobs, and the way to them.
+/// "Таны CV бэлэн боллоо": the AI's CV score (else the profile score), matching jobs, and the way to them.
 class CvReadyPage extends StatelessWidget {
   const CvReadyPage({super.key});
 
@@ -30,7 +30,7 @@ class CvReadyPage extends StatelessWidget {
           child:
               BlocConsumer<
                 CvReadyCubit,
-                SubmitState<({CvData data, int jobs})>
+                SubmitState<({CvData data, int jobs, int? aiScore})>
               >(
                 listener: (context, state) {
                   if (state.status == SubmitStatus.failure) {
@@ -87,7 +87,8 @@ class CvReadyPage extends StatelessWidget {
                         FadeSlideIn.staggered(
                           index: 3,
                           child: _Stats(
-                            score: ready?.data.score,
+                            score: ready?.aiScore ?? ready?.data.score,
+                            ai: ready?.aiScore != null,
                             jobs: ready?.jobs,
                           ),
                         ),
@@ -222,9 +223,12 @@ class _SuccessBadge extends StatelessWidget {
 }
 
 class _Stats extends StatelessWidget {
-  const _Stats({this.score, this.jobs});
+  const _Stats({this.score, this.ai = false, this.jobs});
 
   final int? score;
+
+  /// [score] is the AI's CV score, not the profile completeness.
+  final bool ai;
   final int? jobs;
 
   @override
@@ -262,7 +266,7 @@ class _Stats extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            stat(score, '%', 'Профайлын оноо'),
+            stat(score, '%', ai ? 'Нийцлийн оноо' : 'Профайлын оноо'),
             VerticalDivider(width: 1, color: AppColors.borderPrimary),
             stat(jobs, '', 'Тохирох ажил'),
           ],
