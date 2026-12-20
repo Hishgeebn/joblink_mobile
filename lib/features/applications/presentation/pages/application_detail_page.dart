@@ -17,6 +17,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/application.dart';
 import '../cubit/application_cubits.dart';
 import '../widgets/application_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Application Details": the job, the application's facts, what was sent,
 /// the timeline and a way to reach the company.
@@ -32,7 +33,7 @@ class ApplicationDetailPage extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'Анкетын дэлгэрэнгүй'),
+            AppBackBar(title: tr('Анкетын дэлгэрэнгүй')),
             Expanded(
               child:
                   BlocBuilder<
@@ -77,7 +78,7 @@ class _Sections extends StatelessWidget {
 
   Future<void> _open(BuildContext context, Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) context.showMessage('Нээж чадсангүй.');
+    if (!ok && context.mounted) context.showMessage(tr('Нээж чадсангүй.'));
   }
 
   @override
@@ -115,7 +116,7 @@ class _Sections extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.xs),
                         child: Text(
-                          'Анкетын төлөв',
+                          tr('Анкетын төлөв'),
                           style: AppTextStyles.body2Medium.copyWith(
                             color: AppColors.onSurface,
                           ),
@@ -149,29 +150,30 @@ class _Sections extends StatelessWidget {
                 AppSpacing.lg,
               ),
               child: _Facts([
-                if (job != null && job.place.isNotEmpty) ('Байршил', job.place),
+                if (job != null && job.place.isNotEmpty)
+                  (tr('Байршил'), job.place),
                 if (job != null && job.workloadLabel.isNotEmpty)
-                  ('Ажлын төрөл', job.workloadLabel),
-                ('Илгээсэн', Fmt.date(a.createdAt)),
+                  (tr('Ажлын төрөл'), job.workloadLabel),
+                (tr('Илгээсэн'), Fmt.date(a.createdAt)),
               ]),
             ),
           ],
         ),
       ),
       _Section(
-        title: 'Анкетын мэдээлэл',
+        title: tr('Анкетын мэдээлэл'),
         child: _Facts([
-          ('Анкетын дугаар', '№${a.id}'),
-          ('Анкетын төлөв', a.stageLabel),
-          ('Сүүлд шинэчилсэн', Fmt.date(a.updatedAt ?? a.createdAt)),
+          (tr('Анкетын дугаар'), '№${a.id}'),
+          (tr('Анкетын төлөв'), a.stageLabel),
+          (tr('Сүүлд шинэчилсэн'), Fmt.date(a.updatedAt ?? a.createdAt)),
         ]),
       ),
       _Section(
-        title: 'Илгээсэн баримт бичиг',
+        title: tr('Илгээсэн баримт бичиг'),
         child: _Documents(application: a, onOpen: (u) => _open(context, u)),
       ),
       _Section(
-        title: 'Анкетын явц',
+        title: tr('Анкетын явц'),
         child: _Progress(application: a),
       ),
       if (contact != null)
@@ -184,9 +186,12 @@ class _Sections extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xs,
                 children: [
-                  Text('Тусламж хэрэгтэй юу?', style: AppTextStyles.body1Bold),
                   Text(
-                    'Анкеттай холбоотой асуултаа хүний нөөцөөс лавлаарай.',
+                    tr('Тусламж хэрэгтэй юу?'),
+                    style: AppTextStyles.body1Bold,
+                  ),
+                  Text(
+                    tr('Анкеттай холбоотой асуултаа хүний нөөцөөс лавлаарай.'),
                     style: AppTextStyles.caption1.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -194,7 +199,7 @@ class _Sections extends StatelessWidget {
                 ],
               ),
               ArrowLinkButton(
-                label: 'Хүний нөөцтэй холбогдох',
+                label: tr('Хүний нөөцтэй холбогдох'),
                 outlined: false,
                 onPressed: () => _open(context, contact),
               ),
@@ -320,7 +325,7 @@ class _Documents extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
             children: [
-              Text('Мотивацын захидал', style: AppTextStyles.body1Bold),
+              Text(tr('Мотивацын захидал'), style: AppTextStyles.body1Bold),
               Text(application.coverLetter, style: AppTextStyles.body2),
             ],
           ),
@@ -341,22 +346,22 @@ class _Documents extends StatelessWidget {
           final ext = name.contains('.') ? name.split('.').last : '';
           return _DocumentRow(
             name: name,
-            caption: ext.isEmpty ? 'CV файл' : '${ext.toUpperCase()} · CV',
+            caption: ext.isEmpty ? tr('CV файл') : '${ext.toUpperCase()} · CV',
             action: appSvg(AppAssets.downloadArrow, width: 24, height: 24),
             onTap: () => onOpen(Uri.parse(resume)),
           );
         }(),
       if (application.coverLetter.trim().isNotEmpty)
         _DocumentRow(
-          name: 'Мотивацын захидал',
-          caption: 'Текст',
+          name: tr('Мотивацын захидал'),
+          caption: tr('Текст'),
           action: appSvg(AppAssets.arrowRightBrand, width: 24, height: 24),
           onTap: () => _showLetter(context),
         ),
     ];
     if (rows.isEmpty) {
       return Text(
-        'Баримт бичиг хавсаргаагүй.',
+        tr('Баримт бичиг хавсаргаагүй.'),
         style: AppTextStyles.caption1.copyWith(color: AppColors.textSecondary),
       );
     }
@@ -568,8 +573,8 @@ class _StageLabel extends StatelessWidget {
     final caption = switch (step.state) {
       ProgressState.done =>
         date == null ? step.caption : '${step.caption} · ${Fmt.date(date!)}',
-      ProgressState.current => 'Одоо энэ шатанд',
-      ProgressState.waiting => 'Хүлээгдэж байна',
+      ProgressState.current => tr('Одоо энэ шатанд'),
+      ProgressState.waiting => tr('Хүлээгдэж байна'),
     };
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,7 +608,7 @@ class _StageLabel extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
-              'Явагдаж байна',
+              tr('Явагдаж байна'),
               style: AppTextStyles.caption2Medium.copyWith(
                 color: AppColors.bgContainer,
               ),

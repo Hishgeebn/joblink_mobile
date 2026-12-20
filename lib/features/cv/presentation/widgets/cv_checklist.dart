@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/cv_data.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Which CV sections the profile has filled ("Бүрэн") and which it lacks
 /// ("Сайжруулах").
@@ -53,7 +54,7 @@ class CvChecklist extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    'Профайлын бүрэн байдал',
+                    tr('Профайлын бүрэн байдал'),
                     style: AppTextStyles.caption1Medium.copyWith(
                       color: AppColors.textBrandHover,
                     ),
@@ -62,7 +63,7 @@ class CvChecklist extends StatelessWidget {
                 CountUp(
                   value: data.completeCount,
                   format: (n) =>
-                      '${n.round()}/${CvSection.values.length} хэсэг',
+                      tr('{0}/{1} хэсэг', [n.round(), CvSection.values.length]),
                   style: AppTextStyles.caption2Medium.copyWith(
                     color: AppColors.textBrandHover,
                   ),
@@ -105,7 +106,7 @@ class CvChecklist extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      data.isComplete(section) ? 'Бүрэн' : 'Сайжруулах',
+                      data.isComplete(section) ? tr('Бүрэн') : tr('Сайжруулах'),
                       style: AppTextStyles.caption2Bold.copyWith(
                         color: data.isComplete(section)
                             ? AppColors.success

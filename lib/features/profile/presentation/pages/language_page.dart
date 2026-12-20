@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,22 +9,44 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/snackbars.dart';
 import '../../../../shared/widgets/status_tag.dart';
 import '../widgets/settings_widgets.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/app_language.dart';
+import '../../../../core/l10n/tr.dart';
 
-/// "Хэлний тохиргоо". Only Mongolian exists so far; the others are shown as
-/// coming.
-class LanguagePage extends StatelessWidget {
+/// "Хэлний тохиргоо": Mongolian, English or Chinese, for the whole app.
+/// "Хадгалах" applies it; jobs and companies written in another language
+/// then come translated by the API.
+class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
+
+  @override
+  State<LanguagePage> createState() => _LanguagePageState();
+}
+
+class _LanguagePageState extends State<LanguagePage> {
+  late AppLanguage _picked = context.read<LanguageCubit>().state;
+
+  // The flag, the name in the current language and in its own.
+  static const _languages = [
+    (AppLanguage.mn, AppAssets.flagMn, 'Монгол хэл', 'Монгол'),
+    (AppLanguage.en, AppAssets.flagEn, 'Англи хэл', 'English'),
+    (AppLanguage.zh, AppAssets.flagCn, 'Хятад хэл', '中文'),
+  ];
+
+  void _save() {
+    final cubit = context.read<LanguageCubit>();
+    context.pop();
+    if (_picked != cubit.state) cubit.use(_picked);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Хэлний тохиргоо'),
+          AppBackBar(title: tr('Хэлний тохиргоо')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -32,13 +55,13 @@ class LanguagePage extends StatelessWidget {
               ),
               children: [
                 Text(
-                  'Хэлээ сонгоно уу',
+                  tr('Хэлээ сонгоно уу'),
                   style: AppTextStyles.body1Bold.copyWith(
                     color: AppColors.onSurface,
                   ),
                 ),
                 Text(
-                  'Аппликейшн ашиглах үндсэн хэлээ сонгоорой.',
+                  tr('Аппликейшн ашиглах үндсэн хэлээ сонгоорой.'),
                   style: AppTextStyles.caption2Medium.copyWith(
                     color: AppColors.textTertiary,
                   ),
@@ -58,14 +81,14 @@ class LanguagePage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Боломжит хэлүүд',
+                              tr('Боломжит хэлүүд'),
                               style: AppTextStyles.body1Bold.copyWith(
                                 color: AppColors.onSurface,
                               ),
                             ),
                           ),
                           StatusTag(
-                            label: '1 хэл',
+                            label: tr('{0} хэл', [_languages.length]),
                             color: AppColors.success,
                             background: AppColors.bgSuccessPrimary,
                             padding: const EdgeInsets.symmetric(
@@ -77,38 +100,24 @@ class LanguagePage extends StatelessWidget {
                         ],
                       ),
                       ...staggered(base: Motion.stagger * 2, [
-                        const _Language(
-                          flag: AppAssets.flagMn,
-                          name: 'Монгол хэл',
-                          native: 'Mongolian',
-                          selected: true,
-                        ),
-                        _Language(
-                          flag: AppAssets.flagEn,
-                          name: 'Англи Хэл',
-                          native: 'English · удахгүй',
-                          onTap: () => context.showMessage(
-                            'Англи хэл удахгүй нэмэгдэнэ.',
+                        for (final (language, flag, name, native) in _languages)
+                          _Language(
+                            flag: flag,
+                            name: tr(name),
+                            native: native,
+                            selected: _picked == language,
+                            onTap: () => setState(() => _picked = language),
                           ),
-                        ),
-                        _Language(
-                          flag: AppAssets.flagCn,
-                          name: 'Хятад Хэл',
-                          native: 'Chinese · удахгүй',
-                          onTap: () => context.showMessage(
-                            'Хятад хэл удахгүй нэмэгдэнэ.',
-                          ),
-                        ),
                       ]),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppButton(label: 'Хадгалах', onPressed: () => context.pop()),
+                AppButton(label: tr('Хадгалах'), onPressed: _save),
                 Padding(
                   padding: const EdgeInsets.all(10),
                   child: Text(
-                    'Хэлний өөрчлөлт аппликейшний бүх хэсэгт хэрэгжинэ.',
+                    tr('Хэлний өөрчлөлт аппликейшний бүх хэсэгт хэрэгжинэ.'),
                     style: AppTextStyles.caption2Bold.copyWith(
                       color: AppColors.textTertiary,
                     ),
@@ -130,7 +139,7 @@ class _Language extends StatelessWidget {
     required this.name,
     required this.native,
     this.selected = false,
-    this.onTap,
+    required this.onTap,
   });
 
   final String flag;
@@ -138,16 +147,15 @@ class _Language extends StatelessWidget {
   final String native;
   final bool selected;
 
-  /// For the languages still to come: says so.
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onTap,
-      enabled: onTap != null,
-      child: Opacity(
-        opacity: selected ? 1 : 0.5,
+      child: AnimatedOpacity(
+        duration: Motion.fast,
+        opacity: selected ? 1 : 0.6,
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
@@ -205,7 +213,7 @@ class _Language extends StatelessWidget {
               ),
               if (selected)
                 Text(
-                  'Одоогийн сонголт',
+                  tr('Одоогийн сонголт'),
                   style: AppTextStyles.caption2Bold.copyWith(
                     color: AppColors.textBrand,
                   ),

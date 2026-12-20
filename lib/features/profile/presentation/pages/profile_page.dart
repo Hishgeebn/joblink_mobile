@@ -19,6 +19,7 @@ import '../../../cv/domain/cv_chat.dart';
 import '../../../cv/domain/cv_data.dart';
 import '../../../cv/presentation/cubit/cv_cubits.dart';
 import '../widgets/settings_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The "Профайл" tab.
 class ProfilePage extends StatelessWidget {
@@ -32,7 +33,7 @@ class ProfilePage extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'Профайл', showBack: false),
+            AppBackBar(title: tr('Профайл'), showBack: false),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(
@@ -55,7 +56,7 @@ class ProfilePage extends StatelessWidget {
                             _CvCompletion(data: state.data),
                       ),
                       Text(
-                        'Миний Тохиргоо',
+                        tr('Миний Тохиргоо'),
                         style: AppTextStyles.body1Bold.copyWith(
                           color: AppColors.onSurface,
                         ),
@@ -65,19 +66,19 @@ class ProfilePage extends StatelessWidget {
                         children: [
                           SettingsRow(
                             icon: AppAssets.settingsRound,
-                            label: 'Аппын тохиргоо',
+                            label: tr('Аппын тохиргоо'),
                             onTap: () => context.push(Routes.settings),
                           ),
                           SettingsRow(
                             icon: AppAssets.shieldPlus,
-                            label: 'Нууцлал ба аюулгүй байдал',
+                            label: tr('Нууцлал ба аюулгүй байдал'),
                             onTap: () => context.push(Routes.settings),
                           ),
                           SettingsRow(
                             icon: AppAssets.infoHexagon,
-                            label: 'Тусламж',
+                            label: tr('Тусламж'),
                             onTap: () => context.showMessage(
-                              'Тусламжийн хэсэг удахгүй нэмэгдэнэ.',
+                              tr('Тусламжийн хэсэг удахгүй нэмэгдэнэ.'),
                             ),
                           ),
                         ],
@@ -96,7 +97,7 @@ class ProfilePage extends StatelessWidget {
                           ),
                           icon: appSvg(AppAssets.logout, width: 24, height: 24),
                           label: Text(
-                            'Гарах',
+                            tr('Гарах'),
                             style: AppTextStyles.body2.copyWith(
                               color: AppColors.error,
                             ),
@@ -174,7 +175,7 @@ class _UserCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
-                    'Баталгаажсан бүртгэл',
+                    tr('Баталгаажсан бүртгэл'),
                     style: AppTextStyles.caption2.copyWith(
                       color: AppColors.success,
                     ),
@@ -185,7 +186,7 @@ class _UserCard extends StatelessWidget {
           ),
           IconButton(
             onPressed: onEdit,
-            tooltip: 'Засах',
+            tooltip: tr('Засах'),
             icon: appSvg(AppAssets.penEdit, width: 24, height: 24),
           ),
         ],
@@ -249,7 +250,7 @@ class _CvCompletion extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
         children: [
-          Text('CV бүрдүүлэлт', style: AppTextStyles.body2Medium),
+          Text(tr('CV бүрдүүлэлт'), style: AppTextStyles.body2Medium),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.xs,
@@ -266,7 +267,7 @@ class _CvCompletion extends StatelessWidget {
                           ),
                   ),
                   Text(
-                    done ? 'Бүрэн' : 'Сайжруулах шаардлагатай',
+                    done ? tr('Бүрэн') : tr('Сайжруулах шаардлагатай'),
                     style: AppTextStyles.caption1Medium.copyWith(
                       color: AppColors.textTertiary,
                     ),
@@ -293,7 +294,7 @@ class _CvCompletion extends StatelessWidget {
             ],
           ),
           Text(
-            'Профайлаа бүрэн бөглөж ажлын боломжоо нэмэгдүүлээрэй.',
+            tr('Профайлаа бүрэн бөглөж ажлын боломжоо нэмэгдүүлээрэй.'),
             style: AppTextStyles.caption2,
           ),
           Pressable(
@@ -319,7 +320,7 @@ class _CvCompletion extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     children: [
                       Text(
-                        'CV Гүйцээх',
+                        tr('CV Гүйцээх'),
                         style: AppTextStyles.body2.copyWith(
                           color: Colors.white,
                         ),

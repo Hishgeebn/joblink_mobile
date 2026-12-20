@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/feedback_card.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The "success" card as a dialog, springing in with a light haptic tick so
 /// the moment feels finished. Dismissed only with its button ("Дуусгах").
@@ -11,7 +12,7 @@ Future<void> showSuccessDialog(
   BuildContext context, {
   required String title,
   required String caption,
-  String buttonLabel = 'Дуусгах',
+  String? buttonLabel,
 }) {
   HapticFeedback.lightImpact();
   return showDialog<void>(
@@ -25,7 +26,7 @@ Future<void> showSuccessDialog(
         child: FeedbackCard(
           title: title,
           caption: caption,
-          buttonLabel: buttonLabel,
+          buttonLabel: buttonLabel ?? tr('Дуусгах'),
           onPressed: () => Navigator.of(dialogContext).pop(),
         ),
       ),

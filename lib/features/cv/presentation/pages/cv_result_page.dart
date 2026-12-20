@@ -20,6 +20,7 @@ import '../widgets/cv_analysis_widgets.dart';
 import '../widgets/cv_cards.dart';
 import '../widgets/cv_preview_card.dart';
 import '../widgets/cv_progress_header.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The CV preview and its analysis, before confirming it: the AI's score,
 /// strengths, improvements and suggested profile fields when the uploaded
@@ -50,7 +51,7 @@ class _CvResultViewState extends State<_CvResultView> {
   void _rerun(BuildContext context, CvResultState state) {
     if (state.data?.resumeUrl == null) {
       context.showMessage(
-        'AI шинжилгээ хийхийн тулд эхлээд CV файлаа оруулна уу.',
+        tr('AI шинжилгээ хийхийн тулд эхлээд CV файлаа оруулна уу.'),
       );
       context.pushReplacement(Routes.cvUpload);
       return;
@@ -64,7 +65,7 @@ class _CvResultViewState extends State<_CvResultView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Үр дүн харах'),
+          AppBackBar(title: tr('Үр дүн харах')),
           Expanded(
             child: SafeArea(
               top: false,
@@ -95,10 +96,10 @@ class _CvResultViewState extends State<_CvResultView> {
                         const CvProgressHeader(step: 3),
                         _Segmented(
                           labels: [
-                            'Урьдчилж харах',
+                            tr('Урьдчилж харах'),
                             analysis?.isAi == true
-                                ? 'AI дүн шинжилгээ'
-                                : 'Дүн шинжилгээ',
+                                ? tr('AI дүн шинжилгээ')
+                                : tr('Дүн шинжилгээ'),
                           ],
                           selected: _tab,
                           onChanged: (i) => setState(() => _tab = i),
@@ -146,7 +147,7 @@ class _CvResultViewState extends State<_CvResultView> {
                                 Expanded(
                                   child: CvIconButton(
                                     icon: AppAssets.userEdit,
-                                    label: 'засах',
+                                    label: tr('засах'),
                                     onTap: () =>
                                         context.pushReplacement(Routes.cvChat),
                                   ),
@@ -155,8 +156,8 @@ class _CvResultViewState extends State<_CvResultView> {
                                   child: CvIconButton(
                                     icon: AppAssets.resetCircle,
                                     label: state.analyzing
-                                        ? 'Шинжилж байна…'
-                                        : 'AI шинэчлэх',
+                                        ? tr('Шинжилж байна…')
+                                        : tr('AI шинэчлэх'),
                                     onTap: () {
                                       if (!state.analyzing && data != null) {
                                         _rerun(context, state);
@@ -167,7 +168,7 @@ class _CvResultViewState extends State<_CvResultView> {
                               ],
                             ),
                             AppButton(
-                              label: 'CV батлах',
+                              label: tr('CV батлах'),
                               onPressed: data == null
                                   ? null
                                   : () =>
@@ -335,7 +336,7 @@ class _Analysis extends StatelessWidget {
                   spacing: AppSpacing.md,
                   children: [
                     Text(
-                      'ПРОФАЙЛЫН ОНОО',
+                      tr('ПРОФАЙЛЫН ОНОО'),
                       style: AppTextStyles.body1Medium.copyWith(
                         color: AppColors.textBrandStrong,
                       ),
@@ -358,7 +359,10 @@ class _Analysis extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
-                        'Таны CV-ийн ${CvSection.values.length} хэсгээс ${data.completeCount} нь бүрэн байна.',
+                        tr('Таны CV-ийн {0} хэсгээс {1} нь бүрэн байна.', [
+                          CvSection.values.length,
+                          data.completeCount,
+                        ]),
                         style: AppTextStyles.caption1Medium,
                       ),
                     ),
@@ -378,10 +382,10 @@ class _Analysis extends StatelessWidget {
                   : AppColors.bgWarningPrimary,
               title: data.isComplete(section)
                   ? section.label
-                  : _tips[section]!.$1,
+                  : tr(_tips[section]!.$1),
               caption: data.isComplete(section)
-                  ? 'Бөглөгдсөн.'
-                  : _tips[section]!.$2,
+                  ? tr('Бөглөгдсөн.')
+                  : tr(_tips[section]!.$2),
               captionStyle: AppTextStyles.caption2,
             ),
           ),
@@ -408,7 +412,7 @@ class _Retry extends StatelessWidget {
             style: AppTextStyles.body2,
             textAlign: TextAlign.center,
           ),
-          TextButton(onPressed: onRetry, child: const Text('Дахин оролдох')),
+          TextButton(onPressed: onRetry, child: Text(tr('Дахин оролдох'))),
         ],
       ),
     );

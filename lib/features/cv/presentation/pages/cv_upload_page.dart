@@ -25,6 +25,7 @@ import '../widgets/cv_cards.dart';
 import '../widgets/cv_checklist.dart';
 import '../widgets/cv_progress_header.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Upload a CV file to the profile; the AI then analyses it ("AI ANALYSIS")
 /// and the page shows its score next to which profile sections are missing.
@@ -56,7 +57,7 @@ class _CvUploadView extends StatelessWidget {
     if (file == null || file.path == null) return;
     if (await File(file.path!).length() > _maxBytes) {
       if (context.mounted) {
-        context.showMessage('Файл хэт том байна (хамгийн ихдээ 5 MB).');
+        context.showMessage(tr('Файл хэт том байна (хамгийн ихдээ 5 MB).'));
       }
       return;
     }
@@ -68,7 +69,7 @@ class _CvUploadView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'AI дүн шинжилгээ'),
+          AppBackBar(title: tr('AI дүн шинжилгээ')),
           Expanded(
             child: BlocConsumer<CvUploadCubit, CvUploadState>(
               listenWhen: (a, b) => b.error != null && a.error != b.error,
@@ -94,18 +95,22 @@ class _CvUploadView extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Text(switch (state.phase) {
-                              CvUploadPhase.done when analysis != null =>
+                              CvUploadPhase.done when analysis != null => tr(
                                 'Таны CV-г шинжиллээ.',
-                              CvUploadPhase.done => 'Таны CV хадгалагдлаа.',
-                              CvUploadPhase.analyzing =>
+                              ),
+                              CvUploadPhase.done => tr('Таны CV хадгалагдлаа.'),
+                              CvUploadPhase.analyzing => tr(
                                 'Таны CV-г шинжилж байна.',
-                              _ => 'Илүү сайн CV.\nИлүү олон боломж.',
+                              ),
+                              _ => tr('Илүү сайн CV.\nИлүү олон боломж.'),
                             }, style: AppTextStyles.h4),
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Text(
-                              'AI таны мэдээллийг уншиж, бүтэц болон агуулгыг сайжруулна.',
+                              tr(
+                                'AI таны мэдээллийг уншиж, бүтэц болон агуулгыг сайжруулна.',
+                              ),
                               style: AppTextStyles.caption2,
                             ),
                           ),
@@ -178,7 +183,7 @@ class _AnalysisSummary extends StatelessWidget {
       children: [
         CvScoreCard(analysis: analysis),
         AppButton(
-          label: 'Дэлгэрэнгүй дүн харах',
+          label: tr('Дэлгэрэнгүй дүн харах'),
           trailingIcon: AppAssets.arrowRightWhite,
           onPressed: () => context.pushReplacement(Routes.cvResult),
         ),
@@ -199,12 +204,12 @@ class _AnalysisFailed extends StatelessWidget {
     return CvTipCard(
       icon: AppAssets.plusWarning,
       iconBackground: AppColors.bgWarningPrimary,
-      title: 'AI шинжилгээ хийгдсэнгүй',
+      title: tr('AI шинжилгээ хийгдсэнгүй'),
       caption: message,
       captionStyle: AppTextStyles.caption2,
       trailing: TextButton(
         onPressed: context.read<CvUploadCubit>().analyze,
-        child: const Text('Дахин'),
+        child: Text(tr('Дахин')),
       ),
     );
   }
@@ -254,17 +259,17 @@ class _DropZoneContent extends StatelessWidget {
           ),
         ),
         Text(
-          done ? fileName!.toUpperCase() : 'Файлаа энд оруулна уу',
+          done ? fileName!.toUpperCase() : tr('Файлаа энд оруулна уу'),
           style: AppTextStyles.body2Medium.copyWith(
             color: AppColors.textBrandHover,
           ),
           textAlign: TextAlign.center,
         ),
         if (done)
-          Text('Файл амжилттай орлоо', style: caption)
+          Text(tr('Файл амжилттай орлоо'), style: caption)
         else ...[
-          Text('Дарж төхөөрөмжөөс сонгоно уу', style: caption),
-          Text('PDF, DOC, DOCX - 5MB хүртэл', style: caption),
+          Text(tr('Дарж төхөөрөмжөөс сонгоно уу'), style: caption),
+          Text(tr('PDF, DOC, DOCX - 5MB хүртэл'), style: caption),
         ],
       ],
     );
@@ -313,16 +318,16 @@ class _MissingCard extends StatelessWidget {
                   children: [
                     Text(
                       questions == 0
-                          ? 'Мэдээлэл бүрэн байна'
-                          : '$questions дутуу мэдээлэл байна',
+                          ? tr('Мэдээлэл бүрэн байна')
+                          : tr('{0} дутуу мэдээлэл байна', [questions]),
                       style: AppTextStyles.caption1Bold.copyWith(
                         color: AppColors.textBrandHover,
                       ),
                     ),
                     Text(
                       questions == 0
-                          ? 'CV-гээ урьдчилж харах боломжтой'
-                          : 'AI туслахтай $questions асуулт бөглөх',
+                          ? tr('CV-гээ урьдчилж харах боломжтой')
+                          : tr('AI туслахтай {0} асуулт бөглөх', [questions]),
                       style: AppTextStyles.caption2Medium.copyWith(
                         color: AppColors.textTertiary,
                       ),
@@ -333,7 +338,9 @@ class _MissingCard extends StatelessWidget {
             ],
           ),
           AppButton(
-            label: questions == 0 ? 'Үргэлжлүүлэх' : 'Дутуу асуулт нөхөх',
+            label: questions == 0
+                ? tr('Үргэлжлүүлэх')
+                : tr('Дутуу асуулт нөхөх'),
             trailingIcon: questions == 0 ? null : AppAssets.arrowRightWhite,
             onPressed: () => questions == 0
                 ? context.pushReplacement(Routes.cvResult)

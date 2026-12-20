@@ -22,9 +22,16 @@ import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
 import 'profile_page.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Choices for "Хүйс (заавал биш)"; '' means not given.
-const genderLabels = {'male': 'Эрэгтэй', 'female': 'Эмэгтэй', 'other': 'Бусад'};
+Map<String, String> get genderLabels => trMap(_genderLabels);
+
+const _genderLabels = {
+  'male': 'Эрэгтэй',
+  'female': 'Эмэгтэй',
+  'other': 'Бусад',
+};
 
 /// "Хувийн мэдээлэл": photo, surname, name, location and (optional) gender.
 class PersonalInfoPage extends StatefulWidget {
@@ -98,7 +105,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       if (mounted) context.read<AuthCubit>().updated(user);
     } catch (_) {
       if (mounted) {
-        context.showMessage('Зураг оруулж чадсангүй. Дахин оролдоно уу.');
+        context.showMessage(tr('Зураг оруулж чадсангүй. Дахин оролдоно уу.'));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -117,14 +124,14 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
           }
           if (state.status == SubmitStatus.success) {
             context.read<AuthCubit>().updated(state.data!);
-            context.showMessage('Мэдээлэл хадгалагдлаа.');
+            context.showMessage(tr('Мэдээлэл хадгалагдлаа.'));
             context.pop();
           }
         },
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Хувийн мэдээлэл'),
+              AppBackBar(title: tr('Хувийн мэдээлэл')),
               Expanded(
                 child: Form(
                   key: _formKey,
@@ -135,9 +142,12 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: AppSpacing.sm,
                         children: [
-                          Text('Таны тухай мэдээлэл', style: AppTextStyles.h6),
                           Text(
-                            'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
+                            tr('Таны тухай мэдээлэл'),
+                            style: AppTextStyles.h6,
+                          ),
+                          Text(
+                            tr('CV-д тань орох хувийн мэдээллээ бөглөнө үү.'),
                             style: AppTextStyles.caption1.copyWith(
                               color: AppColors.textTertiary,
                             ),
@@ -176,11 +186,13 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                     spacing: AppSpacing.sm,
                                     children: [
                                       Text(
-                                        'Таны тухай мэдээлэл',
+                                        tr('Таны тухай мэдээлэл'),
                                         style: AppTextStyles.caption1Bold,
                                       ),
                                       Text(
-                                        'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
+                                        tr(
+                                          'CV-д тань орох хувийн мэдээллээ бөглөнө үү.',
+                                        ),
                                         style: AppTextStyles.caption2.copyWith(
                                           color: AppColors.textTertiary,
                                         ),
@@ -215,7 +227,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                             ),
                                           )
                                         : Text(
-                                            'Зураг нэмэх',
+                                            tr('Зураг нэмэх'),
                                             style: AppTextStyles.caption1
                                                 .copyWith(color: Colors.white),
                                           ),
@@ -229,27 +241,27 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               color: AppColors.borderPrimary,
                             ),
                             AppTextField(
-                              label: 'Овог',
-                              hint: 'Овгоо оруулна уу',
+                              label: tr('Овог'),
+                              hint: tr('Овгоо оруулна уу'),
                               controller: _last,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
                               bordered: false,
                             ),
                             AppTextField(
-                              label: 'Нэр',
-                              hint: 'Нэрээ оруулна уу',
+                              label: tr('Нэр'),
+                              hint: tr('Нэрээ оруулна уу'),
                               controller: _first,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
                               bordered: false,
                               validator: Validators.required(
-                                'Нэрээ оруулна уу.',
+                                tr('Нэрээ оруулна уу.'),
                               ),
                             ),
                             AppTextField(
-                              label: 'Байршил',
-                              hint: 'Гэрийн хаяг оруулна уу',
+                              label: tr('Байршил'),
+                              hint: tr('Гэрийн хаяг оруулна уу'),
                               controller: _location,
                               variant: AppTextFieldVariant.outlined,
                               fillColor: AppColors.bgSecondary,
@@ -264,7 +276,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppButton(
-                        label: 'Мэдээлэл Хадгалах',
+                        label: tr('Мэдээлэл Хадгалах'),
                         loading: state.isLoading,
                         onPressed: !_changed
                             ? null
@@ -309,7 +321,7 @@ class _GenderField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Text('Хүйс', style: AppTextStyles.caption1Bold),
+        Text(tr('Хүйс'), style: AppTextStyles.caption1Bold),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.xs,
@@ -320,7 +332,7 @@ class _GenderField extends StatelessWidget {
               key: ValueKey(value),
               isExpanded: true,
               hint: Text(
-                'Сонгох',
+                tr('Сонгох'),
                 style: AppTextStyles.body2.copyWith(
                   color: AppColors.textTertiary,
                 ),
@@ -348,7 +360,7 @@ class _GenderField extends StatelessWidget {
                 DropdownMenuItem(
                   value: '',
                   child: Text(
-                    'Хариулахгүй',
+                    tr('Хариулахгүй'),
                     style: text.copyWith(color: AppColors.textTertiary),
                   ),
                 ),
@@ -356,7 +368,7 @@ class _GenderField extends StatelessWidget {
               onChanged: (v) => onChanged(v ?? ''),
             ),
             Text(
-              'Заавал биш',
+              tr('Заавал биш'),
               style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textTertiary,
               ),

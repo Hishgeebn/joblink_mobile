@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/cv_data.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The CV as a document card ("CV(AI)" in Figma), from the profile.
 class CvPreviewCard extends StatelessWidget {
@@ -73,21 +74,21 @@ class CvPreviewCard extends StatelessWidget {
           if (contact.isNotEmpty)
             Text(contact, style: AppTextStyles.caption2Medium),
           if (data.bio.isNotEmpty) ...[
-            Text('Танилцуулга', style: AppTextStyles.caption1Bold),
+            Text(tr('Танилцуулга'), style: AppTextStyles.caption1Bold),
             Text(data.bio, style: text),
           ],
           if (data.experience.isNotEmpty) ...[
-            Text('АЖЛЫН ТУРШЛАГА', style: AppTextStyles.caption1Bold),
+            Text(tr('АЖЛЫН ТУРШЛАГА'), style: AppTextStyles.caption1Bold),
             for (final e in data.experience)
               Text(
                 '${e.title}\n${e.company} · ${_month.format(e.start)} – '
-                '${e.isCurrent || e.end == null ? 'одоо' : _month.format(e.end!)}'
+                '${e.isCurrent || e.end == null ? tr('одоо') : _month.format(e.end!)}'
                 '${e.description.isEmpty ? '' : '\n${e.description}'}',
                 style: text,
               ),
           ],
           if (data.education.isNotEmpty) ...[
-            Text('БОЛОВСРОЛ', style: AppTextStyles.caption1Bold),
+            Text(tr('БОЛОВСРОЛ'), style: AppTextStyles.caption1Bold),
             for (final e in data.education)
               Text(
                 [
@@ -99,7 +100,7 @@ class CvPreviewCard extends StatelessWidget {
               ),
           ],
           if (data.skills.isNotEmpty) ...[
-            Text('УР ЧАДВАР', style: AppTextStyles.caption1Bold),
+            Text(tr('УР ЧАДВАР'), style: AppTextStyles.caption1Bold),
             Wrap(
               spacing: 6,
               runSpacing: 6,

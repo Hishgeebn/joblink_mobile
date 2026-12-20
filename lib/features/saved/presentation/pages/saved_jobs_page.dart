@@ -21,6 +21,7 @@ import '../../../jobs/presentation/pages/job_search_page.dart';
 import '../cubit/saved_jobs_cubit.dart';
 import '../widgets/animated_removal.dart';
 import '../../../../shared/widgets/refresh_on_tab_return.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The "Хадгалсан" tab: bookmarked jobs, searchable.
 class SavedJobsPage extends StatelessWidget {
@@ -84,7 +85,7 @@ class _ViewState extends State<_View> {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'Хадгалсан', showBack: false),
+            AppBackBar(title: tr('Хадгалсан'), showBack: false),
             Expanded(
               child: BlocConsumer<SavedJobsCubit, SubmitState<List<Job>>>(
                 // A failed refresh or unsave keeps the list; say why.
@@ -119,9 +120,9 @@ class _ViewState extends State<_View> {
                         const SizedBox(height: AppSpacing.lg),
                         TabChips(
                           labels: [
-                            'Бүгд ${tabs[0].length}',
-                            'Шинэ ${tabs[1].length}',
-                            'Хугацаа дуусах гэж буй ${tabs[2].length}',
+                            tr('Бүгд {0}', [tabs[0].length]),
+                            tr('Шинэ {0}', [tabs[1].length]),
+                            tr('Хугацаа дуусах гэж буй {0}', [tabs[2].length]),
                           ],
                           selected: _tab,
                           onChanged: (i) => _filter(() => _tab = i),
@@ -151,8 +152,10 @@ class _ViewState extends State<_View> {
                               ? EmptyState(
                                   key: const ValueKey('empty'),
                                   message: state.data!.isEmpty
-                                      ? 'Хадгалсан ажил алга. Ажлын зар дээрх тэмдэг дээр дарж хадгална.'
-                                      : 'Энд тохирох ажил алга.',
+                                      ? tr(
+                                          'Хадгалсан ажил алга. Ажлын зар дээрх тэмдэг дээр дарж хадгална.',
+                                        )
+                                      : tr('Энд тохирох ажил алга.'),
                                 )
                               : Column(
                                   key: const ValueKey('list'),
@@ -211,7 +214,7 @@ class _SearchField extends StatelessWidget {
         isDense: true,
         filled: true,
         fillColor: AppColors.bgSecondary,
-        hintText: 'Хадгалсан ажлаас хайх',
+        hintText: tr('Хадгалсан ажлаас хайх'),
         hintStyle: AppTextStyles.body2Medium.copyWith(
           color: AppColors.textTertiary,
         ),

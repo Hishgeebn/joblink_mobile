@@ -16,6 +16,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/practice.dart';
 import '../cubit/practice_cubit.dart';
 import '../widgets/practice_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "AI ярилцлагын бэлтгэл": pick a kind of practice interview and start it;
 /// earlier practices are listed underneath.
@@ -50,7 +51,7 @@ class _PrepViewState extends State<_PrepView> {
   void _start() {
     final kind = _kind;
     if (kind == null) {
-      context.showMessage('Ярилцлагын төрлөө сонгоно уу.');
+      context.showMessage(tr('Ярилцлагын төрлөө сонгоно уу.'));
       return;
     }
     _open(Routes.practiceStart(kind));
@@ -63,7 +64,7 @@ class _PrepViewState extends State<_PrepView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'AI ярилцлагын бэлтгэл'),
+          AppBackBar(title: tr('AI ярилцлагын бэлтгэл')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -86,11 +87,13 @@ class _PrepViewState extends State<_PrepView> {
                       spacing: 10,
                       children: [
                         Text(
-                          'Ярилцлагадаа амжилттай бэлдээрэй.',
+                          tr('Ярилцлагадаа амжилттай бэлдээрэй.'),
                           style: AppTextStyles.body1Bold,
                         ),
                         Text(
-                          'AI туслахтай бодит ярилцлага хийж, өөртөө итгэлтэй болоорой.',
+                          tr(
+                            'AI туслахтай бодит ярилцлага хийж, өөртөө итгэлтэй болоорой.',
+                          ),
                           style: AppTextStyles.caption2.copyWith(
                             color: AppColors.textTertiary,
                           ),
@@ -117,7 +120,9 @@ class _PrepViewState extends State<_PrepView> {
                                 ),
                               ),
                               Text(
-                                'Таны сонгосон ажлын байрны шаардлагад тохируулан ярилцлагыг бэлтгэнэ.',
+                                tr(
+                                  'Таны сонгосон ажлын байрны шаардлагад тохируулан ярилцлагыг бэлтгэнэ.',
+                                ),
                                 style: AppTextStyles.caption2.copyWith(
                                   color: onCoach,
                                 ),
@@ -145,7 +150,7 @@ class _PrepViewState extends State<_PrepView> {
                         ),
                         divider,
                         Text(
-                          'Ярилцлагын төрлөө сонгоно уу',
+                          tr('Ярилцлагын төрлөө сонгоно уу'),
                           style: AppTextStyles.body2Bold,
                         ),
                         for (final (i, kind) in PracticeKind.values.indexed)
@@ -165,7 +170,7 @@ class _PrepViewState extends State<_PrepView> {
                             ),
                           ),
                         AppButton(
-                          label: 'Ярилцлага Эхлүүлэх',
+                          label: tr('Ярилцлага Эхлүүлэх'),
                           bold: true,
                           trailingIcon: AppAssets.arrowRightWhite,
                           onPressed: _start,
@@ -289,7 +294,7 @@ class _History extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.sm,
                 children: [
-                  Text('Өмнөх дадлагууд', style: AppTextStyles.body2Bold),
+                  Text(tr('Өмнөх дадлагууд'), style: AppTextStyles.body2Bold),
                   for (final (i, session) in sessions.indexed)
                     FadeSlideIn.staggered(
                       index: i,

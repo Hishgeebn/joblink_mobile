@@ -11,6 +11,7 @@ import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/cv_analysis.dart';
 import 'cv_cards.dart';
+import '../../../../core/l10n/tr.dart';
 
 BoxDecoration _brandBox() => BoxDecoration(
   color: AppColors.bgBrandSecondary,
@@ -38,7 +39,7 @@ class CvScoreCard extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Text(
-            ai ? 'CV нийцлийн оноо' : 'ПРОФАЙЛЫН ОНОО',
+            ai ? tr('CV нийцлийн оноо') : tr('ПРОФАЙЛЫН ОНОО'),
             style: AppTextStyles.body1Medium.copyWith(
               color: AppColors.textBrandStrong,
             ),
@@ -66,8 +67,10 @@ class CvScoreCard extends StatelessWidget {
               children: [
                 if (!ai)
                   Text(
-                    'AI үнэлгээ биш: профайлын ${analysis.profileTotal} хэсгээс '
-                    '${analysis.profileComplete} нь бөглөгдсөн.',
+                    tr(
+                      'AI үнэлгээ биш: профайлын {0} хэсгээс {1} нь бөглөгдсөн.',
+                      [analysis.profileTotal, analysis.profileComplete],
+                    ),
                     style: AppTextStyles.caption1Medium,
                   ),
                 Text(
@@ -108,7 +111,7 @@ class CvAnalysisDetails extends StatelessWidget {
             CvTipCard(
               icon: AppAssets.checkBrandLg,
               iconBackground: AppColors.bgBrandSecondary,
-              title: 'Давуу тал',
+              title: tr('Давуу тал'),
               caption: s,
               captionStyle: AppTextStyles.caption2,
             ),
@@ -118,7 +121,7 @@ class CvAnalysisDetails extends StatelessWidget {
             CvTipCard(
               icon: AppAssets.plusWarning,
               iconBackground: AppColors.bgWarningPrimary,
-              title: 'Сайжруулах',
+              title: tr('Сайжруулах'),
               caption: s,
               captionStyle: AppTextStyles.caption2,
             ),
@@ -165,15 +168,15 @@ class _Detected extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Text(
-            'CV-ээс танигдсан мэдээлэл',
+            tr('CV-ээс танигдсан мэдээлэл'),
             style: AppTextStyles.body2Medium.copyWith(
               color: AppColors.textBrandHover,
             ),
           ),
           if (analysis.experience.isNotEmpty)
-            section('Ажлын туршлага', analysis.experience),
+            section(tr('Ажлын туршлага'), analysis.experience),
           if (analysis.education.isNotEmpty)
-            section('Боловсрол', analysis.education),
+            section(tr('Боловсрол'), analysis.education),
           if (analysis.skills.isNotEmpty)
             Wrap(
               spacing: AppSpacing.xs,
@@ -249,14 +252,15 @@ class _CvSuggestionsCardState extends State<CvSuggestionsCard> {
           spacing: AppSpacing.sm,
           children: [
             Text(
-              'Профайлд нэмэх санал',
+              tr('Профайлд нэмэх санал'),
               style: AppTextStyles.body1Medium.copyWith(
                 color: AppColors.textBrandStrong,
               ),
             ),
             Text(
-              'AI таны CV-ээс уншсан мэдээллийг профайлд нэмэх боломжтой. '
-              'Сонгосон зүйлс л хадгалагдана.',
+              tr(
+                'AI таны CV-ээс уншсан мэдээллийг профайлд нэмэх боломжтой. Сонгосон зүйлс л хадгалагдана.',
+              ),
               style: AppTextStyles.caption2.copyWith(
                 color: AppColors.textTertiary,
               ),
@@ -285,7 +289,7 @@ class _CvSuggestionsCardState extends State<CvSuggestionsCard> {
                 ),
               ),
             AppButton(
-              label: 'Сонгосныг профайлд хадгалах',
+              label: tr('Сонгосныг профайлд хадгалах'),
               loading: widget.applying,
               onPressed: _picked.isEmpty || widget.applying
                   ? null
@@ -357,7 +361,7 @@ class _CvAnalyzingCardState extends State<CvAnalyzingCard> {
             children: [
               appSvg(AppAssets.sparkleBrandSm, width: 20, height: 20),
               Text(
-                'AI таны CV-г шинжилж байна',
+                tr('AI таны CV-г шинжилж байна'),
                 style: AppTextStyles.caption1Bold.copyWith(
                   color: AppColors.textBrandHover,
                 ),
@@ -374,13 +378,13 @@ class _CvAnalyzingCardState extends State<CvAnalyzingCard> {
           ),
           FadeSwitcher(
             child: Text(
-              _steps[_step],
+              tr(_steps[_step]),
               key: ValueKey(_step),
               style: AppTextStyles.caption2Medium,
             ),
           ),
           Text(
-            'Энэ нь 30 секунд орчим үргэлжилж магадгүй.',
+            tr('Энэ нь 30 секунд орчим үргэлжилж магадгүй.'),
             style: AppTextStyles.caption2.copyWith(
               color: AppColors.textTertiary,
             ),

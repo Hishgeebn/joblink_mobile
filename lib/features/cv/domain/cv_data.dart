@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/l10n/tr.dart';
+
 class CvExperience extends Equatable {
   const CvExperience({
     required this.title,
@@ -66,7 +68,10 @@ class CvEducation extends Equatable {
 }
 
 /// "Боловсролын зэрэг": the API's education levels and their labels.
-const educationLevels = {
+/// The labels in the app's language; [educationLevelsMn] goes to the API.
+Map<String, String> get educationLevels => trMap(educationLevelsMn);
+
+const educationLevelsMn = {
   'secondary': 'Бүрэн дунд',
   'vocational': 'Мэргэжлийн',
   'bachelor': 'Бакалавр',
@@ -74,7 +79,7 @@ const educationLevels = {
   'doctorate': 'Доктор',
 };
 
-/// "Таны карьерын түвшин": the design's five levels, each with the API's
+/// "Таны карьерын түвшин" (Mongolian; show with [tr]): the design's five levels, each with the API's
 /// coarser experience level (entry / intermediate / expert).
 const careerLevels = [
   ('Анхан шат', 'entry'),
@@ -92,8 +97,9 @@ enum CvSection {
   skills('Ур чадвар'),
   achievements('Амжилт, үр дүн');
 
-  const CvSection(this.label);
-  final String label;
+  const CvSection(this._label);
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// Everything the CV screens show, from `auth/me/` and `profiles/me/`.

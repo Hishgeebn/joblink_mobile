@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/cv_chat.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// One chat message: the assistant on the left with its sparkle avatar, the
 /// user on the right with a grey avatar.
@@ -38,7 +39,7 @@ class ChatBubble extends StatelessWidget {
         spacing: AppSpacing.sm,
         children: [
           Text(
-            _mine ? userName : 'AI туслах',
+            _mine ? userName : tr('AI туслах'),
             style: _mine
                 ? AppTextStyles.caption2Medium
                 : AppTextStyles.caption2Bold,

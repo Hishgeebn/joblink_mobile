@@ -1,6 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-const categoryLabels = {
+import '../../../core/l10n/tr.dart';
+
+/// The categories' labels, in the app's language.
+Map<String, String> get categoryLabels => trMap(_categoryLabels);
+
+const _categoryLabels = {
   'web_mobile_software': 'Веб, мобайл, програм хангамж',
   'it_networking': 'IT ба сүлжээ',
   'data_science': 'Дата шинжилгээ',
@@ -16,13 +21,16 @@ const categoryLabels = {
   'other': 'Бусад',
 };
 
-const experienceLabels = {
+Map<String, String> get experienceLabels => trMap(_experienceLabels);
+
+const _experienceLabels = {
   'entry': 'Анхан шат',
   'intermediate': 'Дунд шат',
   'expert': 'Ахисан шат',
 };
 
 /// Cities offered as chips; "Зайнаас" is the remote location type instead.
+/// These are the API's values (Mongolian): show them with [tr].
 const cityChips = ['Улаанбаатар', 'Дархан', 'Эрдэнэт'];
 const remoteChip = 'Зайнаас';
 

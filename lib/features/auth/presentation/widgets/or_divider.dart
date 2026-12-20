@@ -4,6 +4,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "—— Эсвэл ——" between the form and the Google button.
 class OrDivider extends StatelessWidget {
@@ -17,7 +18,7 @@ class OrDivider extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         line,
-        Text('Эсвэл', style: AppTextStyles.caption1Medium),
+        Text(tr('Эсвэл'), style: AppTextStyles.caption1Medium),
         line,
       ],
     );

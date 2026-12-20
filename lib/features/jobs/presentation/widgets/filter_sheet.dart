@@ -10,6 +10,7 @@ import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/job.dart';
 import '../../domain/job_filters.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Шүүлтүүр" sheet. Completes with the chosen filters, or null if dismissed.
 /// [countFor] tells the button how many jobs the current choice shows.
@@ -101,9 +102,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text('Шүүлтүүр', style: AppTextStyles.h6),
+                Text(tr('Шүүлтүүр'), style: AppTextStyles.h6),
                 _Group(
-                  title: 'Ангилал',
+                  title: tr('Ангилал'),
                   options: categoryLabels,
                   isOn: _f.categories.contains,
                   onTap: (v) =>
@@ -113,7 +114,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Цалин', style: AppTextStyles.body2Bold),
+                      child: Text(tr('Цалин'), style: AppTextStyles.body2Bold),
                     ),
                     Text(
                       '${min == 0 ? '0 ₮' : Fmt.money(min)} — ${max >= salaryCeiling ? '${Fmt.money(salaryCeiling)}+' : Fmt.money(max)}',
@@ -163,16 +164,16 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ],
                 ),
                 _Group(
-                  title: 'Байршил',
+                  title: tr('Байршил'),
                   options: {
-                    for (final c in [...cityChips, remoteChip]) c: c,
+                    for (final c in [...cityChips, remoteChip]) c: tr(c),
                   },
                   isOn: (v) => _f.place == v,
                   onTap: (v) =>
                       _set(_f.copyWith(place: () => _f.place == v ? null : v)),
                 ),
                 _Group(
-                  title: 'Ажлын төрөл',
+                  title: tr('Ажлын төрөл'),
                   options: workloadLabels,
                   isOn: (v) => _f.workload == v,
                   onTap: (v) => _set(
@@ -180,7 +181,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   ),
                 ),
                 _Group(
-                  title: 'Туршлага',
+                  title: tr('Туршлага'),
                   options: experienceLabels,
                   isOn: _f.experience.contains,
                   onTap: (v) =>
@@ -206,7 +207,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Цэвэрлэх',
+                      label: tr('Цэвэрлэх'),
                       variant: AppButtonVariant.outlined,
                       onPressed: () => _set(const JobFilters()),
                     ),
@@ -216,7 +217,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                       trigger: _count,
                       scale: 1.06,
                       child: AppButton(
-                        label: _count == null ? 'Харах' : '$_count ажил харах',
+                        label: _count == null
+                            ? tr('Харах')
+                            : tr('{0} ажил харах', [_count]),
                         onPressed: () => Navigator.of(context).pop(_f),
                       ),
                     ),

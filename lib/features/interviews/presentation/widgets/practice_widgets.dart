@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../domain/practice.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The coach's avatar with three bouncing dots, while the AI thinks.
 class TypingIndicator extends StatefulWidget {
@@ -68,7 +69,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
     return FadeSlideIn(
       offset: const Offset(-16, 4),
       child: Semantics(
-        label: 'AI бодож байна',
+        label: tr('AI бодож байна'),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.sm,
@@ -163,7 +164,7 @@ class AnswerFeedback extends StatelessWidget {
                 children: [
                   appSvg(AppAssets.sparkleBrandSm, width: 16, height: 16),
                   Text(
-                    turn.aiFeedback ? 'AI санал' : 'Ерөнхий зөвлөмж',
+                    turn.aiFeedback ? tr('AI санал') : tr('Ерөнхий зөвлөмж'),
                     style: AppTextStyles.caption2Bold.copyWith(
                       color: AppColors.textBrandStrong,
                     ),
@@ -199,10 +200,10 @@ class PracticeHistoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = session;
     final status = !s.finished
-        ? 'Үргэлжлүүлэх · ${s.answeredCount}/${s.questionCount}'
+        ? tr('Үргэлжлүүлэх · {0}/{1}', [s.answeredCount, s.questionCount])
         : s.score != null
         ? '${s.score}/100'
-        : 'Дууссан';
+        : tr('Дууссан');
     return Pressable(
       child: Material(
         color: AppColors.bgPrimary,

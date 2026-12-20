@@ -12,6 +12,7 @@ import 'chat_form_card.dart';
 import 'choice_card.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Phone, email (read-only: it is the login) and location.
 class ContactAnswer extends StatefulWidget {
@@ -62,19 +63,19 @@ class _ContactAnswerState extends State<ContactAnswer> {
           widget.onSubmit(_phone.text.trim(), _location.text.trim()),
       fields: [
         ChatField(
-          label: 'Утасны дугаар',
+          label: tr('Утасны дугаар'),
           hint: '9911 2233',
           controller: _phone,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumber],
-          validator: Validators.required('Утасны дугаараа оруулна уу.'),
+          validator: Validators.required(tr('Утасны дугаараа оруулна уу.')),
         ),
-        ChatField(label: 'Имэйл хаяг', controller: _email, readOnly: true),
+        ChatField(label: tr('Имэйл хаяг'), controller: _email, readOnly: true),
         ChatField(
-          label: 'Байршил',
-          hint: 'Улаанбаатар',
+          label: tr('Байршил'),
+          hint: tr('Улаанбаатар'),
           controller: _location,
-          validator: Validators.required('Байршлаа оруулна уу.'),
+          validator: Validators.required(tr('Байршлаа оруулна уу.')),
         ),
       ],
     );
@@ -129,9 +130,9 @@ class _CareerAnswerState extends State<CareerAnswer> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.xs,
           children: [
-            Text('Ажлын чиглэл', style: AppTextStyles.body1Bold),
+            Text(tr('Ажлын чиглэл'), style: AppTextStyles.body1Bold),
             Text(
-              'Өөрт тохирохыг сонгоно уу.',
+              tr('Өөрт тохирохыг сонгоно уу.'),
               style: AppTextStyles.caption2.copyWith(
                 color: AppColors.textTertiary,
               ),
@@ -143,13 +144,13 @@ class _CareerAnswerState extends State<CareerAnswer> {
             for (final (icon, label) in _cards)
               ChoiceCard(
                 icon: icon,
-                label: label,
+                label: tr(label),
                 selected: direction == label,
                 onTap: () => setState(() => _direction = label),
               ),
             ChoiceCard(
               icon: AppAssets.jobOther,
-              label: _other ?? 'Бусад',
+              label: _other ?? tr('Бусад'),
               selected: direction != null && direction == _other,
               onTap: _pickOther,
             ),
@@ -196,7 +197,7 @@ class _LevelCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 21,
         children: [
-          Text('Таны карьерын түвшин', style: AppTextStyles.body2Bold),
+          Text(tr('Таны карьерын түвшин'), style: AppTextStyles.body2Bold),
           for (final (label, _) in careerLevels)
             Pressable(
               child: Material(
@@ -222,7 +223,7 @@ class _LevelCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            label,
+                            tr(label),
                             style: AppTextStyles.caption1Medium.copyWith(
                               color: AppColors.onSurface,
                             ),
@@ -284,7 +285,7 @@ class _SkillsAnswerState extends State<SkillsAnswer> {
           children: [
             for (final skill in SkillsAnswer.skills)
               ChoiceCard(
-                label: skill,
+                label: tr(skill),
                 selected: _picked.contains(skill),
                 onTap: () => setState(
                   () => _picked.contains(skill)
@@ -320,12 +321,12 @@ class YesNoAnswer extends StatelessWidget {
       children: [
         ChoiceCard(
           icon: AppAssets.jobManagement,
-          label: 'Тийм',
+          label: tr('Тийм'),
           onTap: () => onAnswer(true),
         ),
         ChoiceCard(
           icon: AppAssets.answerNo,
-          label: 'Үгүй',
+          label: tr('Үгүй'),
           onTap: () => onAnswer(false),
         ),
       ],
@@ -383,7 +384,7 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
         firstDate: DateTime(1970),
         lastDate: now,
         initialDate: _start ?? now,
-        helpText: 'Ажиллаж эхэлсэн огноо',
+        helpText: tr('Ажиллаж эхэлсэн огноо'),
       );
       if (!mounted) return;
       if (start != null) setState(() => _start = start);
@@ -392,7 +393,7 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
         context: context,
         firstDate: DateTime(1970),
         lastDate: now,
-        helpText: 'Ажилласан хугацаа',
+        helpText: tr('Ажилласан хугацаа'),
       );
       if (!mounted) return;
       if (range != null) {
@@ -420,28 +421,28 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
       ),
       fields: [
         ChatField(
-          label: 'Байгууллага',
-          hint: 'Байгууллагын нэр',
+          label: tr('Байгууллага'),
+          hint: tr('Байгууллагын нэр'),
           controller: _company,
-          validator: Validators.required('Байгууллагаа оруулна уу.'),
+          validator: Validators.required(tr('Байгууллагаа оруулна уу.')),
         ),
         ChatField(
-          label: 'Албан тушаал',
-          hint: 'Албан тушаал',
+          label: tr('Албан тушаал'),
+          hint: tr('Албан тушаал'),
           controller: _title,
-          validator: Validators.required('Албан тушаалаа оруулна уу.'),
+          validator: Validators.required(tr('Албан тушаалаа оруулна уу.')),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ChatField(
-              label: 'Ажилласан хугацаа',
-              hint: 'Сонгох',
+              label: tr('Ажилласан хугацаа'),
+              hint: tr('Сонгох'),
               controller: _period,
               readOnly: true,
               onTap: _pickPeriod,
               validator: (_) => _start == null || (!_current && _end == null)
-                  ? 'Ажилласан хугацаагаа сонгоно уу.'
+                  ? tr('Ажилласан хугацаагаа сонгоно уу.')
                   : null,
             ),
             CheckboxListTile(
@@ -450,7 +451,10 @@ class _ExperienceAnswerState extends State<ExperienceAnswer> {
               dense: true,
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: AppColors.btnPrimary,
-              title: Text('Одоо ажиллаж байна', style: AppTextStyles.caption1),
+              title: Text(
+                tr('Одоо ажиллаж байна'),
+                style: AppTextStyles.caption1,
+              ),
               onChanged: (v) => setState(() {
                 _current = v ?? false;
                 _showPeriod();
@@ -514,31 +518,35 @@ class _EducationAnswerState extends State<EducationAnswer> {
       ),
       fields: [
         ChatField(
-          label: 'Сургуулийн нэр',
-          hint: 'Сургуулийн нэр',
+          label: tr('Сургуулийн нэр'),
+          hint: tr('Сургуулийн нэр'),
           controller: _school,
-          validator: Validators.required('Сургуулиа оруулна уу.'),
+          validator: Validators.required(tr('Сургуулиа оруулна уу.')),
         ),
-        ChatField(label: 'Мэргэжил', hint: 'Мэргэжил', controller: _field),
         ChatField(
-          label: 'Боловсролын зэрэг',
-          hint: 'Сонгох',
+          label: tr('Мэргэжил'),
+          hint: tr('Мэргэжил'),
+          controller: _field,
+        ),
+        ChatField(
+          label: tr('Боловсролын зэрэг'),
+          hint: tr('Сонгох'),
           controller: _levelText,
           readOnly: true,
           onTap: _pickLevel,
         ),
         ChatField(
-          label: 'Төгссөн он',
+          label: tr('Төгссөн он'),
           hint: '2024',
           controller: _year,
           keyboardType: TextInputType.number,
           // The API needs a year to date the entry by.
           validator: (v) {
             final text = v?.trim() ?? '';
-            if (text.isEmpty) return 'Төгссөн оноо оруулна уу.';
+            if (text.isEmpty) return tr('Төгссөн оноо оруулна уу.');
             final year = int.tryParse(text);
             return year == null || year < 1950 || year > DateTime.now().year + 6
-                ? 'Он буруу байна.'
+                ? tr('Он буруу байна.')
                 : null;
           },
         ),

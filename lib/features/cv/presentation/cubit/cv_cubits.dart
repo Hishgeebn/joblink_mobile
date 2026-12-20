@@ -7,6 +7,7 @@ import '../../../jobs/data/jobs_repository.dart';
 import '../../data/cv_repository.dart';
 import '../../domain/cv_analysis.dart';
 import '../../domain/cv_data.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Loads the CV data (result screen).
 class CvDataCubit extends SubmitCubit<CvData> {
@@ -204,7 +205,7 @@ class CvResultCubit extends Cubit<CvResultState> {
           applying: false,
           analysis: analysis,
           data: data,
-          message: 'Профайлд хадгаллаа.',
+          message: tr('Профайлд хадгаллаа.'),
         ),
       );
     } catch (e) {

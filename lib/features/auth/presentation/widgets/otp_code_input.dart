@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Six boxes for a one-time code, backed by one hidden text field so paste
 /// and SMS/email autofill work.
@@ -186,7 +187,7 @@ class _ResendCodeRowState extends State<ResendCodeRow> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Text(
-              'Код ирээгүй юу?',
+              tr('Код ирээгүй юу?'),
               style: AppTextStyles.body2.copyWith(color: AppColors.textPrimary),
               textAlign: TextAlign.center,
             ),
@@ -209,7 +210,9 @@ class _ResendCodeRowState extends State<ResendCodeRow> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    waiting ? 'Код илгээх ($_clock)' : 'Код илгээх',
+                    waiting
+                        ? tr('Код илгээх ({0})', [_clock])
+                        : tr('Код илгээх'),
                     style: AppTextStyles.body2.copyWith(
                       color: waiting
                           ? AppColors.textSecondary

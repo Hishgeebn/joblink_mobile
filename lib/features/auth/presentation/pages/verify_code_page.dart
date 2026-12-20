@@ -19,6 +19,7 @@ import '../../domain/auth_user.dart';
 import '../cubit/auth_form_cubits.dart';
 import '../widgets/otp_code_input.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Enter the 6-digit code emailed for a password reset ("OTP(E-mail)").
 class VerifyCodePage extends StatelessWidget {
@@ -48,7 +49,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
 
   void _submit() {
     if (_code.length < _length) {
-      context.showMessage('6 оронтой кодоо бүрэн оруулна уу.');
+      context.showMessage(tr('6 оронтой кодоо бүрэн оруулна уу.'));
       return;
     }
     context.read<VerifyCodeCubit>().submit(_code);
@@ -62,7 +63,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'И-Мэйл баталгаажуулах', compact: true),
+            AppBackBar(title: tr('И-Мэйл баталгаажуулах'), compact: true),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -103,7 +104,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                       FadeSlideIn.staggered(
                         index: 1,
                         child: Text(
-                          'Баталгаажуулах код',
+                          tr('Баталгаажуулах код'),
                           style: AppTextStyles.h5,
                           textAlign: TextAlign.center,
                         ),
@@ -113,7 +114,10 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 48),
                           child: Text(
-                            '${cubit.email} хаягт илгээсэн 6 оронтой кодыг оруулна уу.',
+                            tr(
+                              '{0} хаягт илгээсэн 6 оронтой кодыг оруулна уу.',
+                              [cubit.email],
+                            ),
                             style: AppTextStyles.caption1.copyWith(
                               color: AppColors.textTertiary,
                             ),
@@ -134,7 +138,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                             ResendCodeRow(
                               onResend: () {
                                 cubit.resend();
-                                context.showMessage('Код дахин илгээлээ.');
+                                context.showMessage(tr('Код дахин илгээлээ.'));
                               },
                             ),
                           ],
@@ -147,7 +151,7 @@ class _VerifyCodeViewState extends State<_VerifyCodeView> {
                             horizontal: AppSpacing.xs,
                           ),
                           child: AppButton(
-                            label: 'Баталгаажуулах',
+                            label: tr('Баталгаажуулах'),
                             loading: state.isLoading,
                             onPressed: _submit,
                           ),

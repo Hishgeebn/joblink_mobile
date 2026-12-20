@@ -6,6 +6,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_back_bar.dart';
 import '../widgets/settings_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Аппын тохиргоо".
 class SettingsPage extends StatelessWidget {
@@ -24,7 +25,7 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Аппын тохиргоо'),
+          AppBackBar(title: tr('Аппын тохиргоо')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -36,56 +37,56 @@ class SettingsPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.lg,
                   children: staggered([
-                    group('ЕРӨНХИЙ ТОХИРГОО', [
+                    group(tr('ЕРӨНХИЙ ТОХИРГОО'), [
                       SettingsRow(
                         icon: AppAssets.language,
-                        label: 'Хэлний Тохиргоо',
+                        label: tr('Хэлний Тохиргоо'),
                         onTap: () => context.push(Routes.language),
                       ),
                       SettingsRow(
                         icon: AppAssets.moon,
-                        label: 'Гадаад Төрх',
+                        label: tr('Гадаад Төрх'),
                         onTap: () => context.push(Routes.appearance),
                       ),
                       SettingsRow(
                         icon: AppAssets.bellOutline,
-                        label: 'Мэдэгдэл',
+                        label: tr('Мэдэгдэл'),
                         onTap: () => context.go(Routes.notifications),
                       ),
                     ]),
-                    group('ХУВИЙН МЭДЭЭЛЭЛ', [
+                    group(tr('ХУВИЙН МЭДЭЭЛЭЛ'), [
                       SettingsRow(
                         icon: AppAssets.userRow,
-                        label: 'Хувийн мэдээлэл',
+                        label: tr('Хувийн мэдээлэл'),
                         onTap: () => context.push(Routes.personalInfo),
                       ),
                       SettingsRow(
                         icon: AppAssets.phone,
-                        label: 'Утасны дугаар',
+                        label: tr('Утасны дугаар'),
                         onTap: () => context.push(Routes.phone),
                       ),
                       SettingsRow(
                         icon: AppAssets.mail,
-                        label: 'И-мэйл хаяг',
+                        label: tr('И-мэйл хаяг'),
                         onTap: () => context.push(Routes.email),
                       ),
                     ]),
-                    group('НЭВТРЭХ БА АЮУЛГҮЙ БАЙДАЛ', [
+                    group(tr('НЭВТРЭХ БА АЮУЛГҮЙ БАЙДАЛ'), [
                       SettingsRow(
                         icon: AppAssets.lock,
-                        label: 'Нууц үг солих',
+                        label: tr('Нууц үг солих'),
                         onTap: () => context.push(Routes.changePassword),
                       ),
                     ]),
-                    group('БҮРТГЭЛИЙН УДИРДЛАГА', [
+                    group(tr('БҮРТГЭЛИЙН УДИРДЛАГА'), [
                       SettingsRow(
                         icon: AppAssets.downloadArrow,
-                        label: 'Мэдээллээ татах',
+                        label: tr('Мэдээллээ татах'),
                         onTap: () => context.push(Routes.exportData),
                       ),
                       SettingsRow(
                         icon: AppAssets.trash,
-                        label: 'Бүртгэл устгах',
+                        label: tr('Бүртгэл устгах'),
                         danger: true,
                         onTap: () => context.push(Routes.deleteAccount),
                       ),

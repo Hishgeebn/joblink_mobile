@@ -19,6 +19,7 @@ import '../../../../shared/widgets/tab_chips.dart';
 import '../../../../shared/widgets/refresh_on_tab_return.dart';
 import '../../domain/app_notification.dart';
 import '../cubit/notifications_cubit.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Мэдэгдэл": today's and earlier notifications, filterable. A tab of the
 /// main shell; its back arrow, as in the design, leads home.
@@ -87,7 +88,7 @@ class _NotificationsViewState extends State<_NotificationsView> {
       child: Scaffold(
         body: Column(
           children: [
-            AppBackBar(title: 'Мэдэгдэл', onBack: _back),
+            AppBackBar(title: tr('Мэдэгдэл'), onBack: _back),
             Expanded(
               child:
                   BlocConsumer<
@@ -122,10 +123,10 @@ class _NotificationsViewState extends State<_NotificationsView> {
                             ),
                             children: [
                               TabChips(
-                                labels: const [
-                                  'Бүгд',
-                                  'Уншаагүй',
-                                  'Ажлын санал',
+                                labels: [
+                                  tr('Бүгд'),
+                                  tr('Уншаагүй'),
+                                  tr('Ажлын санал'),
                                 ],
                                 selected: _tab,
                                 onChanged: (i) => setState(() => _tab = i),
@@ -152,7 +153,7 @@ class _NotificationsViewState extends State<_NotificationsView> {
                                     : items.isEmpty
                                     ? EmptyState(
                                         key: ValueKey('empty-$_tab'),
-                                        message: 'Мэдэгдэл алга.',
+                                        message: tr('Мэдэгдэл алга.'),
                                       )
                                     : Column(
                                         key: const ValueKey('list'),
@@ -160,8 +161,8 @@ class _NotificationsViewState extends State<_NotificationsView> {
                                             CrossAxisAlignment.stretch,
                                         children: [
                                           for (final (title, group) in [
-                                            ('ӨНӨӨДӨР', today),
-                                            ('ӨМНӨХ МЭДЭГДЭЛ', earlier),
+                                            (tr('ӨНӨӨДӨР'), today),
+                                            (tr('ӨМНӨХ МЭДЭГДЭЛ'), earlier),
                                           ])
                                             if (group.isNotEmpty) ...[
                                               FadeSlideIn.staggered(

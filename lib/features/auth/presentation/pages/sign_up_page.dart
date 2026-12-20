@@ -15,6 +15,7 @@ import '../cubit/auth_cubit.dart';
 import '../cubit/auth_form_cubits.dart';
 import '../widgets/auth_alternatives.dart';
 import '../widgets/auth_sheet_scaffold.dart';
+import '../../../../core/l10n/tr.dart';
 
 class SignUpPage extends StatelessWidget {
   const SignUpPage({super.key});
@@ -56,7 +57,7 @@ class _SignUpFormState extends State<_SignUpForm> {
     if (empty != null) return empty;
     return PasswordRules.longEnough(value!)
         ? null
-        : 'Нууц үг хэт богино байна (хамгийн багадаа 8 тэмдэгт).';
+        : tr('Нууц үг хэт богино байна (хамгийн багадаа 8 тэмдэгт).');
   }
 
   void _submit() {
@@ -85,7 +86,7 @@ class _SignUpFormState extends State<_SignUpForm> {
         key: _formKey,
         child: AutofillGroup(
           child: AuthSheetScaffold(
-            title: 'Бүртгүүлэх',
+            title: tr('Бүртгүүлэх'),
             children: [
               AppTextField(
                 label: 'E-Mail',
@@ -102,22 +103,22 @@ class _SignUpFormState extends State<_SignUpForm> {
                 children: [
                   Expanded(
                     child: AppTextField(
-                      label: 'Нэр',
-                      hint: 'Нэр',
+                      label: tr('Нэр'),
+                      hint: tr('Нэр'),
                       controller: _firstName,
                       autofillHints: const [AutofillHints.givenName],
                       textInputAction: TextInputAction.next,
-                      validator: Validators.required('Нэрээ оруулна уу.'),
+                      validator: Validators.required(tr('Нэрээ оруулна уу.')),
                     ),
                   ),
                   Expanded(
                     child: AppTextField(
-                      label: 'Овог',
-                      hint: 'Овог',
+                      label: tr('Овог'),
+                      hint: tr('Овог'),
                       controller: _lastName,
                       autofillHints: const [AutofillHints.familyName],
                       textInputAction: TextInputAction.next,
-                      validator: Validators.required('Овгоо оруулна уу.'),
+                      validator: Validators.required(tr('Овгоо оруулна уу.')),
                     ),
                   ),
                 ],
@@ -133,13 +134,13 @@ class _SignUpFormState extends State<_SignUpForm> {
                 onSubmitted: (_) => _submit(),
               ),
               AppButton(
-                label: 'Бүртгүүлэх',
+                label: tr('Бүртгүүлэх'),
                 loading: state.isLoading,
                 onPressed: _submit,
               ),
               AuthAlternatives(
-                question: 'Бүртгэлтэй юу?',
-                action: 'Нэвтрэх',
+                question: tr('Бүртгэлтэй юу?'),
+                action: tr('Нэвтрэх'),
                 onAction: () => context.go(Routes.signIn),
               ),
             ],

@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../data/cv_repository.dart';
 import '../../domain/cv_chat.dart';
 import '../../domain/cv_data.dart';
+import '../../../../core/l10n/tr.dart';
 
 class CvChatState extends Equatable {
   const CvChatState({
@@ -134,7 +135,7 @@ class CvChatCubit extends Cubit<CvChatState> {
           data: data,
           messages: [
             ...messages,
-            const ChatMessage(ChatAuthor.assistant, _finished),
+            ChatMessage(ChatAuthor.assistant, tr(_finished)),
           ],
           done: true,
         ),
@@ -188,7 +189,7 @@ class CvChatCubit extends Cubit<CvChatState> {
   );
 
   Future<void> answerHasExperience(bool yes) =>
-      _answer(yes ? 'Тийм' : 'Үгүй', () async {}, skipExperience: !yes);
+      _answer(yes ? tr('Тийм') : tr('Үгүй'), () async {}, skipExperience: !yes);
 
   Future<void> answerExperience(CvExperience e) =>
       _answer('${e.title}, ${e.company}', () => _repository.addExperience(e));

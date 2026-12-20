@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../domain/onboarding_item.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../widgets/onboarding_slide.dart';
+import '../../../../core/l10n/tr.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
@@ -111,7 +112,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
                       FadeSlideIn.staggered(
                         index: 4,
                         child: AppButton(
-                          label: 'Дараах',
+                          label: tr('Дараах'),
                           variant: AppButtonVariant.tonal,
                           radius: AppRadius.button,
                           onPressed: _next,

@@ -13,6 +13,7 @@ import '../../../../shared/widgets/app_back_bar.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../widgets/settings_widgets.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Гадаад төрх": light or dark, and the accent colour.
 class AppearancePage extends StatefulWidget {
@@ -40,7 +41,7 @@ class _AppearancePageState extends State<AppearancePage> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Гадаад төрх'),
+          AppBackBar(title: tr('Гадаад төрх')),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -49,13 +50,13 @@ class _AppearancePageState extends State<AppearancePage> {
               ),
               children: staggered([
                 Text(
-                  'Аппаа өөрийнхөөрөө тохируулаарай',
+                  tr('Аппаа өөрийнхөөрөө тохируулаарай'),
                   style: AppTextStyles.body1Bold.copyWith(
                     color: AppColors.onSurface,
                   ),
                 ),
                 Text(
-                  'Өөрт таалагдсан өнгө, загвараа сонгоно уу.',
+                  tr('Өөрт таалагдсан өнгө, загвараа сонгоно уу.'),
                   style: AppTextStyles.caption2Medium.copyWith(
                     color: AppColors.textTertiary,
                   ),
@@ -64,7 +65,7 @@ class _AppearancePageState extends State<AppearancePage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    '1.Дэлгэцийн горим',
+                    tr('1.Дэлгэцийн горим'),
                     style: AppTextStyles.body1Bold.copyWith(
                       color: AppColors.onSurface,
                     ),
@@ -101,7 +102,7 @@ class _AppearancePageState extends State<AppearancePage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    '2.Системийн өнгө өөрчлөгч',
+                    tr('2.Системийн өнгө өөрчлөгч'),
                     style: AppTextStyles.body1Bold.copyWith(
                       color: AppColors.onSurface,
                     ),
@@ -148,7 +149,7 @@ class _AppearancePageState extends State<AppearancePage> {
                 const SizedBox(height: AppSpacing.xl),
                 // Nothing to save until something differs from what's in use.
                 AppButton(
-                  label: 'Хадгалах',
+                  label: tr('Хадгалах'),
                   onPressed: _choice == current
                       ? null
                       : () {

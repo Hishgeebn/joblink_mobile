@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_svg.dart';
 import '../motion/motion.dart';
+import '../../core/l10n/tr.dart';
 
 /// The five-tab bar under the main screens ("Navigation Bar").
 class AppBottomNav extends StatelessWidget {
@@ -39,7 +40,7 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavItem(
                     icon: _items[i].$1,
-                    label: _items[i].$2,
+                    label: tr(_items[i].$2),
                     selected: i == shell.currentIndex,
                     onTap: () {
                       HapticFeedback.selectionClick();

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../../core/l10n/tr.dart';
 
 class Company extends Equatable {
   const Company({
@@ -26,7 +27,9 @@ class Company extends Equatable {
   List<Object?> get props => [id, name, logo, slug];
 }
 
-const companySizeLabels = {
+Map<String, String> get companySizeLabels => trMap(_companySizeLabels);
+
+const _companySizeLabels = {
   '1': '1 хүн',
   '2_10': '2–10 ажилтан',
   '11_50': '11–50 ажилтан',
@@ -105,15 +108,21 @@ class CompanyProfile extends Equatable {
   ];
 }
 
-const workloadLabels = {'gt_30': 'Бүтэн цаг', 'lt_30': 'Хагас цаг'};
-const locationTypeLabels = {
+Map<String, String> get workloadLabels => trMap(_workloadLabels);
+
+const _workloadLabels = {'gt_30': 'Бүтэн цаг', 'lt_30': 'Хагас цаг'};
+Map<String, String> get locationTypeLabels => trMap(_locationTypeLabels);
+
+const _locationTypeLabels = {
   'onsite': 'Оффис дээр',
   'remote': 'Зайнаас',
   'hybrid': 'Хосолсон',
 };
 
 /// Why a job seeker reports a job ad (`JobReport.Reason` on the API).
-const reportReasonLabels = {
+Map<String, String> get reportReasonLabels => trMap(_reportReasonLabels);
+
+const _reportReasonLabels = {
   'scam': 'Залилан, луйвар',
   'misleading': 'Төөрөгдүүлэх мэдээлэл',
   'discriminatory': 'Ялгаварлан гадуурхсан',
@@ -250,7 +259,7 @@ class Job extends Equatable {
     final max = rateMax == null
         ? ''
         : '–${Fmt.money(rateMax!).replaceFirst('₮', '')}';
-    return '${Fmt.money(rateMin!)}$max / цаг';
+    return tr('{0}{1} / цаг', [Fmt.money(rateMin!), max]);
   }
 
   @override

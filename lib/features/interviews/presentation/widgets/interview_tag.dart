@@ -4,6 +4,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/status_tag.dart';
 import '../../domain/interview.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Шинэ урилга", "Зөвшөөрсөн", "Татгалзсан"... for an interview.
 class InterviewTag extends StatelessWidget {
@@ -16,43 +17,43 @@ class InterviewTag extends StatelessWidget {
     final i = interview;
     final (label, icon, color, bg) = switch ((i.status, i.answer)) {
       ('cancelled', _) => (
-        'Цуцлагдсан',
+        tr('Цуцлагдсан'),
         AppAssets.chatWarningSm,
         AppColors.error,
         AppColors.bgErrorPrimary,
       ),
       ('completed', _) => (
-        'Болсон',
+        tr('Болсон'),
         AppAssets.checkSuccessSm,
         AppColors.success,
         AppColors.bgSuccessPrimary,
       ),
       (_, InterviewAnswer.accepted) => (
-        'Зөвшөөрсөн',
+        tr('Зөвшөөрсөн'),
         AppAssets.checkSuccessSm,
         AppColors.success,
         AppColors.bgSuccessPrimary,
       ),
       (_, InterviewAnswer.reschedule) => (
-        'Өөр цаг хүссэн',
+        tr('Өөр цаг хүссэн'),
         AppAssets.clockSm,
         AppColors.bgContainer,
         AppColors.bgBrandSecondary,
       ),
       (_, InterviewAnswer.declined) => (
-        'Татгалзсан',
+        tr('Татгалзсан'),
         AppAssets.chatWarningSm,
         AppColors.error,
         AppColors.bgErrorPrimary,
       ),
       _ when !i.canAnswer => (
-        'Хугацаа дууссан',
+        tr('Хугацаа дууссан'),
         AppAssets.clockSm,
         AppColors.bgContainer,
         AppColors.bgBrandSecondary,
       ),
       _ => (
-        'Шинэ урилга',
+        tr('Шинэ урилга'),
         AppAssets.checkSuccessSm,
         AppColors.success,
         AppColors.bgSuccessPrimary,

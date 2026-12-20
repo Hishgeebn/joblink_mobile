@@ -19,6 +19,7 @@ import '../../domain/interview.dart';
 import '../cubit/interview_cubits.dart';
 import '../widgets/interview_tag.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Урилгын дэлгэрэнгүй": when and where, and the applicant's answer.
 class InvitationDetailPage extends StatelessWidget {
@@ -36,7 +37,7 @@ class InvitationDetailPage extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'Урилгын дэлгэрэнгүй'),
+            AppBackBar(title: tr('Урилгын дэлгэрэнгүй')),
             Expanded(
               child: BlocBuilder<InterviewDetailCubit, SubmitState<Interview>>(
                 builder: (context, state) {
@@ -118,11 +119,11 @@ class _DetailsState extends State<_Details> {
   void _send() {
     final choice = _choice;
     if (choice == null) {
-      context.showMessage('Хариугаа сонгоно уу.');
+      context.showMessage(tr('Хариугаа сонгоно уу.'));
       return;
     }
     if (choice == InterviewAnswer.reschedule && _note.text.trim().isEmpty) {
-      context.showMessage('Танд тохирох өдөр, цагаа бичнэ үү.');
+      context.showMessage(tr('Танд тохирох өдөр, цагаа бичнэ үү.'));
       return;
     }
     context.read<InterviewAnswerCubit>().send(
@@ -146,9 +147,9 @@ class _DetailsState extends State<_Details> {
         if (state.status == SubmitStatus.success) {
           await showFeedbackDialog(
             context,
-            title: _done[state.data!.answer]!,
-            caption: 'Таны хариуг ажил олгогчид илгээлээ.',
-            buttonLabel: 'Дуусгах',
+            title: tr(_done[state.data!.answer]!),
+            caption: tr('Таны хариуг ажил олгогчид илгээлээ.'),
+            buttonLabel: tr('Дуусгах'),
           );
           if (context.mounted) context.pop();
         }
@@ -185,31 +186,34 @@ class _DetailsState extends State<_Details> {
             Divider(height: 1, color: AppColors.borderPrimary),
             _Fact(
               icon: AppAssets.calendar,
-              title: 'Ярилцлагын огноо',
+              title: tr('Ярилцлагын огноо'),
               value:
                   '${Fmt.date(i.scheduledAt)} · ${Fmt.weekday(i.scheduledAt)}',
             ),
             _Fact(
               icon: AppAssets.clock,
-              title: 'Цаг',
-              value: '${Fmt.time(i.scheduledAt)} (${i.duration} минут)',
+              title: tr('Цаг'),
+              value: tr('{0} ({1} минут)', [
+                Fmt.time(i.scheduledAt),
+                i.duration,
+              ]),
             ),
             _Fact(
               icon: AppAssets.pin,
-              title: modeLabels[i.mode] == 'Онлайн' ? 'Холбоос' : 'Байршил',
+              title: i.mode == 'online' ? tr('Холбоос') : tr('Байршил'),
               value: place,
             ),
             Divider(height: 1, color: AppColors.borderPrimary),
             if (i.canAnswer) ...[
-              Text('Таны хариу', style: AppTextStyles.caption1Bold),
+              Text(tr('Таны хариу'), style: AppTextStyles.caption1Bold),
               for (final (n, (answer, title, caption)) in _options.indexed)
                 FadeSlideIn.staggered(
                   index: n,
                   base: Motion.fast,
                   offset: const Offset(0, 10),
                   child: _Option(
-                    title: title,
-                    caption: caption,
+                    title: tr(title),
+                    caption: tr(caption),
                     selected: _choice == answer,
                     // Not while the answer is on its way.
                     onTap:
@@ -242,8 +246,9 @@ class _DetailsState extends State<_Details> {
                           color: AppColors.textPrimary,
                         ),
                         decoration: InputDecoration(
-                          hintText:
-                              'Жишээ: Пүрэв гарагт 14:00-өөс хойш боломжтой',
+                          hintText: tr(
+                            'Жишээ: Пүрэв гарагт 14:00-өөс хойш боломжтой',
+                          ),
                           hintStyle: AppTextStyles.body2.copyWith(
                             color: AppColors.textTertiary,
                           ),
@@ -255,7 +260,7 @@ class _DetailsState extends State<_Details> {
               ),
               BlocBuilder<InterviewAnswerCubit, SubmitState<Interview>>(
                 builder: (context, state) => AppButton(
-                  label: 'Хүсэлт илгээх',
+                  label: tr('Хүсэлт илгээх'),
                   bold: true,
                   loading: state.isLoading,
                   onPressed: _send,
@@ -264,8 +269,8 @@ class _DetailsState extends State<_Details> {
             ] else
               Text(
                 i.isScheduled
-                    ? 'Ярилцлагын цаг өнгөрсөн тул хариу өгөх боломжгүй.'
-                    : 'Энэ ярилцлагад хариу өгөх шаардлагагүй.',
+                    ? tr('Ярилцлагын цаг өнгөрсөн тул хариу өгөх боломжгүй.')
+                    : tr('Энэ ярилцлагад хариу өгөх шаардлагагүй.'),
                 style: AppTextStyles.caption1.copyWith(
                   color: AppColors.textSecondary,
                 ),

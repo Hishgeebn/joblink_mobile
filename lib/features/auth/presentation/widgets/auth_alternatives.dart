@@ -12,6 +12,7 @@ import '../../domain/auth_user.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_form_cubits.dart';
 import 'or_divider.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Bottom of the sign in / sign up sheet: divider, Google button and the link
 /// to the other form.
@@ -51,7 +52,7 @@ class AuthAlternatives extends StatelessWidget {
                   }
                 },
                 builder: (context, state) => AppButton(
-                  label: 'Google хаягаар үргэлжлүүлэх',
+                  label: tr('Google хаягаар үргэлжлүүлэх'),
                   variant: AppButtonVariant.outlined,
                   loading: state.isLoading,
                   onPressed: context.read<GoogleSignInCubit>().submit,
