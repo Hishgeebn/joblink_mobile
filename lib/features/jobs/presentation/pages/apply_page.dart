@@ -22,6 +22,7 @@ import '../../../cv/presentation/cubit/cv_cubits.dart';
 import '../../data/jobs_repository.dart';
 import '../../domain/job.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/tr.dart';
 
 class _ApplyCubit extends SubmitCubit<void> {
   Future<void> apply(int jobId) =>
@@ -59,9 +60,11 @@ class _ApplyPageState extends State<ApplyPage> {
           if (state.status == SubmitStatus.success) {
             await showFeedbackDialog(
               context,
-              title: 'Хүсэлт амжилттай илгээгдлээ!',
-              caption: 'Таны CV ${job.company.name}-д амжилттай хүргэгдлээ.',
-              buttonLabel: 'Дуусгах',
+              title: tr('Хүсэлт амжилттай илгээгдлээ!'),
+              caption: tr('Таны CV {0}-д амжилттай хүргэгдлээ.', [
+                job.company.name,
+              ]),
+              buttonLabel: tr('Дуусгах'),
             );
             if (context.mounted) context.pop(true);
           }
@@ -77,7 +80,9 @@ class _ApplyPageState extends State<ApplyPage> {
             body: Column(
               children: [
                 AppBackBar(
-                  title: _confirming ? 'Хүсэлтээ баталгаажуулах' : 'CV сонгох',
+                  title: _confirming
+                      ? tr('Хүсэлтээ баталгаажуулах')
+                      : tr('CV сонгох'),
                   onBack: _confirming ? _back : null,
                 ),
                 Expanded(
@@ -103,14 +108,16 @@ class _ApplyPageState extends State<ApplyPage> {
     final confirming = _confirming;
     final note = Text(
       confirming
-          ? 'Таны CV болон хүсэлт ажил олгогчид илгээгдэнэ. Илгээсний дараа хүсэлтийн явцыг хянах боломжтой.'
-          : 'Та сонгосон CV-гээ ажил олгогчид илгээнэ.',
+          ? tr(
+              'Таны CV болон хүсэлт ажил олгогчид илгээгдэнэ. Илгээсний дараа хүсэлтийн явцыг хянах боломжтой.',
+            )
+          : tr('Та сонгосон CV-гээ ажил олгогчид илгээнэ.'),
       style: AppTextStyles.caption2,
       textAlign: TextAlign.center,
     );
     final button = BlocBuilder<_ApplyCubit, SubmitState<void>>(
       builder: (context, state) => AppButton(
-        label: confirming ? 'Баталгаажуулах' : 'Үргэлжлүүлэх',
+        label: confirming ? tr('Баталгаажуулах') : tr('Үргэлжлүүлэх'),
         loading: state.isLoading,
         onPressed: cv.data == null
             ? null
@@ -126,7 +133,7 @@ class _ApplyPageState extends State<ApplyPage> {
       ),
       children: [
         Text(
-          confirming ? job.title : 'Ямар CV илгээх вэ?',
+          confirming ? job.title : tr('Ямар CV илгээх вэ?'),
           style: confirming ? AppTextStyles.body1Bold : AppTextStyles.body2Bold,
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -150,7 +157,7 @@ class _ApplyPageState extends State<ApplyPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        confirming ? 'ИЛГЭЭХ CV' : 'Миний CV-үүд',
+                        confirming ? tr('ИЛГЭЭХ CV') : tr('Миний CV-үүд'),
                         style: AppTextStyles.body1Bold.copyWith(
                           color: AppColors.onSurface,
                         ),
@@ -170,7 +177,7 @@ class _ApplyPageState extends State<ApplyPage> {
                             vertical: AppSpacing.xs,
                           ),
                           child: Text(
-                            '+ Шинэ CV үүсгэх',
+                            tr('+ Шинэ CV үүсгэх'),
                             style: AppTextStyles.caption2Bold.copyWith(
                               color: AppColors.textBrandHover,
                             ),
@@ -221,8 +228,9 @@ class _CvOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final details = [
       if (data.headline.isNotEmpty) data.headline,
-      if (data.updatedAt != null) 'Шинэчилсэн: ${Fmt.date(data.updatedAt!)}',
-      if (data.resumeUrl != null) 'файл хавсаргасан',
+      if (data.updatedAt != null)
+        tr('Шинэчилсэн: {0}', [Fmt.date(data.updatedAt!)]),
+      if (data.resumeUrl != null) tr('файл хавсаргасан'),
     ].join(' · ');
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -248,7 +256,7 @@ class _CvOption extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   children: [
                     Text(
-                      'Миний CV',
+                      tr('Миний CV'),
                       style: AppTextStyles.body2Bold.copyWith(
                         color: AppColors.onSurface,
                       ),
@@ -270,7 +278,7 @@ class _CvOption extends StatelessWidget {
             ],
           ),
           Text(
-            'Одоогийн сонголт',
+            tr('Одоогийн сонголт'),
             style: AppTextStyles.caption2Bold.copyWith(
               color: AppColors.textBrand,
             ),

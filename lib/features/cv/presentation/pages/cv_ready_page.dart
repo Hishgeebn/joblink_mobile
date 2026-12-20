@@ -16,6 +16,7 @@ import '../../domain/cv_data.dart';
 import '../cubit/cv_cubits.dart';
 import '../widgets/cv_cards.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Таны CV бэлэн боллоо": the AI's CV score (else the profile score), matching jobs, and the way to them.
 class CvReadyPage extends StatelessWidget {
@@ -56,7 +57,7 @@ class CvReadyPage extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
-                                  'АМЖИЛТТАЙ',
+                                  tr('АМЖИЛТТАЙ'),
                                   style: AppTextStyles.caption2Medium.copyWith(
                                     color: AppColors.textBrand,
                                   ),
@@ -65,7 +66,7 @@ class CvReadyPage extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
-                                  'Таны CV бэлэн боллоо',
+                                  tr('Таны CV бэлэн боллоо'),
                                   style: AppTextStyles.h5.copyWith(
                                     color: AppColors.textBrandHover,
                                   ),
@@ -74,7 +75,9 @@ class CvReadyPage extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Text(
-                                  'CV-гээ одоо тохирох ажлын байруудад илгээх боломжтой.',
+                                  tr(
+                                    'CV-гээ одоо тохирох ажлын байруудад илгээх боломжтой.',
+                                  ),
                                   style: AppTextStyles.caption2Medium.copyWith(
                                     color: AppColors.textSecondary,
                                   ),
@@ -98,11 +101,13 @@ class CvReadyPage extends StatelessWidget {
                             icon: AppAssets.cvDocument,
                             iconBackground: AppColors.bgBrandSecondary,
                             background: AppColors.btnPrimary,
-                            title: 'Таарсан ажлууд руу CV илгээх',
+                            title: tr('Таарсан ажлууд руу CV илгээх'),
                             titleStyle: AppTextStyles.caption1Bold,
                             caption: ready == null
                                 ? '...'
-                                : 'Танд тохирох ${ready.jobs} ажлын байр',
+                                : tr('Танд тохирох {0} ажлын байр', [
+                                    ready.jobs,
+                                  ]),
                             captionStyle: AppTextStyles.caption2.copyWith(
                               color: AppColors.textSecondaryHover,
                             ),
@@ -129,7 +134,7 @@ class CvReadyPage extends StatelessWidget {
                                 width: 24,
                                 height: 24,
                               ),
-                              label: const Text('CV Илгээх'),
+                              label: Text(tr('CV Илгээх')),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(56),
                                 foregroundColor: AppColors.textBrand,
@@ -150,7 +155,7 @@ class CvReadyPage extends StatelessWidget {
                           child: TextButton(
                             onPressed: () => context.go(Routes.home),
                             child: Text(
-                              'Буцах',
+                              tr('Буцах'),
                               style: AppTextStyles.caption1Medium.copyWith(
                                 color: AppColors.textTertiary,
                               ),
@@ -266,9 +271,9 @@ class _Stats extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            stat(score, '%', ai ? 'Нийцлийн оноо' : 'Профайлын оноо'),
+            stat(score, '%', ai ? tr('Нийцлийн оноо') : tr('Профайлын оноо')),
             VerticalDivider(width: 1, color: AppColors.borderPrimary),
-            stat(jobs, '', 'Тохирох ажил'),
+            stat(jobs, '', tr('Тохирох ажил')),
           ],
         ),
       ),

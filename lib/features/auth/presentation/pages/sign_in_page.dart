@@ -17,6 +17,7 @@ import '../cubit/auth_form_cubits.dart';
 import '../widgets/auth_alternatives.dart';
 import '../widgets/auth_sheet_scaffold.dart';
 import '../widgets/forgot_password_sheet.dart';
+import '../../../../core/l10n/tr.dart';
 
 class SignInPage extends StatelessWidget {
   const SignInPage({super.key});
@@ -78,7 +79,7 @@ class _SignInFormState extends State<_SignInForm> {
         key: _formKey,
         child: AutofillGroup(
           child: AuthSheetScaffold(
-            title: 'Нэвтрэх',
+            title: tr('Нэвтрэх'),
             children: [
               AppTextField(
                 label: 'E-Mail',
@@ -112,13 +113,13 @@ class _SignInFormState extends State<_SignInForm> {
                 ),
               ),
               AppButton(
-                label: 'Нэвтрэх',
+                label: tr('Нэвтрэх'),
                 loading: state.isLoading,
                 onPressed: _submit,
               ),
               AuthAlternatives(
-                question: 'Бүртгэлгүй байна уу? ',
-                action: 'Бүртгүүлэх',
+                question: tr('Бүртгэлгүй байна уу? '),
+                action: tr('Бүртгүүлэх'),
                 onAction: () => context.go(Routes.signUp),
               ),
             ],

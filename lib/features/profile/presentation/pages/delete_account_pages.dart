@@ -19,6 +19,7 @@ import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/tr.dart';
 
 const _reasons = [
   ('not_using', 'Апп ашиглахаа больсон'),
@@ -43,7 +44,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Бүртгэл устгах', compact: true),
+          AppBackBar(title: tr('Бүртгэл устгах'), compact: true),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(
@@ -51,33 +52,35 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 vertical: AppSpacing.xxxl,
               ),
               children: staggered([
-                const ScreenHeading(
+                ScreenHeading(
                   icon: AppAssets.userMinus,
-                  title: 'Та бүртгэлээ устгах гэж байна',
-                  caption: 'Таны аккаунт болон түүнтэй холбоотой мэдээлэл устах болно.',
+                  title: tr('Та бүртгэлээ устгах гэж байна'),
+                  caption: tr(
+                    'Таны аккаунт болон түүнтэй холбоотой мэдээлэл устах болно.',
+                  ),
                   danger: true,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsCard(
-                  title: 'Устгагдах мэдээлэл',
+                  title: tr('Устгагдах мэдээлэл'),
                   gap: AppSpacing.lgWide,
                   children: [
                     InfoRow(
                       icon: AppAssets.userError,
-                      title: 'Хувийн мэдээлэл',
-                      caption: 'Нэр, овог, холбоо барих мэдээлэл',
+                      title: tr('Хувийн мэдээлэл'),
+                      caption: tr('Нэр, овог, холбоо барих мэдээлэл'),
                       trailing: check,
                     ),
                     InfoRow(
                       icon: AppAssets.cvDocumentError,
-                      title: 'Миний CV',
-                      caption: 'Үүсгэсэн CV болон профайлын мэдээлэл',
+                      title: tr('Миний CV'),
+                      caption: tr('Үүсгэсэн CV болон профайлын мэдээлэл'),
                       trailing: check,
                     ),
                     InfoRow(
                       icon: AppAssets.settingsError,
-                      title: 'Бүртгэлийн мэдээлэл',
-                      caption: 'Аккаунтын тохиргоо',
+                      title: tr('Бүртгэлийн мэдээлэл'),
+                      caption: tr('Аккаунтын тохиргоо'),
                       trailing: check,
                     ),
                   ],
@@ -101,7 +104,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                         children: [
                           appSvg(AppAssets.warningError, width: 24, height: 24),
                           Text(
-                            'Анхааруулга',
+                            tr('Анхааруулга'),
                             style: AppTextStyles.caption1.copyWith(
                               color: AppColors.error,
                               letterSpacing: 0,
@@ -110,8 +113,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                         ],
                       ),
                       Text(
-                        'Бүртгэл устгасны дараа таны мэдээлэлд хандах боломжгүй болно. Илгээсэн анкетууд ажил олгогчдод '
-                        'харагдахаа болино.',
+                        tr(
+                          'Бүртгэл устгасны дараа таны мэдээлэлд хандах боломжгүй болно. Илгээсэн анкетууд ажил олгогчдод харагдахаа болино.',
+                        ),
                         style: AppTextStyles.caption1.copyWith(
                           color: AppColors.error,
                           height: 14 / 12,
@@ -123,7 +127,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SettingsCard(
-                  title: 'Та яагаад бүртгэлээ устгах гэж байна вэ?',
+                  title: tr('Та яагаад бүртгэлээ устгах гэж байна вэ?'),
                   gap: AppSpacing.lgWide,
                   children: [
                     for (final (value, label) in _reasons)
@@ -137,7 +141,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                             RadioDot(selected: _reason == value),
                             Expanded(
                               child: Text(
-                                label,
+                                tr(label),
                                 style: AppTextStyles.caption1Bold.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -166,7 +170,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Бүртгэлээ устгахдаа итгэлтэй байна уу?',
+                            tr('Бүртгэлээ устгахдаа итгэлтэй байна уу?'),
                             style: AppTextStyles.caption1Medium,
                           ),
                         ),
@@ -188,7 +192,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                               ),
                             ),
                             child: Text(
-                              'Бүртгэл устгах',
+                              tr('Бүртгэл устгах'),
                               style: AppTextStyles.body1Bold.copyWith(
                                 color: AppColors.error,
                               ),
@@ -200,7 +204,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                         height: 34,
                         child: Center(
                           child: Text(
-                            'Энэ үйлдлийг үргэлжлүүлэхийн өмнө дахин баталгаажуулна.',
+                            tr(
+                              'Энэ үйлдлийг үргэлжлүүлэхийн өмнө дахин баталгаажуулна.',
+                            ),
                             style: AppTextStyles.caption2,
                           ),
                         ),
@@ -252,13 +258,16 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
           }
           if (state.status == SubmitStatus.success) {
             context.read<AuthCubit>().sessionExpired();
-            context.showMessage('Таны бүртгэл устгагдлаа.');
+            context.showMessage(tr('Таны бүртгэл устгагдлаа.'));
           }
         },
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Устгах хүсэлт баталгаажуулах', compact: true),
+              AppBackBar(
+                title: tr('Устгах хүсэлт баталгаажуулах'),
+                compact: true,
+              ),
               Expanded(
                 child: Form(
                   key: _formKey,
@@ -270,10 +279,14 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                     children: staggered([
                       ScreenHeading(
                         icon: AppAssets.lockError,
-                        title: 'Та итгэлтэй байна уу?',
+                        title: tr('Та итгэлтэй байна уу?'),
                         caption: hasPassword
-                            ? 'Бүртгэлээ устгахын тулд нууц үгээ оруулж баталгаажуулна уу.'
-                            : 'Бүртгэлээ устгахын тулд и-мэйл хаягаа бичиж баталгаажуулна уу.',
+                            ? tr(
+                                'Бүртгэлээ устгахын тулд нууц үгээ оруулж баталгаажуулна уу.',
+                              )
+                            : tr(
+                                'Бүртгэлээ устгахын тулд и-мэйл хаягаа бичиж баталгаажуулна уу.',
+                              ),
                         danger: true,
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -291,15 +304,15 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                           spacing: AppSpacing.md,
                           children: [
                             AppTextField(
-                              label: hasPassword ? 'Нууц үг' : 'И-мэйл',
+                              label: hasPassword ? tr('Нууц үг') : tr('И-мэйл'),
                               hint: hasPassword
-                                  ? 'Нууц үгээ оруулна уу'
+                                  ? tr('Нууц үгээ оруулна уу')
                                   : user?.email,
                               controller: _secret,
                               password: hasPassword,
                               variant: AppTextFieldVariant.outlined,
                               validator: (v) =>
-                                  (v ?? '').isEmpty ? 'Бөглөнө үү.' : null,
+                                  (v ?? '').isEmpty ? tr('Бөглөнө үү.') : null,
                             ),
                             SizedBox(
                               height: 48,
@@ -346,7 +359,7 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                                           ),
                                         )
                                       : Text(
-                                          'Бүртгэл устгах',
+                                          tr('Бүртгэл устгах'),
                                           style: AppTextStyles.body1Bold
                                               .copyWith(color: Colors.white),
                                         ),
@@ -355,7 +368,7 @@ class _DeleteAccountConfirmPageState extends State<DeleteAccountConfirmPage> {
                             ),
                             Center(
                               child: Text(
-                                'Энэ үйлдлийг буцаах боломжгүй.',
+                                tr('Энэ үйлдлийг буцаах боломжгүй.'),
                                 style: AppTextStyles.caption2,
                               ),
                             ),

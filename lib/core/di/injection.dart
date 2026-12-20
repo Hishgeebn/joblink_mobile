@@ -13,6 +13,7 @@ import '../../features/jobs/data/jobs_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/onboarding/data/onboarding_repository.dart';
+import '../l10n/app_language.dart';
 import '../network/api_client.dart';
 import '../network/token_storage.dart';
 import '../theme/theme_cubit.dart';
@@ -29,6 +30,7 @@ Future<void> configureDependencies({TokenStorage? tokens}) async {
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<TokenStorage>(tokenStorage)
     ..registerSingleton(ThemeCubit(prefs))
+    ..registerSingleton(LanguageCubit(prefs))
     ..registerLazySingleton(
       () => ApiClient(
         getIt(),

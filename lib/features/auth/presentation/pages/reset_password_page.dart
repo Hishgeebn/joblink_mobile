@@ -15,6 +15,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../domain/auth_user.dart';
 import '../cubit/auth_form_cubits.dart';
 import '../widgets/change_password_card.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Set a new password after the emailed code checked out.
 class ResetPasswordPage extends StatelessWidget {
@@ -31,7 +32,7 @@ class ResetPasswordPage extends StatelessWidget {
         child: Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Нууц үг солих', compact: true),
+              AppBackBar(title: tr('Нууц үг солих'), compact: true),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
@@ -46,10 +47,11 @@ class ResetPasswordPage extends StatelessWidget {
                       if (state.status == SubmitStatus.success) {
                         await showFeedbackDialog(
                           context,
-                          title: 'Нууц үг амжилттай шинэчлэгдлээ!',
-                          caption:
-                              'Та шинэ нууц үгээрээ нэвтрэх боломжтой боллоо.',
-                          buttonLabel: 'Дуусгах',
+                          title: tr('Нууц үг амжилттай шинэчлэгдлээ!'),
+                          caption: tr(
+                            'Та шинэ нууц үгээрээ нэвтрэх боломжтой боллоо.',
+                          ),
+                          buttonLabel: tr('Дуусгах'),
                         );
                         if (context.mounted) context.go(Routes.signIn);
                       }

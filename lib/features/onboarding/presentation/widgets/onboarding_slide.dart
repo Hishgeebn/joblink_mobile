@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../domain/onboarding_item.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Illustration, title and description of one onboarding page ("Feature Card").
 ///
@@ -47,7 +48,7 @@ class OnboardingSlide extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: Text(
-                  item.title,
+                  tr(item.title),
                   style: AppTextStyles.h6,
                   textAlign: TextAlign.center,
                 ),
@@ -58,7 +59,7 @@ class OnboardingSlide extends StatelessWidget {
               shown: shown,
               duration: time(Motion.slow + Motion.stagger * 2),
               child: Text(
-                item.description,
+                tr(item.description),
                 style: AppTextStyles.body2,
                 textAlign: TextAlign.center,
               ),

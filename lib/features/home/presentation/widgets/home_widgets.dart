@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Сайн байна уу? / Нэр" with the bell, on white behind the status bar.
 class GreetingBar extends StatelessWidget {
@@ -40,7 +41,7 @@ class GreetingBar extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     children: [
                       Text(
-                        'Сайн байна уу?',
+                        tr('Сайн байна уу?'),
                         style: AppTextStyles.caption2Medium.copyWith(
                           color: AppColors.onSurface,
                         ),
@@ -131,11 +132,11 @@ class AssistantCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Ирээдүйн карьераа өнөөдөр бүтээ.',
+                tr('Ирээдүйн карьераа өнөөдөр бүтээ.'),
                 style: AppTextStyles.caption1Bold.copyWith(color: Colors.white),
               ),
               Text(
-                'AI туслахтай CV-гээ хэдхэн минутад бэлдээрэй.',
+                tr('AI туслахтай CV-гээ хэдхэн минутад бэлдээрэй.'),
                 style: AppTextStyles.caption2,
               ),
             ],
@@ -152,7 +153,7 @@ class AssistantCard extends StatelessWidget {
                   onTap: onPressed,
                   child: Center(
                     child: Text(
-                      'CV үүсгэх',
+                      tr('CV үүсгэх'),
                       style: AppTextStyles.body2Bold.copyWith(
                         color: Colors.white,
                       ),

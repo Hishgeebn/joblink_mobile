@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 
-/// Display helpers in Mongolian. Times are shown in the device's zone.
+import '../l10n/tr.dart';
+
+/// Display helpers, in the app's language. Times are shown in the device's zone.
 abstract final class Fmt {
   static final _date = DateFormat('yyyy.MM.dd');
   static final _time = DateFormat('HH:mm');
@@ -16,7 +18,7 @@ abstract final class Fmt {
 
   static String date(DateTime d) => _date.format(d.toLocal());
   static String time(DateTime d) => _time.format(d.toLocal());
-  static String weekday(DateTime d) => _weekdays[d.toLocal().weekday - 1];
+  static String weekday(DateTime d) => tr(_weekdays[d.toLocal().weekday - 1]);
 
   static bool isToday(DateTime d, {DateTime? now}) {
     final a = d.toLocal();
@@ -28,12 +30,12 @@ abstract final class Fmt {
   static String ago(DateTime d, {DateTime? now}) {
     final n = now ?? DateTime.now();
     final diff = n.difference(d);
-    if (diff.inMinutes < 1) return 'Дөнгөж сая';
-    if (diff.inHours < 1) return '${diff.inMinutes} минутын өмнө';
+    if (diff.inMinutes < 1) return tr('Дөнгөж сая');
+    if (diff.inHours < 1) return tr('{0} минутын өмнө', [diff.inMinutes]);
     if (diff.inHours < 24 && isToday(d, now: n)) {
-      return '${diff.inHours} цагийн өмнө';
+      return tr('{0} цагийн өмнө', [diff.inHours]);
     }
-    if (isToday(d.add(const Duration(days: 1)), now: n)) return 'Өчигдөр';
+    if (isToday(d.add(const Duration(days: 1)), now: n)) return tr('Өчигдөр');
     return date(d);
   }
 
@@ -44,7 +46,7 @@ abstract final class Fmt {
       final text = m == m.roundToDouble()
           ? m.toStringAsFixed(0)
           : m.toStringAsFixed(1);
-      return '$text сая ₮';
+      return tr('{0} сая ₮', [text]);
     }
     return '₮${NumberFormat('#,###').format(amount)}';
   }

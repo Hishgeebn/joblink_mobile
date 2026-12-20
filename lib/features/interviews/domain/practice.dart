@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/l10n/tr.dart';
+
 /// The practice interview kinds the design offers (`kind` in the API).
 enum PracticeKind {
   hr('hr', 'HR ярилцлага', 'Өөрийгөө танилцуулах, зан төлөв, туршлага.'),
@@ -14,10 +16,12 @@ enum PracticeKind {
     'HR болон мэргэжлийн асуултыг хослуулсан симуляци.',
   );
 
-  const PracticeKind(this.value, this.title, this.caption);
+  const PracticeKind(this.value, this._title, this._caption);
   final String value;
-  final String title;
-  final String caption;
+  final String _title;
+  final String _caption;
+  String get title => tr(_title);
+  String get caption => tr(_caption);
 
   static PracticeKind? parse(String? v) =>
       values.where((k) => k.value == v).firstOrNull;

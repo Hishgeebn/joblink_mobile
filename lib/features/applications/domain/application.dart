@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../jobs/domain/job.dart';
+import '../../../core/l10n/tr.dart';
 
 /// Where an application is, in the order HR moves it.
 const _order = ['new', 'reviewing', 'shortlisted', 'interview'];
@@ -73,18 +74,18 @@ class Application extends Equatable {
   bool get seen => status != 'new';
 
   String get statusLabel => switch (status) {
-    'hired' => 'Ажилд авсан',
-    'rejected' => 'Татгалзсан',
-    'withdrawn' => 'Буцаасан',
-    _ => 'Идэвхтэй',
+    'hired' => tr('Ажилд авсан'),
+    'rejected' => tr('Татгалзсан'),
+    'withdrawn' => tr('Буцаасан'),
+    _ => tr('Идэвхтэй'),
   };
 
   /// Where HR has it, in a word or two ("Хянаж байна").
   String get stageLabel => switch (status) {
-    'new' => 'Илгээсэн',
-    'reviewing' => 'Хянаж байна',
-    'shortlisted' => 'Шалгарсан',
-    'interview' => 'Ярилцлагад урьсан',
+    'new' => tr('Илгээсэн'),
+    'reviewing' => tr('Хянаж байна'),
+    'shortlisted' => tr('Шалгарсан'),
+    'interview' => tr('Ярилцлагад урьсан'),
     _ => statusLabel,
   };
 
@@ -93,12 +94,12 @@ class Application extends Equatable {
     final pos = isClosed
         ? (status == 'withdrawn' ? -1 : 4)
         : _order.indexOf(status);
-    const titles = [
-      'Анкет илгээсэн',
-      'Хянаж эхэлсэн',
-      'Шалгарсан',
-      'Ярилцлага',
-      'Эцсийн шийдвэр',
+    final titles = [
+      tr('Анкет илгээсэн'),
+      tr('Хянаж эхэлсэн'),
+      tr('Шалгарсан'),
+      tr('Ярилцлага'),
+      tr('Эцсийн шийдвэр'),
     ];
     return [
       for (var i = 0; i < titles.length; i++)
@@ -106,16 +107,20 @@ class Application extends Equatable {
           ApplicationStep(
             titles[i],
             i == 0 ? ProgressState.done : ProgressState.waiting,
-            i == 0 ? 'Дууссан' : '—',
+            i == 0 ? tr('Дууссан') : '—',
           )
         else if (i == 4 && pos == 4)
           ApplicationStep(titles[i], ProgressState.done, statusLabel)
         else if (i < pos || i == 0)
-          ApplicationStep(titles[i], ProgressState.done, 'Дууссан')
+          ApplicationStep(titles[i], ProgressState.done, tr('Дууссан'))
         else if (i == pos)
-          ApplicationStep(titles[i], ProgressState.current, 'Явагдаж байна')
+          ApplicationStep(titles[i], ProgressState.current, tr('Явагдаж байна'))
         else
-          ApplicationStep(titles[i], ProgressState.waiting, 'Хүлээгдэж байна'),
+          ApplicationStep(
+            titles[i],
+            ProgressState.waiting,
+            tr('Хүлээгдэж байна'),
+          ),
     ];
   }
 

@@ -7,6 +7,7 @@ import '../../core/theme/app_text_styles.dart';
 import 'company_logo.dart';
 import 'status_tag.dart';
 import '../../core/theme/app_svg.dart';
+import '../../core/l10n/tr.dart';
 
 /// White card: logo, title and company; two meta items and a bold line; a
 /// divider; a tag with a time; and a full-width button ("Job Listing Card").
@@ -139,7 +140,7 @@ class FeaturedTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StatusTag(
-    label: 'Онцлох ажлын байр',
+    label: tr('Онцлох ажлын байр'),
     icon: AppAssets.sparkleBrandSm,
     color: AppColors.textBrandHover,
     background: AppColors.bgBrandSecondary,
@@ -254,7 +255,7 @@ class EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text('Дахин оролдох')),
+            TextButton(onPressed: onRetry, child: Text(tr('Дахин оролдох'))),
         ],
       ),
     );

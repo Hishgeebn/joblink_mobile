@@ -15,6 +15,7 @@ import '../../../../shared/widgets/snackbars.dart';
 import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Миний мэдээлэл": download everything as a PDF (DOCX comes later).
 class ExportPage extends StatelessWidget {
@@ -44,7 +45,7 @@ class ExportPage extends StatelessWidget {
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Миний Мэдээлэл', compact: true),
+              AppBackBar(title: tr('Миний Мэдээлэл'), compact: true),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(
@@ -52,32 +53,34 @@ class ExportPage extends StatelessWidget {
                     vertical: AppSpacing.xxxl,
                   ),
                   children: staggered([
-                    const ScreenHeading(
+                    ScreenHeading(
                       icon: AppAssets.downloadBox,
-                      title: 'Өөрийн мэдээллээ татаж авах',
-                      caption: 'Таны бүртгэлд хадгалагдсан мэдээллийн хуулбарыг татаж авах боломжтой.',
+                      title: tr('Өөрийн мэдээллээ татаж авах'),
+                      caption: tr(
+                        'Таны бүртгэлд хадгалагдсан мэдээллийн хуулбарыг татаж авах боломжтой.',
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     SettingsCard(
-                      title: 'Татаж авах мэдээлэл',
+                      title: tr('Татаж авах мэдээлэл'),
                       gap: AppSpacing.lgWide,
                       children: [
                         InfoRow(
                           icon: AppAssets.userBrand,
-                          title: 'Хувийн мэдээлэл',
-                          caption: 'Нэр, овог, холбоо барих мэдээлэл',
+                          title: tr('Хувийн мэдээлэл'),
+                          caption: tr('Нэр, овог, холбоо барих мэдээлэл'),
                           trailing: check,
                         ),
                         InfoRow(
                           icon: AppAssets.cvDocument,
-                          title: 'Миний CV',
-                          caption: 'Үүсгэсэн CV болон профайлын мэдээлэл',
+                          title: tr('Миний CV'),
+                          caption: tr('Үүсгэсэн CV болон профайлын мэдээлэл'),
                           trailing: check,
                         ),
                         InfoRow(
                           icon: AppAssets.suitcase,
-                          title: 'Ажлын мэдээлэл',
-                          caption: 'Ажлын хүсэлт болон холбогдох мэдээлэл',
+                          title: tr('Ажлын мэдээлэл'),
+                          caption: tr('Ажлын хүсэлт болон холбогдох мэдээлэл'),
                           trailing: check,
                         ),
                       ],
@@ -96,15 +99,18 @@ class ExportPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: AppSpacing.lgWide,
                         children: [
-                          Text('Файлын формат', style: AppTextStyles.body2Bold),
+                          Text(
+                            tr('Файлын формат'),
+                            style: AppTextStyles.body2Bold,
+                          ),
                           Row(
                             spacing: AppSpacing.md,
-                            children: const [
+                            children: [
                               Expanded(
                                 child: _Format(
                                   icon: AppAssets.fileText,
                                   name: 'PDF',
-                                  caption: 'Уншихад тохиромжтой',
+                                  caption: tr('Уншихад тохиромжтой'),
                                   selected: true,
                                 ),
                               ),
@@ -112,7 +118,7 @@ class ExportPage extends StatelessWidget {
                                 child: _Format(
                                   icon: AppAssets.folder,
                                   name: 'DOCX',
-                                  caption: 'Удахгүй',
+                                  caption: tr('Удахгүй'),
                                 ),
                               ),
                             ],
@@ -154,7 +160,7 @@ class ExportPage extends StatelessWidget {
                                     height: 24,
                                   ),
                                 Text(
-                                  'Мэдээлэл татах',
+                                  tr('Мэдээлэл татах'),
                                   style: AppTextStyles.body1Bold.copyWith(
                                     color: Colors.white,
                                   ),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../config/env.dart';
+import '../l10n/app_language.dart';
 import 'token_storage.dart';
 
 /// Dio set up for the Monday API: adds the access token and, on a 401,
@@ -27,6 +28,9 @@ class ApiClient {
   );
 
   void _onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // The API translates jobs, companies and notifications written in another
+    // language into this one (see the API's translation app).
+    options.headers['X-Translate-To'] = AppLanguage.current.code;
     final access = _tokens.access;
     if (access != null && options.extra['auth'] != false) {
       options.headers['Authorization'] = 'Bearer $access';

@@ -12,6 +12,7 @@ import '../../../auth/presentation/widgets/change_password_card.dart';
 import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/success_dialog.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Нууц үг солих" for a signed-in user (asks for the current password).
 class ChangePasswordPage extends StatelessWidget {
@@ -29,8 +30,8 @@ class ChangePasswordPage extends StatelessWidget {
           if (state.status == SubmitStatus.success) {
             await showSuccessDialog(
               context,
-              title: 'Нууц үг амжилттай шинэчлэгдлээ!',
-              caption: 'Бусад төхөөрөмж дээрх нэвтрэлт гарлаа.',
+              title: tr('Нууц үг амжилттай шинэчлэгдлээ!'),
+              caption: tr('Бусад төхөөрөмж дээрх нэвтрэлт гарлаа.'),
             );
             if (context.mounted) context.pop();
           }
@@ -38,7 +39,7 @@ class ChangePasswordPage extends StatelessWidget {
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Нууц үг солих', compact: true),
+              AppBackBar(title: tr('Нууц үг солих'), compact: true),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
@@ -49,7 +50,7 @@ class ChangePasswordPage extends StatelessWidget {
                     child: ChangePasswordCard(
                       askCurrent: true,
                       loading: state.isLoading,
-                      buttonLabel: 'Өөрчлөлт хадгалах',
+                      buttonLabel: tr('Өөрчлөлт хадгалах'),
                       onSubmit: (current, next) =>
                           context.read<ProfileActionCubit<void>>().submit(
                             () => getIt<ProfileRepository>().changePassword(

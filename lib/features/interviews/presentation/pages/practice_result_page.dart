@@ -16,6 +16,7 @@ import '../../../cv/presentation/widgets/cv_cards.dart';
 import '../../domain/practice.dart';
 import '../cubit/practice_cubit.dart';
 import '../widgets/practice_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The end of a practice interview: the AI's score and summary, what went
 /// well, what to work on, and each answer with its note.
@@ -41,7 +42,7 @@ class _ResultView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Ярилцлагын дүгнэлт'),
+          AppBackBar(title: tr('Ярилцлагын дүгнэлт')),
           Expanded(
             child:
                 BlocBuilder<PracticeResultCubit, SubmitState<PracticeSession>>(
@@ -62,7 +63,7 @@ class _ResultView extends StatelessWidget {
                               onPressed: context
                                   .read<PracticeResultCubit>()
                                   .load,
-                              child: const Text('Дахин оролдох'),
+                              child: Text(tr('Дахин оролдох')),
                             ),
                           ],
                         ),
@@ -131,7 +132,7 @@ class _Result extends StatelessWidget {
                   )
                 else
                   Text(
-                    'Оноо гараагүй',
+                    tr('Оноо гараагүй'),
                     style: AppTextStyles.h6.copyWith(
                       color: AppColors.textTertiary,
                     ),
@@ -144,7 +145,10 @@ class _Result extends StatelessWidget {
                 ),
                 Text(
                   [
-                    '${s.answeredCount}/${s.questionCount} асуултад хариулсан',
+                    tr('{0}/{1} асуултад хариулсан', [
+                      s.answeredCount,
+                      s.questionCount,
+                    ]),
                     if (s.jobTitle.isNotEmpty) s.jobTitle,
                   ].join(' · '),
                   style: AppTextStyles.caption2.copyWith(
@@ -161,7 +165,7 @@ class _Result extends StatelessWidget {
             CvTipCard(
               icon: AppAssets.checkBrandLg,
               iconBackground: AppColors.bgBrandSecondary,
-              title: 'Давуу тал',
+              title: tr('Давуу тал'),
               caption: strength,
               captionStyle: AppTextStyles.caption2,
             ),
@@ -173,7 +177,7 @@ class _Result extends StatelessWidget {
             CvTipCard(
               icon: AppAssets.plusWarning,
               iconBackground: AppColors.bgWarningPrimary,
-              title: s.aiResult ? 'Сайжруулах' : 'Ерөнхий зөвлөмж',
+              title: s.aiResult ? tr('Сайжруулах') : tr('Ерөнхий зөвлөмж'),
               caption: tip,
               captionStyle: AppTextStyles.caption2,
             ),
@@ -183,7 +187,7 @@ class _Result extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         enter(
           AppButton(
-            label: 'Дахин дадлага хийх',
+            label: tr('Дахин дадлага хийх'),
             bold: true,
             trailingIcon: AppAssets.arrowRightWhite,
             onPressed: () =>
@@ -192,7 +196,7 @@ class _Result extends StatelessWidget {
         ),
         if (s.turns.any((t) => t.answered)) ...[
           const SizedBox(height: AppSpacing.xl),
-          Text('Таны хариултууд', style: AppTextStyles.body2Bold),
+          Text(tr('Таны хариултууд'), style: AppTextStyles.body2Bold),
           const SizedBox(height: AppSpacing.md),
           for (final turn in s.turns.where((t) => t.answered)) ...[
             Text(

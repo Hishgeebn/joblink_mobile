@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/token_storage.dart';
 import '../domain/auth_user.dart';
 import 'google_auth_service.dart';
+import '../../../core/l10n/tr.dart';
 
 /// Talks to `/api/auth/` and keeps the tokens.
 class AuthRepository {
@@ -125,7 +126,7 @@ class AuthRepository {
     // The mobile endpoints never ask job seekers for a code; this is only a
     // safety net, with the same advice as for HR accounts.
     if (data['two_factor'] == true) {
-      throw const ApiException('Энэ бүртгэлээр вэб хуудсаар нэвтэрнэ үү.');
+      throw ApiException(tr('Энэ бүртгэлээр вэб хуудсаар нэвтэрнэ үү.'));
     }
     await _tokens.save(
       access: data['access'] as String,

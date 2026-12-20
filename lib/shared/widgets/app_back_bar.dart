@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_svg.dart';
+import '../../core/l10n/tr.dart';
 
 /// White top bar with a back arrow and a title. Paints behind the status bar.
 ///
@@ -58,7 +59,7 @@ class AppBackBar extends StatelessWidget {
                     child: IconButton(
                       onPressed: onBack ?? () => context.pop(),
                       padding: EdgeInsets.zero,
-                      tooltip: 'Буцах',
+                      tooltip: tr('Буцах'),
                       icon: appSvg(AppAssets.arrowLeft, width: 24, height: 24),
                     ),
                   ),

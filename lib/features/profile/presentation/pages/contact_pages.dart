@@ -23,6 +23,7 @@ import '../../data/profile_repository.dart';
 import '../cubit/profile_cubits.dart';
 import '../widgets/settings_widgets.dart';
 import '../widgets/success_dialog.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// A white card with the boxed field(s) and a caption, then the button below
 /// ("Утасны дугаар" / "И-мэйл").
@@ -136,8 +137,10 @@ class _PhonePageState extends State<PhonePage> {
             context.read<AuthCubit>().updated(state.data!);
             await showSuccessDialog(
               context,
-              title: 'Утасны дугаар хадгалагдлаа',
-              caption: 'Таны шинэ утасны дугаар бүртгэлд амжилттай холбогдлоо.',
+              title: tr('Утасны дугаар хадгалагдлаа'),
+              caption: tr(
+                'Таны шинэ утасны дугаар бүртгэлд амжилттай холбогдлоо.',
+              ),
             );
             if (context.mounted) context.pop();
           }
@@ -145,12 +148,12 @@ class _PhonePageState extends State<PhonePage> {
         builder: (context, state) => Scaffold(
           body: Column(
             children: [
-              const AppBackBar(title: 'Утасны Дугаар'),
+              AppBackBar(title: tr('Утасны Дугаар')),
               Expanded(
                 child: _SingleFieldForm(
                   formKey: _formKey,
-                  caption: 'Ажил олгогчид энэ дугаараар тантай холбогдоно.',
-                  button: 'Хадгалах',
+                  caption: tr('Ажил олгогчид энэ дугаараар тантай холбогдоно.'),
+                  button: tr('Хадгалах'),
                   loading: state.isLoading,
                   onSubmit: !changed
                       ? null
@@ -165,9 +168,9 @@ class _PhonePageState extends State<PhonePage> {
                         },
                   fields: [
                     AppTextField(
-                      label: 'Утасны дугаар өөрчлөх',
+                      label: tr('Утасны дугаар өөрчлөх'),
                       labelStyle: _label,
-                      hint: 'Утасны дугаараа оруулна уу',
+                      hint: tr('Утасны дугаараа оруулна уу'),
                       hintStyle: _hint,
                       controller: _phone,
                       keyboardType: TextInputType.phone,
@@ -176,9 +179,11 @@ class _PhonePageState extends State<PhonePage> {
                       fillColor: AppColors.bgSecondary,
                       validator: (v) {
                         final value = (v ?? '').trim();
-                        if (value.isEmpty) return 'Утасны дугаараа оруулна уу.';
+                        if (value.isEmpty) {
+                          return tr('Утасны дугаараа оруулна уу.');
+                        }
                         if (!_phonePattern.hasMatch(value)) {
-                          return 'Утасны дугаар буруу байна.';
+                          return tr('Утасны дугаар буруу байна.');
                         }
                         return null;
                       },
@@ -225,7 +230,7 @@ class _EmailPageState extends State<EmailPage> {
         newEmail: _sentTo!,
         password: _password.text,
       );
-      if (mounted) context.showMessage('Код дахин илгээлээ.');
+      if (mounted) context.showMessage(tr('Код дахин илгээлээ.'));
     } catch (e) {
       if (mounted) context.showMessage(ApiException.from(e).message);
     }
@@ -258,7 +263,9 @@ class _EmailPageState extends State<EmailPage> {
             body: Column(
               children: [
                 AppBackBar(
-                  title: sentTo == null ? 'И-Мэйл' : 'E-Mail баталгаажуулах',
+                  title: sentTo == null
+                      ? tr('И-Мэйл')
+                      : tr('E-Mail баталгаажуулах'),
                   compact: sentTo != null,
                   onBack: sentTo == null
                       ? null
@@ -276,9 +283,10 @@ class _EmailPageState extends State<EmailPage> {
                         ? _SingleFieldForm(
                             key: const ValueKey('form'),
                             formKey: _formKey,
-                            caption:
-                                'Таны и-мэйлийг баталгаажуулах код илгээнэ.',
-                            button: 'Баталгаажуулах',
+                            caption: tr(
+                              'Таны и-мэйлийг баталгаажуулах код илгээнэ.',
+                            ),
+                            button: tr('Баталгаажуулах'),
                             loading: state.isLoading,
                             onSubmit: () {
                               if (!_formKey.currentState!.validate()) return;
@@ -293,9 +301,9 @@ class _EmailPageState extends State<EmailPage> {
                             },
                             fields: [
                               AppTextField(
-                                label: 'И-Мэйл',
+                                label: tr('И-Мэйл'),
                                 labelStyle: _label,
-                                hint: 'И-Мэйлээ оруулна уу',
+                                hint: tr('И-Мэйлээ оруулна уу'),
                                 hintStyle: _hint,
                                 controller: _email,
                                 keyboardType: TextInputType.emailAddress,
@@ -306,9 +314,9 @@ class _EmailPageState extends State<EmailPage> {
                               ),
                               // The API wants the current password for this.
                               AppTextField(
-                                label: 'Одоогийн нууц үг',
+                                label: tr('Одоогийн нууц үг'),
                                 labelStyle: _label,
-                                hint: 'Нууц үгээ оруулна уу',
+                                hint: tr('Нууц үгээ оруулна уу'),
                                 hintStyle: _hint,
                                 controller: _password,
                                 password: true,
@@ -322,8 +330,9 @@ class _EmailPageState extends State<EmailPage> {
                             key: const ValueKey('google'),
                             padding: const EdgeInsets.all(AppSpacing.xl),
                             child: Text(
-                              'Google-ээр нэвтэрдэг бүртгэлийн и-мэйлийг солихын тулд эхлээд нууц үг тохируулна уу '
-                              '(Нэвтрэх → Forgot Your Password?).',
+                              tr(
+                                'Google-ээр нэвтэрдэг бүртгэлийн и-мэйлийг солихын тулд эхлээд нууц үг тохируулна уу (Нэвтрэх → Forgot Your Password?).',
+                              ),
                               style: AppTextStyles.body2,
                               textAlign: TextAlign.center,
                             ),
@@ -351,7 +360,7 @@ class EmailCodePage extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'E-Mail баталгаажуулах', compact: true),
+          AppBackBar(title: tr('E-Mail баталгаажуулах'), compact: true),
           Expanded(
             child: _EmailCodeStep(
               email: email,
@@ -395,8 +404,8 @@ class _EmailCodeStepState extends State<_EmailCodeStep> {
             context.read<AuthCubit>().updated(state.data!);
             await showSuccessDialog(
               context,
-              title: 'И-мэйл амжилттай баталгаажлаа',
-              caption: 'Цаашид ${widget.email} хаягаар нэвтэрнэ.',
+              title: tr('И-мэйл амжилттай баталгаажлаа'),
+              caption: tr('Цаашид {0} хаягаар нэвтэрнэ.', [widget.email]),
             );
             if (context.mounted) context.pop();
           }
@@ -404,7 +413,7 @@ class _EmailCodeStepState extends State<_EmailCodeStep> {
         builder: (context, state) {
           void submit() {
             if (_code.length < 6) {
-              context.showMessage('6 оронтой кодоо бүрэн оруулна уу.');
+              context.showMessage(tr('6 оронтой кодоо бүрэн оруулна уу.'));
               return;
             }
             context.read<ProfileActionCubit<AuthUser>>().submit(
@@ -420,9 +429,11 @@ class _EmailCodeStepState extends State<_EmailCodeStep> {
             children: [
               ScreenHeading(
                 icon: AppAssets.messageChat,
-                title: 'Баталгаажуулах код',
-                caption:
-                    '${widget.email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.',
+                title: tr('Баталгаажуулах код'),
+                caption: tr(
+                  '{0} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.',
+                  [widget.email],
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               ...staggered(base: Motion.stagger * 2, [
@@ -439,7 +450,7 @@ class _EmailCodeStepState extends State<_EmailCodeStep> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: AppButton(
-                    label: 'Баталгаажуулах',
+                    label: tr('Баталгаажуулах'),
                     loading: state.isLoading,
                     onPressed: submit,
                   ),

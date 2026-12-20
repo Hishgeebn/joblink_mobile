@@ -16,6 +16,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../data/home_repository.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/home_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -78,8 +79,8 @@ class _HomeView extends StatelessWidget {
                               : const SizedBox(width: double.infinity),
                         ),
                         enter(
-                          const HomeHeading(
-                            'Таны дараагийн карьер эндээс эхэлнэ.',
+                          HomeHeading(
+                            tr('Таны дараагийн карьер эндээс эхэлнэ.'),
                           ),
                         ),
                         enter(
@@ -93,19 +94,19 @@ class _HomeView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        enter(const HomeHeading('Миний CV')),
+                        enter(HomeHeading(tr('Миний CV'))),
                         enter(
                           TileGrid(
                             children: [
                               StatTile(
-                                label: 'Үүсгэсэн CV',
+                                label: tr('Үүсгэсэн CV'),
                                 icon: AppAssets.documentAdd,
                                 iconBackground: AppColors.bgBrandSecondary,
                                 value: s?.cvCount,
                                 onTap: () => open(Routes.createdCvs),
                               ),
                               StatTile(
-                                label: 'Ярилцлагын урилга',
+                                label: tr('Ярилцлагын урилга'),
                                 icon: AppAssets.suitcaseCheck,
                                 iconBackground: AppColors.bgBrandSecondary,
                                 value: s?.newInvitations,
@@ -121,29 +122,29 @@ class _HomeView extends StatelessWidget {
                               horizontal: AppSpacing.lg,
                             ),
                             child: StatTile(
-                              label: 'Ярилцлагын бэлтгэл',
+                              label: tr('Ярилцлагын бэлтгэл'),
                               icon: AppAssets.chatBubbles,
                               iconBackground: AppColors.bgBrandSecondary,
                               value: s?.practiceDone,
-                              chip: 'Хийсэн дадлагын ярилцлага',
+                              chip: tr('Хийсэн дадлагын ярилцлага'),
                               onTap: () => open(Routes.interviewPrep),
                             ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        enter(const HomeHeading('Үндсэн үйлчилгээ')),
+                        enter(HomeHeading(tr('Үндсэн үйлчилгээ'))),
                         enter(
                           TileGrid(
                             children: [
                               StatTile(
-                                label: 'AI санал болгосон ажил',
+                                label: tr('AI санал болгосон ажил'),
                                 icon: AppAssets.suitcase,
                                 iconBackground: AppColors.bgBrandSecondary,
                                 value: s?.matchingJobs,
                                 onTap: () => open(Routes.recommendedJobs),
                               ),
                               StatTile(
-                                label: 'AI-тай CV бүрдүүлэх',
+                                label: tr('AI-тай CV бүрдүүлэх'),
                                 icon: AppAssets.sparkle,
                                 iconBackground: AppColors.bgBrandSecondary,
                                 background: AppColors.bgPrimaryAlt,
@@ -152,15 +153,15 @@ class _HomeView extends StatelessWidget {
                                 onTap: () => open(Routes.cvResult),
                               ),
                               StatTile(
-                                label: 'Бэлэн CV оруулах',
+                                label: tr('Бэлэн CV оруулах'),
                                 icon: AppAssets.cvDocumentWarning,
                                 iconBackground: AppColors.bgWarningPrimary,
                                 background: AppColors.bgPrimaryAlt,
-                                note: 'Бэлэн CV оруулж ажилд ороорой',
+                                note: tr('Бэлэн CV оруулж ажилд ороорой'),
                                 onTap: () => open(Routes.cvUpload),
                               ),
                               StatTile(
-                                label: 'Илгээсэн CV явц хянах',
+                                label: tr('Илгээсэн CV явц хянах'),
                                 icon: AppAssets.downloadProcess,
                                 iconBackground: AppColors.bgSuccessPrimary,
                                 background: AppColors.bgPrimaryAlt,

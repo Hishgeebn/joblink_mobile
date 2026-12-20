@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 
-/// An API or network failure with a Mongolian message to show the user.
+import '../l10n/tr.dart';
+
+/// An API or network failure with a message to show the user, in the app's
+/// language (the tables below are Mongolian; [tr] translates them).
 class ApiException implements Exception {
   const ApiException(this.message, {this.statusCode});
 
@@ -13,15 +16,15 @@ class ApiException implements Exception {
 
   factory ApiException.from(Object error) {
     if (error is ApiException) return error;
-    if (error is! DioException) return const ApiException(_unknown);
+    if (error is! DioException) return ApiException(tr(_unknown));
 
     final response = error.response;
-    if (response == null) return const ApiException(_network);
+    if (response == null) return ApiException(tr(_network));
 
     final status = response.statusCode;
     final raw = _firstMessage(response.data);
-    if (raw == null) return ApiException(_unknown, statusCode: status);
-    return ApiException(_translate(raw), statusCode: status);
+    if (raw == null) return ApiException(tr(_unknown), statusCode: status);
+    return ApiException(tr(_translate(raw)), statusCode: status);
   }
 
   /// DRF errors are `{"detail": "..."}` or `{"field": ["..."]}`.

@@ -20,6 +20,7 @@ import '../cubit/recommended_cubit.dart';
 import '../widgets/filter_sheet.dart';
 import '../widgets/save_button.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "AI санал болгосон ажил": jobs matched to the profile, best first.
 class RecommendedJobsPage extends StatelessWidget {
@@ -68,7 +69,7 @@ class _ViewState extends State<_View> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'AI санал болгосон ажил'),
+          AppBackBar(title: tr('AI санал болгосон ажил')),
           Expanded(
             child: BlocBuilder<RecommendedCubit, RecommendedState>(
               builder: (context, state) {
@@ -93,7 +94,7 @@ class _ViewState extends State<_View> {
                         _MatchBanner(count: state.count),
                         const SizedBox(height: AppSpacing.md),
                         SectionTitle(
-                          'Танд тохирох ажлууд',
+                          tr('Танд тохирох ажлууд'),
                           trailing: InkWell(
                             onTap: _filter,
                             child: Row(
@@ -101,8 +102,8 @@ class _ViewState extends State<_View> {
                               children: [
                                 Text(
                                   state.filters.isEmpty
-                                      ? 'Шүүлтүүр'
-                                      : 'Шүүлтүүр •',
+                                      ? tr('Шүүлтүүр')
+                                      : tr('Шүүлтүүр •'),
                                   style: AppTextStyles.caption1.copyWith(
                                     color: AppColors.textBrandHover,
                                   ),
@@ -114,7 +115,7 @@ class _ViewState extends State<_View> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         TabChips(
-                          labels: const ['Бүгд', '90%', 'Шинэ'],
+                          labels: [tr('Бүгд'), '90%', tr('Шинэ')],
                           selected: _tab,
                           onChanged: (i) => setState(() => _tab = i),
                         ),
@@ -138,7 +139,9 @@ class _ViewState extends State<_View> {
                               : shown.isEmpty
                               ? EmptyState(
                                   key: ValueKey('empty$_tab'),
-                                  message: 'Тохирох ажил олдсонгүй. Шүүлтүүрээ өөрчлөх эсвэл ур чадвараа нэмээд үзээрэй.',
+                                  message: tr(
+                                    'Тохирох ажил олдсонгүй. Шүүлтүүрээ өөрчлөх эсвэл ур чадвараа нэмээд үзээрэй.',
+                                  ),
                                 )
                               : Column(
                                   key: ValueKey('list$_tab'),
@@ -164,7 +167,7 @@ class _ViewState extends State<_View> {
                           Center(
                             child: TextButton(
                               onPressed: cubit.loadMore,
-                              child: const Text('Дахин оролдох'),
+                              child: Text(tr('Дахин оролдох')),
                             ),
                           ),
                       ],
@@ -203,13 +206,13 @@ class _JobCard extends StatelessWidget {
       ],
       highlight: m.job.salary,
       tag: StatusTag(
-        label: 'Танд ${m.score}% тохирно',
+        label: tr('Танд {0}% тохирно', [m.score]),
         icon: AppAssets.sparkleBrandSm,
         color: AppColors.textBrandStrong,
         background: Colors.transparent,
       ),
       time: m.job.publishedAt == null ? '' : Fmt.ago(m.job.publishedAt!),
-      buttonLabel: 'Дэлгэрэнгүй үзэх',
+      buttonLabel: tr('Дэлгэрэнгүй үзэх'),
       outlinedButton: true,
       onPressed: () => context.push(Routes.job(m.job.id)),
     );
@@ -242,15 +245,17 @@ class _MatchBanner extends StatelessWidget {
               Text('AI Career Match', style: white),
             ],
           ),
-          Text('Танд тохирох ажлын байрууд', style: white),
+          Text(tr('Танд тохирох ажлын байрууд'), style: white),
           Text(
-            'Таны CV, боловсрол, ур чадвар болон ажлын туршлагад үндэслэн санал болгож байна.',
+            tr(
+              'Таны CV, боловсрол, ур чадвар болон ажлын туршлагад үндэслэн санал болгож байна.',
+            ),
             style: AppTextStyles.caption2.copyWith(color: Colors.white),
           ),
           PopOnChange(
             trigger: count,
             child: StatusTag(
-              label: count == null ? '…' : '$count тохирох ажил',
+              label: count == null ? '…' : tr('{0} тохирох ажил', [count]),
               color: AppColors.success,
               background: AppColors.bgSuccessPrimary,
               padding: const EdgeInsets.symmetric(

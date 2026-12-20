@@ -83,7 +83,7 @@ class CvRepository {
       'field_of_study': e.fieldOfStudy,
       if (e.level.isNotEmpty) ...{
         'level': e.level,
-        'degree': educationLevels[e.level],
+        'degree': educationLevelsMn[e.level],
       },
       // The API requires a start year; the chat asks only the graduation
       // year, so it stands in for both (editable later in the profile).

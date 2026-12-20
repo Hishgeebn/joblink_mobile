@@ -12,6 +12,7 @@ import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/radio_dot.dart';
 import '../../domain/job.dart';
 import '../cubit/report_job_cubit.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Зарын талаар мэдэгдэх": a reason and an optional comment for the platform
 /// admins. Completes with true once the report is sent, null if dismissed.
@@ -97,11 +98,12 @@ class _ReportJobFormState extends State<ReportJobForm> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Зарын талаар мэдэгдэх', style: AppTextStyles.h6),
+                  Text(tr('Зарын талаар мэдэгдэх'), style: AppTextStyles.h6),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Энэ зарт юу буруу байгааг сонгоно уу. Админ шалгаж, '
-                    'шаардлагатай бол арга хэмжээ авна.',
+                    tr(
+                      'Энэ зарт юу буруу байгааг сонгоно уу. Админ шалгаж, шаардлагатай бол арга хэмжээ авна.',
+                    ),
                     style: AppTextStyles.caption1.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -127,8 +129,8 @@ class _ReportJobFormState extends State<ReportJobForm> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
-                    label: 'Нэмэлт тайлбар (заавал биш)',
-                    hint: 'Юу буруу байгааг товч бичнэ үү',
+                    label: tr('Нэмэлт тайлбар (заавал биш)'),
+                    hint: tr('Юу буруу байгааг товч бичнэ үү'),
                     variant: AppTextFieldVariant.outlined,
                     fillColor: AppColors.bgSecondary,
                     controller: _comment,
@@ -158,7 +160,7 @@ class _ReportJobFormState extends State<ReportJobForm> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
-                    label: 'Илгээх',
+                    label: tr('Илгээх'),
                     loading: state.isLoading,
                     onPressed: _reason == null ? null : _submit,
                   ),

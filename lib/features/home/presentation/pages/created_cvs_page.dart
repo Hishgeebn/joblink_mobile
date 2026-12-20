@@ -21,6 +21,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../cv/domain/cv_data.dart';
 import '../../../cv/presentation/cubit/cv_cubits.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Үүсгэсэн CV": the CV built from the profile, and the uploaded file.
 class CreatedCvsPage extends StatelessWidget {
@@ -33,7 +34,7 @@ class CreatedCvsPage extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const AppBackBar(title: 'Үүсгэсэн CV'),
+            AppBackBar(title: tr('Үүсгэсэн CV')),
             Expanded(
               child: BlocBuilder<CvDataCubit, SubmitState<CvData>>(
                 builder: (context, state) {
@@ -66,7 +67,7 @@ class CreatedCvsPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Нийт ${file == null ? 1 : 2} CV',
+                              tr('Нийт {0} CV', [file == null ? 1 : 2]),
                               style: AppTextStyles.body2Bold.copyWith(
                                 color: AppColors.textTertiary,
                               ),
@@ -75,7 +76,7 @@ class CreatedCvsPage extends StatelessWidget {
                           GestureDetector(
                             onTap: () => context.push(Routes.cv),
                             child: Text(
-                              '+ Шинэ CV үүсгэх',
+                              tr('+ Шинэ CV үүсгэх'),
                               style: AppTextStyles.caption1.copyWith(
                                 color: AppColors.textBrandHover,
                               ),
@@ -87,15 +88,15 @@ class CreatedCvsPage extends StatelessWidget {
                       FadeSlideIn.staggered(
                         index: 0,
                         child: _CvCard(
-                          title: 'Миний CV',
+                          title: tr('Миний CV'),
                           facts: [
                             (
-                              'Шинэчилсэн',
+                              tr('Шинэчилсэн'),
                               data.updatedAt == null
                                   ? '–'
                                   : Fmt.date(data.updatedAt!),
                             ),
-                            ('Бөглөлт', '${data.score}%'),
+                            (tr('Бөглөлт'), '${data.score}%'),
                           ],
                           complete: data.score == 100,
                           onView: () => context.push(Routes.cvResult),
@@ -109,9 +110,9 @@ class CreatedCvsPage extends StatelessWidget {
                           child: _CvCard(
                             title: fileName,
                             facts: [
-                              ('Төрөл', 'Оруулсан файл'),
+                              (tr('Төрөл'), tr('Оруулсан файл')),
                               (
-                                'Формат',
+                                tr('Формат'),
                                 fileName.split('.').last.toUpperCase(),
                               ),
                             ],
@@ -203,7 +204,7 @@ class _CvCard extends StatelessWidget {
               if (onDownload != null)
                 IconButton(
                   onPressed: onDownload,
-                  tooltip: 'Татах',
+                  tooltip: tr('Татах'),
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   constraints: const BoxConstraints.tightFor(
                     width: 40,
@@ -268,7 +269,7 @@ class _CvCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.xxxl),
                 ),
                 child: Text(
-                  complete ? 'Идэвхтэй' : 'Дутуу',
+                  complete ? tr('Идэвхтэй') : tr('Дутуу'),
                   style: AppTextStyles.caption2.copyWith(
                     color: complete ? AppColors.success : AppColors.fgWarning,
                   ),
@@ -294,7 +295,7 @@ class _CvCard extends StatelessWidget {
                     height: 24,
                   ),
                   label: Text(
-                    'Харах',
+                    tr('Харах'),
                     style: AppTextStyles.caption1.copyWith(
                       color: AppColors.textBrandStrong,
                     ),

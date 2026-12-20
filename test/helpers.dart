@@ -27,7 +27,9 @@ const homeSummary = HomeSummary(
 
 /// Fresh DI with an in-memory keychain and a mocked [AuthRepository].
 Future<MockAuthRepository> setUpApp({bool onboarded = true}) async {
+  // The tests read the Mongolian text (the test device's language is English).
   SharedPreferences.setMockInitialValues({
+    'language': 'mn',
     if (onboarded) 'onboarding_completed': true,
   });
   FlutterSecureStorage.setMockInitialValues({});

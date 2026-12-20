@@ -16,6 +16,7 @@ import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/interview.dart';
 import '../cubit/interview_cubits.dart';
 import '../widgets/interview_tag.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Ярилцлагын урилга": the applicant's interviews.
 class InvitationsPage extends StatelessWidget {
@@ -46,7 +47,7 @@ class _InvitationsViewState extends State<_InvitationsView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Ярилцлагын урилга'),
+          AppBackBar(title: tr('Ярилцлагын урилга')),
           Expanded(
             child: BlocConsumer<InterviewsCubit, SubmitState<List<Interview>>>(
               // A failed refresh keeps the list; say why in a snackbar.
@@ -80,7 +81,7 @@ class _InvitationsViewState extends State<_InvitationsView> {
                 } else if (shown.isEmpty) {
                   body = EmptyState(
                     key: ValueKey('empty$_tab'),
-                    message: 'Ярилцлагын урилга алга.',
+                    message: tr('Ярилцлагын урилга алга.'),
                   );
                 } else {
                   body = Column(
@@ -113,7 +114,7 @@ class _InvitationsViewState extends State<_InvitationsView> {
                             time: i.createdAt == null
                                 ? ''
                                 : Fmt.ago(i.createdAt!),
-                            buttonLabel: 'Урилга харах',
+                            buttonLabel: tr('Урилга харах'),
                             onPressed: () async {
                               await context.push(Routes.invitation(i.id));
                               // The answer changes its tag and the count.
@@ -133,13 +134,14 @@ class _InvitationsViewState extends State<_InvitationsView> {
                     ),
                     children: [
                       CountCard(
-                        value:
-                            '${all?.where((i) => i.isNew).length ?? '–'} урилга',
-                        caption: 'Танд ирсэн ярилцлагын урилгууд',
+                        value: tr('{0} урилга', [
+                          all?.where((i) => i.isNew).length ?? '–',
+                        ]),
+                        caption: tr('Танд ирсэн ярилцлагын урилгууд'),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       TabChips(
-                        labels: const ['Бүгд', 'Шинэ', 'Зөвшөөрсөн'],
+                        labels: [tr('Бүгд'), tr('Шинэ'), tr('Зөвшөөрсөн')],
                         selected: _tab,
                         onChanged: (i) => setState(() => _tab = i),
                       ),

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'cv_data.dart';
+import '../../../core/l10n/tr.dart';
 
 /// The chat's questions, in order. "1/7" in the header counts these.
 enum CvStep {
@@ -12,7 +13,7 @@ enum CvStep {
   education,
   skills;
 
-  String get question => switch (this) {
+  String get question => tr(switch (this) {
     name =>
       'Сайн байна уу! 👋 Би таны мэргэжлийн CV-г бүтээхэд тусална.\n'
           'Эхлээд тантай танилцъя. Таны овог, нэр хэн бэ?',
@@ -24,7 +25,7 @@ enum CvStep {
     experience => 'Сүүлд ажилласан байгууллага, албан тушаалаа бичнэ үү.',
     education => 'Таны боловсролын мэдээллийг авъя. Ямар сургууль төгссөн бэ?',
     skills => 'Таны ур чадваруудаас сонгоно уу.',
-  };
+  });
 
   /// Answered by typing in the input bar (skills also have cards to pick).
   bool get typed => this == name || this == skills;

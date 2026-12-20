@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The bookmark: outlined when not saved, filled brand when saved. Pops when
 /// it changes, so the tap reads as done.
@@ -16,7 +17,7 @@ class SaveIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: saved ? 'Хадгалсанаас хасах' : 'Хадгалах',
+      label: saved ? tr('Хадгалсанаас хасах') : tr('Хадгалах'),
       child: InkResponse(
         onTap: onTap,
         radius: 20,

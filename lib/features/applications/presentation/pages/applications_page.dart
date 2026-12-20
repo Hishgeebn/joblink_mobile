@@ -19,6 +19,7 @@ import '../../../../shared/widgets/tab_chips.dart';
 import '../../domain/application.dart';
 import '../cubit/application_cubits.dart';
 import '../widgets/application_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "CV явц хянах": each application with where it stands.
 class ApplicationsPage extends StatelessWidget {
@@ -49,7 +50,7 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'CV явц хянах'),
+          AppBackBar(title: tr('CV явц хянах')),
           Expanded(
             child:
                 BlocConsumer<ApplicationsCubit, SubmitState<ApplicationList>>(
@@ -85,7 +86,7 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                     } else if (shown.isEmpty) {
                       body = EmptyState(
                         key: ValueKey('empty$_tab'),
-                        message: 'Илгээсэн CV алга.',
+                        message: tr('Илгээсэн CV алга.'),
                       );
                     } else {
                       body = Column(
@@ -114,16 +115,16 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                         children: [
                           CountCard(
                             value: '${data?.count ?? '–'}',
-                            caption: 'Нийт илгээсэн CV',
+                            caption: tr('Нийт илгээсэн CV'),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           TabChips(
-                            labels: const ['Бүгд', 'Үзсэн', 'Үзээгүй'],
+                            labels: [tr('Бүгд'), tr('Үзсэн'), tr('Үзээгүй')],
                             selected: _tab,
                             onChanged: (i) => setState(() => _tab = i),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          const SectionTitle('Илгээлтийн түүх'),
+                          SectionTitle(tr('Илгээлтийн түүх')),
                           const SizedBox(height: AppSpacing.md),
                           FadeSwitcher(child: body),
                         ],
@@ -174,7 +175,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
           Row(
             children: [
               Text(
-                'Анкетын төлөв',
+                tr('Анкетын төлөв'),
                 style: AppTextStyles.body2Medium.copyWith(
                   color: AppColors.onSurface,
                 ),
@@ -206,13 +207,13 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                 ),
                 Expanded(
                   child: Text(
-                    'Анкет №${a.id}',
+                    tr('Анкет №{0}', [a.id]),
                     style: AppTextStyles.caption1Medium,
                   ),
                 ),
                 if (a.score != null)
                   StatusTag(
-                    label: '${a.score}% тохирол',
+                    label: tr('{0}% тохирол', [a.score]),
                     color: AppColors.textBrandStrong,
                     background: AppColors.actionBorderBrand,
                     padding: const EdgeInsets.symmetric(
@@ -242,7 +243,7 @@ class _ApplicationCardState extends State<_ApplicationCard> {
                 : const SizedBox(width: double.infinity),
           ),
           ArrowLinkButton(
-            label: 'Анкетын дэлгэрэнгүй харах',
+            label: tr('Анкетын дэлгэрэнгүй харах'),
             onPressed: () => context.push(Routes.application(a.id)),
           ),
         ],
@@ -281,10 +282,10 @@ class _Timeline extends StatelessWidget {
                       Text(step.title, style: AppTextStyles.body1Medium),
                       Text(
                         step.state == ProgressState.current
-                            ? 'Одоо энэ шатанд'
+                            ? tr('Одоо энэ шатанд')
                             : step.state == ProgressState.done
                             ? step.caption
-                            : 'Хүлээгдэж байна',
+                            : tr('Хүлээгдэж байна'),
                         style: AppTextStyles.caption2.copyWith(
                           color: step.state == ProgressState.current
                               ? AppColors.textBrandStrong

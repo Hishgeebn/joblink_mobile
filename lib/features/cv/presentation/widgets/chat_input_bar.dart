@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Rounded bar with "+", a text field and the send button ("Input Bar").
 class ChatInputBar extends StatefulWidget {
@@ -13,7 +14,7 @@ class ChatInputBar extends StatefulWidget {
     required this.onSend,
     this.onPlus,
     this.enabled = true,
-    this.hint = 'Туршлага, боловсрол, хийсэн зүйлээ бичнэ үү...',
+    this.hint,
     this.maxLines = 3,
   });
 
@@ -24,7 +25,7 @@ class ChatInputBar extends StatefulWidget {
 
   /// Off while the current question is answered with a card.
   final bool enabled;
-  final String hint;
+  final String? hint;
 
   /// Lines the field grows to before it scrolls.
   final int maxLines;
@@ -66,7 +67,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
           if (widget.onPlus case final onPlus?)
             IconButton(
               onPressed: onPlus,
-              tooltip: 'CV файл оруулах',
+              tooltip: tr('CV файл оруулах'),
               icon: appSvg(AppAssets.plus, width: 24, height: 24),
             )
           else
@@ -83,7 +84,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: widget.hint,
+                hintText:
+                    widget.hint ??
+                    tr('Туршлага, боловсрол, хийсэн зүйлээ бичнэ үү...'),
                 hintStyle: AppTextStyles.caption2.copyWith(
                   color: AppColors.fgSecondary,
                   letterSpacing: 0,

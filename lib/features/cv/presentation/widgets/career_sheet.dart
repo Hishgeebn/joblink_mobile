@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../domain/cv_data.dart';
 import '../../../../shared/widgets/radio_dot.dart';
+import '../../../../core/l10n/tr.dart';
 
 const careerFields = [
   'Бизнес, удирдлага',
@@ -20,7 +21,7 @@ const careerFields = [
 Future<String?> showCareerSheet(BuildContext context, {String? selected}) =>
     _showOptionSheet(
       context,
-      options: [for (final f in careerFields) (f, f)],
+      options: [for (final f in careerFields) (f, tr(f))],
       selected: selected,
     );
 

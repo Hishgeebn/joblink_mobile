@@ -18,6 +18,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/job.dart';
 import '../cubit/job_detail_cubit.dart';
 import '../widgets/report_job_sheet.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Ажлын дэлгэрэнгүй": the job and its company, with save and apply.
 class JobDetailPage extends StatelessWidget {
@@ -147,9 +148,9 @@ class _View extends StatelessWidget {
                         onRetry: cubit.load,
                       )
                     : job.company.slug.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         key: ValueKey('none'),
-                        message: 'Мэдээлэл оруулаагүй байна.',
+                        message: tr('Мэдээлэл оруулаагүй байна.'),
                       )
                     : const Center(
                         key: ValueKey('loading'),
@@ -182,7 +183,9 @@ class _View extends StatelessWidget {
                       ),
                     ),
                     child: Semantics(
-                      label: job.isSaved ? 'Хадгалсанаас хасах' : 'Хадгалах',
+                      label: job.isSaved
+                          ? tr('Хадгалсанаас хасах')
+                          : tr('Хадгалах'),
                       child: PopOnChange(
                         trigger: job.isSaved,
                         child: job.isSaved
@@ -223,10 +226,10 @@ class _View extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           state.applied
-                              ? 'CV илгээсэн'
+                              ? tr('CV илгээсэн')
                               : job.pastDeadline
-                              ? 'Хугацаа дууссан'
-                              : 'CV илгээх',
+                              ? tr('Хугацаа дууссан')
+                              : tr('CV илгээх'),
                           key: ValueKey(state.applied),
                           style: AppTextStyles.body1.copyWith(
                             color: Colors.white,
@@ -259,7 +262,7 @@ class _MoreMenu extends StatelessWidget {
     }
     final sent = await showReportJobSheet(context, jobId: jobId);
     if (sent == true && context.mounted) {
-      context.showMessage('Мэдэгдэл илгээгдлээ. Баярлалаа!');
+      context.showMessage(tr('Мэдэгдэл илгээгдлээ. Баярлалаа!'));
     }
   }
 
@@ -268,7 +271,7 @@ class _MoreMenu extends StatelessWidget {
     final role = context.select((AuthCubit c) => c.state.user?.role);
     if (role != null && role != 'seeker') return const SizedBox.shrink();
     return PopupMenuButton<String>(
-      tooltip: 'Бусад үйлдэл',
+      tooltip: tr('Бусад үйлдэл'),
       icon: const Icon(Icons.more_vert),
       onSelected: (_) => _report(context),
       itemBuilder: (_) => [
@@ -282,7 +285,7 @@ class _MoreMenu extends StatelessWidget {
                 size: 20,
                 color: AppColors.textSecondary,
               ),
-              Text('Мэдэгдэх', style: AppTextStyles.body2Medium),
+              Text(tr('Мэдэгдэх'), style: AppTextStyles.body2Medium),
             ],
           ),
         ),
@@ -311,9 +314,9 @@ class _Tabs extends SliverPersistentHeaderDelegate {
       indicatorColor: AppColors.strokePrimary,
       indicatorSize: TabBarIndicatorSize.tab,
       dividerColor: Colors.transparent,
-      tabs: const [
-        Tab(text: 'Ажлын Зар'),
-        Tab(text: 'Компанийн тухай'),
+      tabs: [
+        Tab(text: tr('Ажлын Зар')),
+        Tab(text: tr('Компанийн тухай')),
       ],
     ),
   );
@@ -366,12 +369,13 @@ class _JobTab extends StatelessWidget {
         ],
       ),
       if (job.description.trim().isNotEmpty)
-        section('Ажлын тухай', job.description),
-      if (job.duties.trim().isNotEmpty) section('Үндсэн үүрэг:', job.duties),
+        section(tr('Ажлын тухай'), job.description),
+      if (job.duties.trim().isNotEmpty)
+        section(tr('Үндсэн үүрэг:'), job.duties),
       if (job.requirements.trim().isNotEmpty)
-        section('Ажлын байранд тавигдах шаардлага', job.requirements),
+        section(tr('Ажлын байранд тавигдах шаардлага'), job.requirements),
       if (benefits == null && job.benefits.trim().isNotEmpty)
-        section('Хангамж Урамшуулал', job.benefits),
+        section(tr('Хангамж Урамшуулал'), job.benefits),
     ];
     final blocks = [
       Padding(
@@ -383,9 +387,9 @@ class _JobTab extends StatelessWidget {
         ),
       ),
       if (job.skills.isNotEmpty)
-        _TagSection(title: 'Шаардлагатай Ур Чадварууд', tags: job.skills),
+        _TagSection(title: tr('Шаардлагатай Ур Чадварууд'), tags: job.skills),
       if (benefits != null)
-        _TagSection(title: 'Хангамж Урамшуулал', tags: benefits),
+        _TagSection(title: tr('Хангамж Урамшуулал'), tags: benefits),
       if (company case final c? when c.hasContacts) _Contacts(company: c),
     ];
     return ListView(
@@ -498,14 +502,14 @@ class _Contacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.md,
         children: [
-          Text('Холбоо барих мэдээлэл', style: AppTextStyles.body2Medium),
+          Text(tr('Холбоо барих мэдээлэл'), style: AppTextStyles.body2Medium),
           Column(
             spacing: AppSpacing.sm,
             children: [
-              contact(AppAssets.location, 'Байршил', company.address),
-              contact(AppAssets.mailLine, 'И-мэйл', company.email),
-              contact(AppAssets.phoneLine, 'Утас', company.phone),
-              contact(AppAssets.web, 'Вебсайт', company.website),
+              contact(AppAssets.location, tr('Байршил'), company.address),
+              contact(AppAssets.mailLine, tr('И-мэйл'), company.email),
+              contact(AppAssets.phoneLine, tr('Утас'), company.phone),
+              contact(AppAssets.web, tr('Вебсайт'), company.website),
             ],
           ),
         ],
@@ -554,10 +558,10 @@ class _CompanyTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.sm,
           children: [
-            Text('Компанийн тухай', style: AppTextStyles.body2Bold),
+            Text(tr('Компанийн тухай'), style: AppTextStyles.body2Bold),
             Text(
               company.description.isEmpty
-                  ? 'Мэдээлэл оруулаагүй байна.'
+                  ? tr('Мэдээлэл оруулаагүй байна.')
                   : company.description,
               style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textPrimary,
@@ -585,22 +589,22 @@ class _CompanyTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
             children: [
-              Text('Товч мэдээлэл', style: AppTextStyles.body2Medium),
+              Text(tr('Товч мэдээлэл'), style: AppTextStyles.body2Medium),
               Row(
                 spacing: 38,
                 children: [
                   Expanded(
                     child: fact(
-                      'Компанийн хэмжээ',
+                      tr('Компанийн хэмжээ'),
                       companySizeLabels[company.size] ?? '',
                     ),
                   ),
                   Expanded(
                     child: fact(
-                      'Байгуулагдсан',
+                      tr('Байгуулагдсан'),
                       company.foundedYear == null
                           ? ''
-                          : '${company.foundedYear} он',
+                          : tr('{0} он', [company.foundedYear]),
                     ),
                   ),
                 ],
@@ -608,11 +612,11 @@ class _CompanyTab extends StatelessWidget {
               Row(
                 spacing: 38,
                 children: [
-                  Expanded(child: fact('Салбар:', company.industry)),
+                  Expanded(child: fact(tr('Салбар:'), company.industry)),
                   Expanded(
                     child: fact(
-                      'Идэвхтэй зар',
-                      '${company.openJobs} ажлын байр',
+                      tr('Идэвхтэй зар'),
+                      tr('{0} ажлын байр', [company.openJobs]),
                     ),
                   ),
                 ],

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/job.dart';
 import '../domain/job_filters.dart';
+import '../../../core/l10n/tr.dart';
 
 typedef Page<T> = ({List<T> items, int count, bool hasMore});
 
@@ -12,8 +13,9 @@ enum JobSort {
   newest('Шинэ эхэндээ'),
   pay('Цалин өндөр');
 
-  const JobSort(this.label);
-  final String label;
+  const JobSort(this._label);
+  final String _label;
+  String get label => tr(_label);
 }
 
 /// A job in a list, with its fit when the list is sorted by it.

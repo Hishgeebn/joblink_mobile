@@ -7,6 +7,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import 'password_requirements.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Нууц үгээ шинэчлэх" card ("Settings Card" in Figma). The current-password
 /// field is for a signed-in change; a reset by code leaves it out.
@@ -16,12 +17,14 @@ class ChangePasswordCard extends StatefulWidget {
     required this.onSubmit,
     this.askCurrent = false,
     this.loading = false,
-    this.buttonLabel = 'Нууц Үг Шинэчлэх',
+    this.buttonLabel,
   });
 
   final bool askCurrent;
   final bool loading;
-  final String buttonLabel;
+
+  /// Defaults to "Нууц Үг Шинэчлэх".
+  final String? buttonLabel;
 
   /// Called with (current password or null, new password).
   final void Function(String? current, String newPassword) onSubmit;
@@ -66,14 +69,14 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lgWide,
           children: [
-            Text('Нууц үгээ шинэчлэх', style: AppTextStyles.body1Bold),
+            Text(tr('Нууц үгээ шинэчлэх'), style: AppTextStyles.body1Bold),
             Column(
               spacing: AppSpacing.lg,
               children: [
                 if (widget.askCurrent)
                   AppTextField(
-                    label: 'Одоогийн нууц үг',
-                    hint: 'Одоогийн нууц үгээ оруулна уу',
+                    label: tr('Одоогийн нууц үг'),
+                    hint: tr('Одоогийн нууц үгээ оруулна уу'),
                     variant: AppTextFieldVariant.outlined,
                     password: true,
                     controller: _current,
@@ -82,8 +85,8 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
                     validator: Validators.password,
                   ),
                 AppTextField(
-                  label: 'Шинэ нууц үг',
-                  hint: 'Шинэ нууц үгээ оруулна уу',
+                  label: tr('Шинэ нууц үг'),
+                  hint: tr('Шинэ нууц үгээ оруулна уу'),
                   variant: AppTextFieldVariant.outlined,
                   password: true,
                   controller: _new,
@@ -92,11 +95,11 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
                   onChanged: (_) => setState(() {}),
                   validator: (v) => PasswordRules.all(v ?? '')
                       ? null
-                      : 'Нууц үг доорх шаардлагыг хангах ёстой.',
+                      : tr('Нууц үг доорх шаардлагыг хангах ёстой.'),
                 ),
                 AppTextField(
-                  label: 'Шинэ нууц үг давтах',
-                  hint: 'Шинэ нууц үгээ дахин оруулна уу',
+                  label: tr('Шинэ нууц үг давтах'),
+                  hint: tr('Шинэ нууц үгээ дахин оруулна уу'),
                   variant: AppTextFieldVariant.outlined,
                   password: true,
                   controller: _repeat,
@@ -104,13 +107,13 @@ class _ChangePasswordCardState extends State<ChangePasswordCard> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _submit(),
                   validator: (v) =>
-                      v == _new.text ? null : 'Нууц үг таарахгүй байна.',
+                      v == _new.text ? null : tr('Нууц үг таарахгүй байна.'),
                 ),
               ],
             ),
             PasswordRequirements(password: _new.text),
             AppButton(
-              label: widget.buttonLabel,
+              label: widget.buttonLabel ?? tr('Нууц Үг Шинэчлэх'),
               loading: widget.loading,
               onPressed: _submit,
             ),

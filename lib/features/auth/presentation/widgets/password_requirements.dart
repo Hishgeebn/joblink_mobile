@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "Нууц үгийн шаардлага" box; each rule ticks once [password] meets it.
 class PasswordRequirements extends StatelessWidget {
@@ -32,11 +33,20 @@ class PasswordRequirements extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.all(10),
-            child: Text('Нууц үгийн шаардлага', style: AppTextStyles.body2Bold),
+            child: Text(
+              tr('Нууц үгийн шаардлага'),
+              style: AppTextStyles.body2Bold,
+            ),
           ),
-          _Rule('8-аас дээш тэмдэгт', met: PasswordRules.longEnough(password)),
-          _Rule('Том болон жижиг үсэг', met: PasswordRules.mixedCase(password)),
-          _Rule('Дор хаяж нэг тоо', met: PasswordRules.hasDigit(password)),
+          _Rule(
+            tr('8-аас дээш тэмдэгт'),
+            met: PasswordRules.longEnough(password),
+          ),
+          _Rule(
+            tr('Том болон жижиг үсэг'),
+            met: PasswordRules.mixedCase(password),
+          ),
+          _Rule(tr('Дор хаяж нэг тоо'), met: PasswordRules.hasDigit(password)),
         ],
       ),
     );

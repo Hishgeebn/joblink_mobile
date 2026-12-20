@@ -11,6 +11,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/snackbars.dart';
 import '../cubit/auth_form_cubits.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// Asks for the account's email and sends a reset code.
 /// Completes with that email once the code is sent, or null if dismissed.
@@ -83,9 +84,9 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                   spacing: AppSpacing.xs,
                   children: [
                     AppTextField(
-                      label: 'Нууц үгээ мартсан уу?',
+                      label: tr('Нууц үгээ мартсан уу?'),
                       labelStyle: AppTextStyles.body2Bold,
-                      hint: 'И-мэйл хаягаа оруулна уу',
+                      hint: tr('И-мэйл хаягаа оруулна уу'),
                       hintStyle: AppTextStyles.caption2,
                       variant: AppTextFieldVariant.outlined,
                       fillColor: AppColors.bgSecondary,
@@ -97,14 +98,16 @@ class _ForgotPasswordFormState extends State<_ForgotPasswordForm> {
                       onSubmitted: (_) => _submit(),
                     ),
                     Text(
-                      'Бүртгэлтэй и-мэйл хаягаа оруулна уу. Бид танд баталгаажуулах код илгээнэ.',
+                      tr(
+                        'Бүртгэлтэй и-мэйл хаягаа оруулна уу. Бид танд баталгаажуулах код илгээнэ.',
+                      ),
                       style: AppTextStyles.caption2,
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
                 AppButton(
-                  label: 'Код Илгээх',
+                  label: tr('Код Илгээх'),
                   radius: AppRadius.button,
                   loading: state.isLoading,
                   onPressed: _submit,

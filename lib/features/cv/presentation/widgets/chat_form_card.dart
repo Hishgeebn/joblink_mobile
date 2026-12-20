@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// White card holding a few fields and a "Үргэлжлүүлэх →" button, shown under
 /// a chat question.
@@ -110,7 +111,7 @@ class ChatContinueButton extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 children: [
                   Text(
-                    'Үргэлжлүүлэх',
+                    tr('Үргэлжлүүлэх'),
                     style:
                         (large ? AppTextStyles.body1 : AppTextStyles.caption1)
                             .copyWith(color: Colors.white),

@@ -21,6 +21,7 @@ import '../../domain/job_filters.dart';
 import '../cubit/job_search_cubit.dart';
 import '../widgets/filter_sheet.dart';
 import '../widgets/save_button.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// The "Ажил хайх" tab: search, filter, sort.
 class JobSearchPage extends StatelessWidget {
@@ -103,10 +104,12 @@ class _ViewState extends State<_View> {
                   ),
                   children: [
                     CountCard(
-                      value: '${state.count ?? '–'} ажлын зар',
+                      value: tr('{0} ажлын зар', [state.count ?? '–']),
                       caption: state.sort == JobSort.match
-                          ? 'Танд тохирох ${state.count ?? '–'} ажил байна'
-                          : 'Нийт ${state.count ?? '–'} ажил байна',
+                          ? tr('Танд тохирох {0} ажил байна', [
+                              state.count ?? '–',
+                            ])
+                          : tr('Нийт {0} ажил байна', [state.count ?? '–']),
                     ),
                     // The search group has 8px of its own padding.
                     const SizedBox(height: AppSpacing.lg + AppSpacing.sm),
@@ -122,7 +125,7 @@ class _ViewState extends State<_View> {
                         isDense: true,
                         filled: true,
                         fillColor: AppColors.bgPrimary,
-                        hintText: 'Албан тушаал,компани,түлхүүр үг хайх',
+                        hintText: tr('Албан тушаал,компани,түлхүүр үг хайх'),
                         hintStyle: AppTextStyles.caption1.copyWith(
                           color: AppColors.textTertiary,
                         ),
@@ -163,8 +166,8 @@ class _ViewState extends State<_View> {
                         Expanded(
                           child: _Dropdown(
                             label: chips.isEmpty
-                                ? 'Шүүлтүүр'
-                                : 'Шүүлтүүр (${chips.length})',
+                                ? tr('Шүүлтүүр')
+                                : tr('Шүүлтүүр ({0})', [chips.length]),
                             pop: chips.length,
                             onTap: _filter,
                           ),
@@ -224,13 +227,13 @@ class _ViewState extends State<_View> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${state.count ?? '–'} ажил олдлоо',
+                            tr('{0} ажил олдлоо', [state.count ?? '–']),
                             style: AppTextStyles.body2Bold,
                           ),
                         ),
                         if (state.sort == JobSort.match)
                           Text(
-                            'AI-ээр эрэмбэлсэн',
+                            tr('AI-ээр эрэмбэлсэн'),
                             style: AppTextStyles.caption1Medium.copyWith(
                               color: AppColors.textBrandStrong,
                             ),
@@ -309,9 +312,9 @@ class _ViewState extends State<_View> {
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    return const EmptyState(
+    return EmptyState(
       key: ValueKey('empty'),
-      message: 'Ажил олдсонгүй. Хайлт эсвэл шүүлтүүрээ өөрчлөөд үзээрэй.',
+      message: tr('Ажил олдсонгүй. Хайлт эсвэл шүүлтүүрээ өөрчлөөд үзээрэй.'),
     );
   }
 
@@ -336,7 +339,7 @@ class _ViewState extends State<_View> {
         ),
       ),
     if (f.place != null)
-      (f.place!, (JobFilters x) => x.copyWith(place: () => null)),
+      (tr(f.place!), (JobFilters x) => x.copyWith(place: () => null)),
     if (f.workload != null)
       (
         workloadLabels[f.workload] ?? '',
@@ -415,7 +418,7 @@ class _ActiveChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '$label хасах',
+      label: tr('{0} хасах', [label]),
       excludeSemantics: true,
       child: Pressable(
         onTap: onRemove,
@@ -468,13 +471,13 @@ class JobCard extends StatelessWidget {
       tag: hit.score == null
           ? null
           : StatusTag(
-              label: 'Танд ${hit.score}% тохирно',
+              label: tr('Танд {0}% тохирно', [hit.score]),
               icon: AppAssets.sparkleBrandSm,
               color: AppColors.textBrandStrong,
               background: Colors.transparent,
             ),
       time: job.publishedAt == null ? '' : Fmt.ago(job.publishedAt!),
-      buttonLabel: 'Дэлгэрэнгүй үзэх',
+      buttonLabel: tr('Дэлгэрэнгүй үзэх'),
       outlinedButton: true,
       onPressed: onOpen,
     );

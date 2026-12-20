@@ -17,6 +17,7 @@ import '../../../cv/presentation/widgets/cv_progress_header.dart';
 import '../../domain/practice.dart';
 import '../cubit/practice_cubit.dart';
 import '../widgets/practice_widgets.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// A practice interview as a chat with the AI coach: a question, the
 /// seeker's typed answer, a short note on it, the next question… and the
@@ -75,22 +76,26 @@ class _PracticeViewState extends State<_PracticeView> {
   Future<void> _confirmFinish(PracticeCubit cubit) async {
     final answered = cubit.state.session?.answeredCount ?? 0;
     if (answered == 0) {
-      context.showMessage('Дуусгахын өмнө дор хаяж нэг асуултад хариулна уу.');
+      context.showMessage(
+        tr('Дуусгахын өмнө дор хаяж нэг асуултад хариулна уу.'),
+      );
       return;
     }
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Дадлагыг дуусгах уу?'),
-        content: Text('Хариулсан $answered асуултаар тань дүгнэлт гаргана.'),
+        title: Text(tr('Дадлагыг дуусгах уу?')),
+        content: Text(
+          tr('Хариулсан {0} асуултаар тань дүгнэлт гаргана.', [answered]),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Үргэлжлүүлэх'),
+            child: Text(tr('Үргэлжлүүлэх')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Дуусгах'),
+            child: Text(tr('Дуусгах')),
           ),
         ],
       ),
@@ -127,12 +132,12 @@ class _PracticeViewState extends State<_PracticeView> {
           body: Column(
             children: [
               AppBackBar(
-                title: session?.kind.title ?? 'AI ярилцлага',
+                title: session?.kind.title ?? tr('AI ярилцлага'),
                 trailing: canFinish
                     ? TextButton(
                         onPressed: () => _confirmFinish(cubit),
                         child: Text(
-                          'Дуусгах',
+                          tr('Дуусгах'),
                           style: AppTextStyles.body2Bold.copyWith(
                             color: AppColors.textBrandHover,
                           ),
@@ -155,7 +160,7 @@ class _PracticeViewState extends State<_PracticeView> {
                             children: [
                               if (session != null)
                                 CvProgressHeader(
-                                  label: 'ДАДЛАГА ЯРИЛЦЛАГА',
+                                  label: tr('ДАДЛАГА ЯРИЛЦЛАГА'),
                                   step: state.step,
                                   total: session.questionCount,
                                 ),
@@ -170,7 +175,7 @@ class _PracticeViewState extends State<_PracticeView> {
                                         alignment: Alignment.centerRight,
                                         child: TextButton(
                                           onPressed: cubit.retryAnswer,
-                                          child: const Text('Дахин илгээх'),
+                                          child: Text(tr('Дахин илгээх')),
                                         ),
                                       ),
                                     if (state.thinking)
@@ -185,7 +190,7 @@ class _PracticeViewState extends State<_PracticeView> {
                                     session?.current != null &&
                                     !state.thinking &&
                                     !state.failedAnswer,
-                                hint: 'Хариултаа бичнэ үү...',
+                                hint: tr('Хариултаа бичнэ үү...'),
                                 maxLines: 5,
                                 onSend: cubit.answer,
                               ),
@@ -203,10 +208,12 @@ class _PracticeViewState extends State<_PracticeView> {
 
   String _thinkingCaption(PracticeState state) {
     if (state.session == null) {
-      return 'Асуултуудыг бэлтгэж байна… Эхний удаад хэдэн секунд болж магадгүй.';
+      return tr(
+        'Асуултуудыг бэлтгэж байна… Эхний удаад хэдэн секунд болж магадгүй.',
+      );
     }
-    if (state.pendingAnswer != null) return 'Хариултыг тань үнэлж байна…';
-    return 'Дүгнэлт гаргаж байна…';
+    if (state.pendingAnswer != null) return tr('Хариултыг тань үнэлж байна…');
+    return tr('Дүгнэлт гаргаж байна…');
   }
 
   /// The conversation so far: each question, its answer and the note on it,
@@ -257,7 +264,7 @@ class _StartFailed extends StatelessWidget {
             style: AppTextStyles.body2,
             textAlign: TextAlign.center,
           ),
-          TextButton(onPressed: onRetry, child: const Text('Дахин оролдох')),
+          TextButton(onPressed: onRetry, child: Text(tr('Дахин оролдох'))),
         ],
       ),
     );

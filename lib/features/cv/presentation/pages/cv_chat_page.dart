@@ -15,6 +15,7 @@ import '../widgets/chat_bubble.dart';
 import '../widgets/chat_input_bar.dart';
 import '../widgets/cv_progress_header.dart';
 import '../widgets/step_answers.dart';
+import '../../../../core/l10n/tr.dart';
 
 /// "AI туслах" chat that fills in the CV. [steps] limits it to some
 /// questions (the missing ones); null asks all of them.
@@ -65,7 +66,7 @@ class _CvChatViewState extends State<_CvChatView> {
     return Scaffold(
       body: Column(
         children: [
-          const AppBackBar(title: 'Чатбот'),
+          AppBackBar(title: tr('Чатбот')),
           Expanded(
             child: SafeArea(
               top: false,
@@ -126,8 +127,10 @@ class _CvChatViewState extends State<_CvChatView> {
                           enabled:
                               (state.step?.typed ?? false) && !state.saving,
                           hint: state.step == CvStep.skills
-                              ? 'Жишээ: Excel, Борлуулалт, Англи хэл'
-                              : 'Туршлага, боловсрол, хийсэн зүйлээ бичнэ үү...',
+                              ? tr('Жишээ: Excel, Борлуулалт, Англи хэл')
+                              : tr(
+                                  'Туршлага, боловсрол, хийсэн зүйлээ бичнэ үү...',
+                                ),
                           onPlus: () => context.push(Routes.cvUpload),
                           onSend: (text) => state.step == CvStep.name
                               ? cubit.answerName(text)

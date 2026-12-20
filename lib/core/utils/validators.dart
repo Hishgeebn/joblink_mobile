@@ -1,11 +1,13 @@
+import '../l10n/tr.dart';
+
 /// Form field validators with Mongolian messages.
 abstract final class Validators {
   static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   static String? email(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'И-мэйл хаягаа оруулна уу.';
-    if (!_email.hasMatch(v)) return 'И-мэйл хаяг буруу байна.';
+    if (v.isEmpty) return tr('И-мэйл хаягаа оруулна уу.');
+    if (!_email.hasMatch(v)) return tr('И-мэйл хаяг буруу байна.');
     return null;
   }
 
@@ -13,7 +15,7 @@ abstract final class Validators {
       (value) => (value?.trim().isEmpty ?? true) ? message : null;
 
   static String? password(String? value) =>
-      (value?.isEmpty ?? true) ? 'Нууц үгээ оруулна уу.' : null;
+      (value?.isEmpty ?? true) ? tr('Нууц үгээ оруулна уу.') : null;
 }
 
 /// The password rules shown on the change-password card.

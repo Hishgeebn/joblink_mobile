@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../jobs/domain/job.dart';
+import '../../../core/l10n/tr.dart';
 
 enum InterviewAnswer {
   accepted('accepted'),
@@ -14,7 +15,13 @@ enum InterviewAnswer {
       values.where((a) => a.value == v).firstOrNull;
 }
 
-const modeLabels = {'online': 'Онлайн', 'onsite': 'Биечлэн', 'phone': 'Утсаар'};
+Map<String, String> get modeLabels => trMap(_modeLabels);
+
+const _modeLabels = {
+  'online': 'Онлайн',
+  'onsite': 'Биечлэн',
+  'phone': 'Утсаар',
+};
 
 /// An interview as the applicant sees it (`SeekerInterviewSerializer`).
 class Interview extends Equatable {
