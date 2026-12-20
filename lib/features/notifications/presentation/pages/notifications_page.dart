@@ -20,6 +20,7 @@ import '../../../../shared/widgets/refresh_on_tab_return.dart';
 import '../../domain/app_notification.dart';
 import '../cubit/notifications_cubit.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "Мэдэгдэл": today's and earlier notifications, filterable. A tab of the
 /// main shell; its back arrow, as in the design, leads home.
@@ -29,6 +30,8 @@ class NotificationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => NotificationsCubit(getIt())..load(),
       child: const _NotificationsView(),
     );

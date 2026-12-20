@@ -20,6 +20,7 @@ import '../../domain/application.dart';
 import '../cubit/application_cubits.dart';
 import '../widgets/application_widgets.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "CV явц хянах": each application with where it stands.
 class ApplicationsPage extends StatelessWidget {
@@ -28,6 +29,8 @@ class ApplicationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => ApplicationsCubit(getIt())..load(),
       child: const _ApplicationsView(),
     );

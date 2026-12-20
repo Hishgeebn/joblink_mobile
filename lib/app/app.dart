@@ -21,23 +21,26 @@ class MondayApp extends StatelessWidget {
         BlocProvider.value(value: getIt<ThemeCubit>()),
         BlocProvider.value(value: getIt<LanguageCubit>()),
       ],
-      child: BlocConsumer<ThemeCubit, ThemeSettings>(
-        // The colour tokens are read while building. Screens the router keeps
-        // alive and const widgets wouldn't build again on their own, so a
-        // theme change marks every element for a rebuild.
+      // The colour tokens and the text (tr) are read while building. Screens
+      // the router keeps alive (the tabs, the pages under the current one) and
+      // const widgets wouldn't build again on their own, so a new theme or
+      // language marks every element for a rebuild: the screen on show changes
+      // at once. Screens that show jobs and the like key their cubit by the
+      // language, so they also load their content again, translated.
+      child: BlocListener<LanguageCubit, AppLanguage>(
         listener: (context, _) => _rebuildAll(context as Element),
-        // A new language builds every screen from scratch (the key), so each
-        // loads its text and its jobs again, translated.
-        builder: (context, theme) => BlocBuilder<LanguageCubit, AppLanguage>(
-          builder: (context, language) => MaterialApp.router(
-            key: ValueKey(language),
-            title: 'Monday',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.current,
-            routerConfig: router,
-            locale: language.locale,
-            supportedLocales: [for (final l in AppLanguage.values) l.locale],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        child: BlocConsumer<ThemeCubit, ThemeSettings>(
+          listener: (context, _) => _rebuildAll(context as Element),
+          builder: (context, theme) => BlocBuilder<LanguageCubit, AppLanguage>(
+            builder: (context, language) => MaterialApp.router(
+              title: 'Monday',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.current,
+              routerConfig: router,
+              locale: language.locale,
+              supportedLocales: [for (final l in AppLanguage.values) l.locale],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            ),
           ),
         ),
       ),

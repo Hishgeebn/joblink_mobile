@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:joblink/app/routes.dart';
 import 'package:joblink/core/di/injection.dart';
+import 'package:joblink/core/l10n/app_language.dart';
 import 'package:joblink/core/theme/app_colors.dart';
 import 'package:joblink/core/theme/theme_cubit.dart';
 import 'package:joblink/features/auth/domain/auth_user.dart';
@@ -307,5 +308,29 @@ void main() {
     await tester.tap(find.text('Хадгалах'));
     await tester.pumpAndSettle();
     expect(getIt<ThemeCubit>().state.dark, isTrue);
+  });
+
+  testWidgets('a new language shows at once, on the screen below too', (
+    tester,
+  ) async {
+    addTearDown(() => AppLanguage.current = AppLanguage.mn);
+    await _signedIn(tester);
+    _go(tester, Routes.settings);
+    await tester.pumpAndSettle();
+    _go(tester, Routes.language);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Англи хэл'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Хадгалах'));
+    await tester.pumpAndSettle();
+
+    expect(getIt<LanguageCubit>().state, AppLanguage.en);
+    // Back on the settings page, already in English, without leaving it.
+    expect(find.text('Language Settings'), findsOneWidget);
+    expect(find.text('Хэлний Тохиргоо'), findsNothing);
+    // And the tabs under it.
+    expect(find.text('Home', skipOffstage: false), findsOneWidget);
+    expect(find.text('Нүүр', skipOffstage: false), findsNothing);
   });
 }

@@ -17,6 +17,7 @@ import '../../domain/interview.dart';
 import '../cubit/interview_cubits.dart';
 import '../widgets/interview_tag.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "Ярилцлагын урилга": the applicant's interviews.
 class InvitationsPage extends StatelessWidget {
@@ -25,6 +26,8 @@ class InvitationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => InterviewsCubit(getIt())..load(),
       child: const _InvitationsView(),
     );
