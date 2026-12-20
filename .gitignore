@@ -40,3 +40,8 @@ app.*.map.json
 
 # Local env
 .env
+
+# Vercel
+.vercel
+.flutter/
+.env*
