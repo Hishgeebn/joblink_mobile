@@ -1,0 +1,6 @@
+# Only what `flutter build web` needs goes up for local `vercel deploy`.
+build/
+.dart_tool/
+.flutter/
+android/
+ios/
