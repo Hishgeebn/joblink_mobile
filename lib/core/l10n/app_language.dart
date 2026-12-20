@@ -18,8 +18,8 @@ enum AppLanguage {
   static AppLanguage current = AppLanguage.mn;
 }
 
-/// The user's language, kept on the device. The first time it follows the
-/// phone's language if the app speaks it, otherwise Mongolian.
+/// The user's language, kept on the device. Mongolian until the user picks
+/// another one.
 class LanguageCubit extends Cubit<AppLanguage> {
   LanguageCubit(this._prefs) : super(_read(_prefs)) {
     AppLanguage.current = state;
@@ -29,10 +29,7 @@ class LanguageCubit extends Cubit<AppLanguage> {
   static const _key = 'language';
 
   static AppLanguage _read(SharedPreferences prefs) {
-    final saved = AppLanguage.values.asNameMap()[prefs.getString(_key)];
-    if (saved != null) return saved;
-    final device = WidgetsBinding.instance.platformDispatcher.locale;
-    return AppLanguage.values.asNameMap()[device.languageCode] ??
+    return AppLanguage.values.asNameMap()[prefs.getString(_key)] ??
         AppLanguage.mn;
   }
 
