@@ -42,6 +42,10 @@ class ApiException implements Exception {
   static const _messages = <(Pattern, String)>[
     ('No active account', 'Имэйл эсвэл нууц үг буруу байна.'),
     (
+      'HR users and admins sign in on the website',
+      'Энэ апп зөвхөн ажил хайгчдад зориулагдсан. Байгууллагын бүртгэлээр вэб хуудсаар нэвтэрнэ үү.',
+    ),
+    (
       'Too many wrong passwords',
       'Олон удаа буруу оруулсан тул түр хүлээгээд дахин оролдоно уу.',
     ),
