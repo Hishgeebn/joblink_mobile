@@ -20,6 +20,7 @@ import '../cubit/interview_cubits.dart';
 import '../widgets/interview_tag.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "Урилгын дэлгэрэнгүй": when and where, and the applicant's answer.
 class InvitationDetailPage extends StatelessWidget {
@@ -31,7 +32,11 @@ class InvitationDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => InterviewDetailCubit(getIt(), id)..load()),
+        BlocProvider(
+          // A new language: a new cubit, so the content loads again, translated.
+          key: ValueKey(AppLanguage.current),
+          create: (_) => InterviewDetailCubit(getIt(), id)..load(),
+        ),
         BlocProvider(create: (_) => InterviewAnswerCubit(getIt())),
       ],
       child: Scaffold(

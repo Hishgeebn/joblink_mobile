@@ -22,6 +22,7 @@ import '../cubit/job_search_cubit.dart';
 import '../widgets/filter_sheet.dart';
 import '../widgets/save_button.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// The "Ажил хайх" tab: search, filter, sort.
 class JobSearchPage extends StatelessWidget {
@@ -30,6 +31,8 @@ class JobSearchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => JobSearchCubit(getIt())..loadMore(),
       child: const _View(),
     );

@@ -21,6 +21,7 @@ import '../widgets/filter_sheet.dart';
 import '../widgets/save_button.dart';
 import '../../../../core/theme/app_svg.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "AI санал болгосон ажил": jobs matched to the profile, best first.
 class RecommendedJobsPage extends StatelessWidget {
@@ -29,6 +30,8 @@ class RecommendedJobsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => RecommendedCubit(getIt())..loadMore(),
       child: const _View(),
     );

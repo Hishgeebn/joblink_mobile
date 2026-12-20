@@ -18,6 +18,7 @@ import '../../domain/application.dart';
 import '../cubit/application_cubits.dart';
 import '../widgets/application_widgets.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "Application Details": the job, the application's facts, what was sent,
 /// the timeline and a way to reach the company.
@@ -29,6 +30,8 @@ class ApplicationDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => ApplicationDetailCubit(getIt(), getIt(), id)..load(),
       child: Scaffold(
         body: Column(

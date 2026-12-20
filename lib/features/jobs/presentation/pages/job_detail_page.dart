@@ -19,6 +19,7 @@ import '../../domain/job.dart';
 import '../cubit/job_detail_cubit.dart';
 import '../widgets/report_job_sheet.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// "Ажлын дэлгэрэнгүй": the job and its company, with save and apply.
 class JobDetailPage extends StatelessWidget {
@@ -29,6 +30,8 @@ class JobDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => JobDetailCubit(getIt(), id)..load(),
       child: const _View(),
     );

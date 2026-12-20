@@ -22,6 +22,7 @@ import '../cubit/saved_jobs_cubit.dart';
 import '../widgets/animated_removal.dart';
 import '../../../../shared/widgets/refresh_on_tab_return.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 /// The "Хадгалсан" tab: bookmarked jobs, searchable.
 class SavedJobsPage extends StatelessWidget {
@@ -30,6 +31,8 @@ class SavedJobsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => SavedJobsCubit(getIt())..load(),
       child: const _View(),
     );

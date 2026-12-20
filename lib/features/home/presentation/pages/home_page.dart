@@ -17,6 +17,7 @@ import '../../data/home_repository.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/home_widgets.dart';
 import '../../../../core/l10n/tr.dart';
+import '../../../../core/l10n/app_language.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -24,6 +25,8 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // A new language: a new cubit, so the content loads again, translated.
+      key: ValueKey(AppLanguage.current),
       create: (_) => HomeCubit(getIt())..load(),
       child: const _HomeView(),
     );
