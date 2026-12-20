@@ -1,5 +1,11 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/config/env.dart';
+
+/// A media path ("/media/...") as a full URL on the API, so images load.
+String? _absolute(String? url) =>
+    url != null && url.startsWith('/') ? '${Env.apiUrl}$url' : url;
+
 class AuthUser extends Equatable {
   const AuthUser({
     required this.id,
@@ -19,7 +25,7 @@ class AuthUser extends Equatable {
     firstName: json['first_name'] as String? ?? '',
     lastName: json['last_name'] as String? ?? '',
     phone: json['phone'] as String? ?? '',
-    photo: json['photo'] as String?,
+    photo: _absolute(json['photo'] as String?),
     hasPassword: json['has_password'] as bool? ?? true,
   );
 
