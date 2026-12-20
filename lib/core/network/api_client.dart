@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/env.dart';
 import 'token_storage.dart';
 
-/// Dio set up for the JobLink API: adds the access token and, on a 401,
+/// Dio set up for the Monday API: adds the access token and, on a 401,
 /// refreshes it once and retries. Calls [onSessionExpired] when the refresh
 /// token no longer works.
 class ApiClient {

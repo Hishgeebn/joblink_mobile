@@ -7,8 +7,8 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/theme_cubit.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
 
-class JobLinkApp extends StatelessWidget {
-  const JobLinkApp({super.key, required this.router});
+class MondayApp extends StatelessWidget {
+  const MondayApp({super.key, required this.router});
 
   final GoRouter router;
 
@@ -25,7 +25,7 @@ class JobLinkApp extends StatelessWidget {
         // theme change marks every element for a rebuild.
         listener: (context, _) => _rebuildAll(context as Element),
         builder: (context, theme) => MaterialApp.router(
-          title: 'JobLink',
+          title: 'Monday',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.current,
           routerConfig: router,

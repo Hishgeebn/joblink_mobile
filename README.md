@@ -1,6 +1,6 @@
-# JobLink mobile
+# Monday mobile
 
-Flutter client for the JobLink API (`../api`). Separate git repo from the parent `joblink` repo.
+Flutter client for the Monday API (`../api`). Separate git repo from the parent `joblink` repo.
 
 ## First-time setup
 

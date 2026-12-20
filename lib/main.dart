@@ -10,7 +10,7 @@ Future<void> main() async {
   await configureDependencies();
   final auth = getIt<AuthCubit>()..loadUser();
   runApp(
-    JobLinkApp(
+    MondayApp(
       router: createRouter(onboarding: getIt(), auth: auth),
     ),
   );

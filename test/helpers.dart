@@ -50,7 +50,7 @@ Future<void> pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    JobLinkApp(
+    MondayApp(
       router: createRouter(onboarding: getIt(), auth: getIt<AuthCubit>()),
     ),
   );
