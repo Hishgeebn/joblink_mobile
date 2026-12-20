@@ -29,9 +29,11 @@ const onboardingItems = [
     title: 'Мэргэжлийн CV-г хялбархан бүтээ',
     description:
         'Бэлэн загвар болон хиймэл оюуны зөвлөгөөгөөр онцгой CV бэлтгээрэй.',
+    image: AppAssets.onboard1,
   ),
   OnboardingItem(
     title: 'Ярилцлагадаа итгэлтэй бэлд',
     description: 'Тухайн ажлын онцлогт тохирсон асуулт, зөвлөгөөг хиймэл оюунаас аваарай.',
+    image: AppAssets.onboard1,
   ),
 ];
