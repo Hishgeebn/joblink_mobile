@@ -81,3 +81,11 @@ flutter_native_splash:
     color_dark: "#1C1B2B"
     image_dark: assets/splash/splash_orb_android12.png
   web: false
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true          # iOS rejects transparent icons
+  adaptive_icon_background: "#F9F9FF"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
