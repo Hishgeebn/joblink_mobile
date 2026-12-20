@@ -139,7 +139,7 @@ Future<void> _downloadProfile(BuildContext context) async {
   try {
     final file = await getIt<ProfileRepository>().exportPdf();
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], title: 'joblink-cv.pdf'),
+      ShareParams(files: [XFile(file.path)], title: 'monday-cv.pdf'),
     );
   } catch (e) {
     if (context.mounted) context.showMessage(ApiException.from(e).message);
