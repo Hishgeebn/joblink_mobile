@@ -101,7 +101,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     if (image == null) return;
     setState(() => _uploading = true);
     try {
-      final user = await _repo.uploadPhoto(image.path);
+      final user = await _repo.uploadPhoto(image);
       if (mounted) context.read<AuthCubit>().updated(user);
     } catch (_) {
       if (mounted) {

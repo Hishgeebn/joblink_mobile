@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +16,8 @@ import 'or_divider.dart';
 import '../../../../core/l10n/tr.dart';
 
 /// Bottom of the sign in / sign up sheet: divider, Google button and the link
-/// to the other form.
+/// to the other form. On the web there is no Google button: google_sign_in
+/// can't open its prompt from our own button there.
 class AuthAlternatives extends StatelessWidget {
   const AuthAlternatives({
     super.key,
@@ -34,31 +36,32 @@ class AuthAlternatives extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        const OrDivider(),
+        if (!kIsWeb) const OrDivider(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.lg,
           children: [
-            BlocProvider(
-              create: (_) => GoogleSignInCubit(getIt()),
-              child: BlocConsumer<GoogleSignInCubit, SubmitState<AuthUser?>>(
-                listener: (context, state) {
-                  final user = state.data;
-                  if (state.status == SubmitStatus.success && user != null) {
-                    context.read<AuthCubit>().signedIn(user);
-                  }
-                  if (state.status == SubmitStatus.failure) {
-                    context.showMessage(state.error!);
-                  }
-                },
-                builder: (context, state) => AppButton(
-                  label: tr('Google хаягаар үргэлжлүүлэх'),
-                  variant: AppButtonVariant.outlined,
-                  loading: state.isLoading,
-                  onPressed: context.read<GoogleSignInCubit>().submit,
+            if (!kIsWeb)
+              BlocProvider(
+                create: (_) => GoogleSignInCubit(getIt()),
+                child: BlocConsumer<GoogleSignInCubit, SubmitState<AuthUser?>>(
+                  listener: (context, state) {
+                    final user = state.data;
+                    if (state.status == SubmitStatus.success && user != null) {
+                      context.read<AuthCubit>().signedIn(user);
+                    }
+                    if (state.status == SubmitStatus.failure) {
+                      context.showMessage(state.error!);
+                    }
+                  },
+                  builder: (context, state) => AppButton(
+                    label: tr('Google хаягаар үргэлжлүүлэх'),
+                    variant: AppButtonVariant.outlined,
+                    loading: state.isLoading,
+                    onPressed: context.read<GoogleSignInCubit>().submit,
+                  ),
                 ),
               ),
-            ),
             Wrap(
               alignment: WrapAlignment.center,
               children: [

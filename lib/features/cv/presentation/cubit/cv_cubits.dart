@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/submit_cubit.dart';
@@ -59,12 +60,12 @@ class CvUploadCubit extends Cubit<CvUploadState> {
   /// The name of the last file sent.
   String? fileName;
 
-  Future<void> upload({required String path, required String name}) async {
+  Future<void> upload(XFile file) async {
     if (state.isBusy) return;
-    fileName = name;
+    fileName = file.name;
     emit(const CvUploadState(phase: CvUploadPhase.uploading));
     try {
-      await _repository.uploadResume(path: path, fileName: name);
+      await _repository.uploadResume(file);
     } catch (e) {
       if (isClosed) return;
       emit(CvUploadState(error: ApiException.from(e).message));

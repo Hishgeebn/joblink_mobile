@@ -1,7 +1,7 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/token_storage.dart';
@@ -52,9 +52,13 @@ class ProfileRepository {
   );
 
   /// The job seeker's photo lives on the profile; returns the refreshed user.
-  Future<AuthUser> uploadPhoto(String path) async {
+  /// Sent as bytes so it works on the web too.
+  Future<AuthUser> uploadPhoto(XFile image) async {
     final form = FormData.fromMap({
-      'avatar': await MultipartFile.fromFile(path),
+      'avatar': MultipartFile.fromBytes(
+        await image.readAsBytes(),
+        filename: image.name,
+      ),
     });
     await _dio.patch<void>('profiles/me/', data: form);
     return _me(await _dio.get<Map<String, dynamic>>('auth/me/'));
@@ -91,15 +95,19 @@ class ProfileRepository {
     );
   }
 
-  /// Downloads the data export and returns the saved PDF.
-  Future<File> exportPdf() async {
+  /// Downloads the data export as an in-memory PDF named [name], ready for
+  /// share_plus (which saves it to a file on phones, or downloads it on the
+  /// web when the browser can't share files).
+  Future<XFile> exportPdf({String name = 'monday-data.pdf'}) async {
     final res = await _dio.get<List<int>>(
       'auth/me/export/',
       options: Options(responseType: ResponseType.bytes),
     );
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/monday-data.pdf');
-    return file.writeAsBytes(res.data!, flush: true);
+    return XFile.fromData(
+      Uint8List.fromList(res.data!),
+      mimeType: 'application/pdf',
+      name: name,
+    );
   }
 
   /// Deletes the account. [password] for accounts with one, else [confirm]

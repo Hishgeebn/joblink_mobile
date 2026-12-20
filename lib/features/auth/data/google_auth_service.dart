@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/config/env.dart';
@@ -20,7 +19,9 @@ class GoogleAuthService {
     if (!_initialized) {
       await _google.initialize(
         serverClientId: Env.googleServerClientId,
-        clientId: Platform.isIOS && Env.googleIosClientId.isNotEmpty
+        clientId:
+            defaultTargetPlatform == TargetPlatform.iOS &&
+                Env.googleIosClientId.isNotEmpty
             ? Env.googleIosClientId
             : null,
       );
