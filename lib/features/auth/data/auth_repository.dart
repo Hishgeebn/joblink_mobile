@@ -18,12 +18,14 @@ class AuthRepository {
 
   bool get hasSession => _tokens.hasSession;
 
+  /// The mobile app's own sign-in: job seekers only. HR users and admins
+  /// get a 403 telling them to use the website.
   Future<AuthUser> login({
     required String email,
     required String password,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      'auth/login/',
+      'auth/mobile/login/',
       data: {'email': email.trim(), 'password': password},
       options: noAuth,
     );
@@ -57,7 +59,7 @@ class AuthRepository {
     final idToken = await _google.idToken();
     if (idToken == null) return null;
     final res = await _dio.post<Map<String, dynamic>>(
-      'auth/google/',
+      'auth/mobile/google/',
       data: {'id_token': idToken},
       options: noAuth,
     );
@@ -120,8 +122,8 @@ class AuthRepository {
       );
 
   Future<AuthUser> _startSession(Map<String, dynamic> data) async {
-    // Platform admins with two-factor sign-in get a code challenge instead of
-    // tokens; the app has no screen for that, so say so plainly.
+    // The mobile endpoints never ask job seekers for a code; this is only a
+    // safety net, with the same advice as for HR accounts.
     if (data['two_factor'] == true) {
       throw const ApiException('Энэ бүртгэлээр вэб хуудсаар нэвтэрнэ үү.');
     }
