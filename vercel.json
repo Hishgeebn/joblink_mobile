@@ -2,9 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "bash scripts/vercel-install.sh",
-  "buildCommand": ".flutter/bin/flutter build web --release --no-wasm-dry-run",
+  "buildCommand": ".flutter/bin/flutter build web --release --no-wasm-dry-run --dart-define=API_URL=",
   "outputDirectory": "build/web",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "http://43.231.114.184:8090/api/$1" },
+    { "source": "/media/(.*)", "destination": "http://43.231.114.184:8090/media/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(index.html|flutter_service_worker.js|flutter_bootstrap.js|version.json)",

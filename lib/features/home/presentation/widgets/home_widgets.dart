@@ -8,7 +8,7 @@ import '../../../../core/theme/app_svg.dart';
 import '../../../../shared/motion/motion.dart';
 import '../../../../core/l10n/tr.dart';
 
-/// "Сайн байна уу? / Нэр" with the bell, on white behind the status bar.
+/// The logo, "Сайн байна уу? / Нэр" and the bell, on white behind the status bar.
 class GreetingBar extends StatelessWidget {
   const GreetingBar({
     super.key,
@@ -33,7 +33,11 @@ class GreetingBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Row(
               children: [
-                const SizedBox(width: 44),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: Image.asset(AppAssets.appLogo, width: 44, height: 44),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

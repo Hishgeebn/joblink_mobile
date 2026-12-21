@@ -135,6 +135,8 @@ abstract final class AppAssets {
   static const arrowRightGrey = '$_icons/arrow_right_grey.svg';
 
   // Images
+  /// The Monday mark (assets/icon/app_icon.png at 132px), left of the home header.
+  static const appLogo = '$_images/app_logo.png';
   static const onboard1 = '$_images/onboard_1.png';
   static const authOrb = '$_images/auth_orb.png';
   static const flagMn = '$_images/flag_mn.png';

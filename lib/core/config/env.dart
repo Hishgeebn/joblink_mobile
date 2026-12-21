@@ -2,7 +2,11 @@
 abstract final class Env {
   /// Base URL of the Django API (no trailing slash).
   /// Override with: flutter run --dart-define=API_URL=http://10.0.2.2:8000
-  static const apiUrl = String.fromEnvironment(
+  /// Empty (the web build on Vercel): the site's own address, which passes
+  /// /api and /media on to the API (vercel.json), so the browser stays on https.
+  static String get apiUrl => _apiUrl.isEmpty ? Uri.base.origin : _apiUrl;
+
+  static const _apiUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: 'https://joblink-back.onrender.com',
   );
